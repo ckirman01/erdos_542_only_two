@@ -1,0 +1,51 @@
+import parts.R5HybFrame
+
+/-!
+# R5HybD04 (task t94, package P7 part 1)   module `parts.r5p7d1.R5HybD04`   imports parts.r5p6a.R5HybFrame
+Old file parts/hybD/D04.lean (frame copy dropped).  18 blocks `hybD4_blk0 ..`, one `decide +kernel` each (text of the old file with `R5Hyb.hybChain`),
+joined by the general lemma `R5Hyb.hyb_blocks_end`.  Root theorem `hybD4_main`: statement of the old end theorem (premise h0 kept); windows t = 754854 .. 774653.
+Measured: see parts/r5p7d1/R5P7d1Status.lean.
+-/
+
+theorem hybD4_blk0 : R5Hyb.hybChain 754854 1117723135733059473954 [756639] 1117737206263429621654 = true := by decide +kernel
+
+theorem hybD4_blk1 : R5Hyb.hybChain 756639 1117737206263429621654 [758202] 1117720132693266414012 = true := by decide +kernel
+
+theorem hybD4_blk2 : R5Hyb.hybChain 758202 1117720132693266414012 [759506] 1117697830445744000634 = true := by decide +kernel
+
+theorem hybD4_blk3 : R5Hyb.hybChain 759506 1117697830445744000634 [760784] 1117733438706776342383 = true := by decide +kernel
+
+theorem hybD4_blk4 : R5Hyb.hybChain 760784 1117733438706776342383 [761718] 1117726515569714654914 = true := by decide +kernel
+
+theorem hybD4_blk5 : R5Hyb.hybChain 761718 1117726515569714654914 [762496] 1117725063540864011772 = true := by decide +kernel
+
+theorem hybD4_blk6 : R5Hyb.hybChain 762496 1117725063540864011772 [763338] 1117722641090596145328 = true := by decide +kernel
+
+theorem hybD4_blk7 : R5Hyb.hybChain 763338 1117722641090596145328 [764144] 1117700789153106384567 = true := by decide +kernel
+
+theorem hybD4_blk8 : R5Hyb.hybChain 764144 1117700789153106384567 [764932] 1117703461734655850487 = true := by decide +kernel
+
+theorem hybD4_blk9 : R5Hyb.hybChain 764932 1117703461734655850487 [765678, 766292] 1117706853908806886961 = true := by decide +kernel
+
+theorem hybD4_blk10 : R5Hyb.hybChain 766292 1117706853908806886961 [766898] 1117684410917438003512 = true := by decide +kernel
+
+theorem hybD4_blk11 : R5Hyb.hybChain 766898 1117684410917438003512 [767947] 1117712901236181285576 = true := by decide +kernel
+
+theorem hybD4_blk12 : R5Hyb.hybChain 767947 1117712901236181285576 [769120] 1117714641475702095664 = true := by decide +kernel
+
+theorem hybD4_blk13 : R5Hyb.hybChain 769120 1117714641475702095664 [769853] 1117685654748000683923 = true := by decide +kernel
+
+theorem hybD4_blk14 : R5Hyb.hybChain 769853 1117685654748000683923 [771162] 1117717314172620541879 = true := by decide +kernel
+
+theorem hybD4_blk15 : R5Hyb.hybChain 771162 1117717314172620541879 [772386] 1117747360199467772682 = true := by decide +kernel
+
+theorem hybD4_blk16 : R5Hyb.hybChain 772386 1117747360199467772682 [773517] 1117723614517851363750 = true := by decide +kernel
+
+theorem hybD4_blk17 : R5Hyb.hybChain 773517 1117723614517851363750 [774654] 1117697885212744499261 = true := by decide +kernel
+
+theorem hybD4_main (h0 : (1117723135733059473954 : ℚ) ≤ (SC : ℚ) * 1000000 * rcF 6 420 (wRow W4b) 1 (754854 - 1)) :
+    (∀ t, 754854 ≤ t → t ≤ 774653 → 1 ≤ rcF 6 420 W4b 1 t) ∧
+    ((1117697885212744499261 : ℚ) ≤ (SC : ℚ) * 1000000 * rcF 6 420 (wRow W4b) 1 774653) :=
+  R5Hyb.hyb_blocks_end 754854 1117723135733059473954 774653 1117697885212744499261
+    [([756639], 1117737206263429621654), ([758202], 1117720132693266414012), ([759506], 1117697830445744000634), ([760784], 1117733438706776342383), ([761718], 1117726515569714654914), ([762496], 1117725063540864011772), ([763338], 1117722641090596145328), ([764144], 1117700789153106384567), ([764932], 1117703461734655850487), ([765678, 766292], 1117706853908806886961), ([766898], 1117684410917438003512), ([767947], 1117712901236181285576), ([769120], 1117714641475702095664), ([769853], 1117685654748000683923), ([771162], 1117717314172620541879), ([772386], 1117747360199467772682), ([773517], 1117723614517851363750), ([774654], 1117697885212744499261)]
+    ⟨hybD4_blk0, hybD4_blk1, hybD4_blk2, hybD4_blk3, hybD4_blk4, hybD4_blk5, hybD4_blk6, hybD4_blk7, hybD4_blk8, hybD4_blk9, hybD4_blk10, hybD4_blk11, hybD4_blk12, hybD4_blk13, hybD4_blk14, hybD4_blk15, hybD4_blk16, hybD4_blk17, trivial⟩ rfl rfl h0

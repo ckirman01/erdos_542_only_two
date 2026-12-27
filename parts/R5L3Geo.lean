@@ -1,0 +1,888 @@
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Algebra.Order.Floor.Semiring
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Meromorphic.Divisor
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Data.Nat.Factorial.Basic
+import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Data.Nat.Prime.Factorial
+import Mathlib.Data.Real.Archimedean
+import Mathlib.MeasureTheory.Function.Floor
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.NumberTheory.AbelSummation
+import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+import Mathlib.NumberTheory.Chebyshev
+import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+import Mathlib.NumberTheory.LSeries.RiemannZeta
+import Mathlib.NumberTheory.PrimeCounting
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Push
+import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
+import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
+import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
+import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
+import TauCeti.NumberTheory.Mertens
+import parts.R5Buchstab
+
+/-!
+# R5L3Geo (task t97, package P9)   module `parts.r5p9.R5L3Geo`
+Root part: L3Geo defs, `GInv`, geometric cell steps, `GeoRatio`/`GeoDiag` statements, GeoT table + kernel checker, L3GeoMain/Step/Induction (L3Final l.6974-7804).
+-/
+
+/-! ## new in t55: the geometric nodes, the cell invariant `GInv`, the sub-instance lemma and the two cell steps -/
+
+section L3Geo
+noncomputable section
+
+/-- the ratio of the geometric grid: `q = 51/50`. -/
+def gq : ℝ := 51 / 50
+
+/-- the level nodes `t_i = 20 q^(i-40)` (`t_40 = 20`; for `i ≤ 40` the value is `20`, only `i ≥ 40` is used). -/
+def gτ (i : ℕ) : ℝ := 20 * gq ^ (i - 40)
+
+/-- the integer levels `N_i = ⌊e^{t_i}⌋`. -/
+def gN (i : ℕ) : ℕ := ⌊Real.exp (gτ i)⌋₊
+
+lemma gq_gt_one : 1 < gq := by unfold gq; norm_num
+lemma gq_pos : 0 < gq := by unfold gq; norm_num
+
+lemma gτ_pos (i : ℕ) : 0 < gτ i := by unfold gτ; have := gq_pos; positivity
+
+lemma gτ_ge (i : ℕ) : 20 ≤ gτ i := by
+  unfold gτ
+  have := one_le_pow₀ (n := i - 40) gq_gt_one.le
+  linarith
+
+lemma gτ_succ (i : ℕ) (hi : 40 ≤ i) : gτ (i + 1) = gq * gτ i := by
+  unfold gτ
+  rw [show i + 1 - 40 = (i - 40) + 1 by omega, pow_succ]; ring
+
+lemma gτ_pred (i : ℕ) (hi : 41 ≤ i) : gτ i = gq * gτ (i - 1) := by
+  have := gτ_succ (i - 1) (by omega)
+  rwa [show i - 1 + 1 = i by omega] at this
+
+lemma gτ_mono {a b : ℕ} (h : a ≤ b) : gτ a ≤ gτ b := by
+  unfold gτ
+  have := pow_le_pow_right₀ gq_gt_one.le (show a - 40 ≤ b - 40 by omega)
+  linarith
+
+lemma gN_mono {a b : ℕ} (h : a ≤ b) : gN a ≤ gN b := by
+  unfold gN
+  exact Nat.floor_mono (Real.exp_le_exp.2 (gτ_mono h))
+
+/-- the cell invariant of row `i`, cell `n`: for every level `M ∈ [N_{i-1}, N_i]` and height `y` with
+`y / t_i ∈ (q^(n-1), q^n]`, `Lt i n ≤ D_M(e^y) ≤ Ut i n`.  Cell `0` is the diagonal `(t_{i-1}, t_i]`. -/
+def GInv (Lt Ut : ℕ → ℕ → ℝ) (i n : ℕ) : Prop :=
+  ∀ M y : ℝ, (gN (i - 1) : ℝ) ≤ M → M ≤ (gN i : ℝ) →
+    gτ i * gq ^ n / gq < y → y ≤ gτ i * gq ^ n →
+    Lt i n ≤ Dg M (Real.exp y) ∧ Dg M (Real.exp y) ≤ Ut i n
+
+/-- finding the cell of a height `z`. -/
+lemma g_find_cell (z τ : ℝ) (hτ : 0 < τ) (mlo mhi n : ℕ) (hz1 : τ * (gq ^ (n - 1) - 1) < z)
+    (hz2 : z < τ * (gq ^ n - 1 / gq)) (hs : τ / gq < z)
+    (hlo : mlo = 0 ∨ gq ^ (mlo - 1) ≤ gq ^ (n - 1) - 1) (hhi : gq ^ n - 1 / gq ≤ gq ^ mhi) :
+    ∃ m : ℕ, mlo ≤ m ∧ m ≤ mhi ∧ τ * gq ^ m / gq < z ∧ z ≤ τ * gq ^ m := by
+  classical
+  have hex : ∃ m : ℕ, z ≤ τ * gq ^ m := by
+    obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt (z / τ) gq_gt_one
+    exact ⟨m, by have := (div_lt_iff₀ hτ).1 hm; linarith⟩
+  have hspec := Nat.find_spec hex
+  have hmin : ∀ k < Nat.find hex, ¬ z ≤ τ * gq ^ k := fun k hk => Nat.find_min hex hk
+  set m := Nat.find hex with hm
+  have hgq := gq_pos
+  have hcell : τ * gq ^ m / gq < z := by
+    rcases Nat.eq_zero_or_pos m with h0 | hpos
+    · rw [h0]; simpa using hs
+    · obtain ⟨k, hk⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+      have := hmin k (by omega)
+      rw [hk, pow_succ]
+      have e : τ * (gq ^ k * gq) / gq = τ * gq ^ k := by field_simp
+      rw [e]; linarith
+  refine ⟨m, ?_, ?_, hcell, hspec⟩
+  · by_contra h
+    push Not at h
+    rcases hlo with h0 | h1
+    · omega
+    · have h2 : gq ^ m ≤ gq ^ (mlo - 1) := pow_le_pow_right₀ gq_gt_one.le (by omega)
+      nlinarith
+  · by_contra h
+    push Not at h
+    obtain ⟨k, hk⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+    have h1 := hmin k (by omega)
+    push Not at h1
+    have h2 : gq ^ mhi ≤ gq ^ k := pow_le_pow_right₀ gq_gt_one.le (by omega)
+    nlinarith
+
+/-- the sub-instance: all `D_{p-1/2}(e^y / p)` for the primes `p` of the block `(N_{i-1}, N_i]` lie in the cells
+`mlo ..mhi` of row `i` (or in the exact region `z ≤ t_{i-1}`, where `D = -1`). -/
+theorem g_sub (Lt Ut : ℕ → ℕ → ℝ) (i n mlo mhi : ℕ) (hi : 41 ≤ i) (hn : 1 ≤ n) (M y W W' : ℝ)
+    (hM : M ≤ (gN i : ℝ)) (hy1 : gτ i * gq ^ n / gq < y) (hy2 : y ≤ gτ i * gq ^ n)
+    (hcells : ∀ m, mlo ≤ m → m ≤ mhi → GInv Lt Ut i m)
+    (hW : ∀ m, mlo ≤ m → m ≤ mhi → -W ≤ Lt i m ∧ Ut i m ≤ W')
+    (hlo : mlo = 0 ∨ gq ^ (mlo - 1) ≤ gq ^ (n - 1) - 1)
+    (hhi : gq ^ n - 1 / gq ≤ gq ^ mhi)
+    (hex : gq ^ (n - 1) - 1 < 1 / gq → 1 ≤ W ∧ 0 ≤ W') :
+    ∀ p ∈ (Finset.Ioc (gN (i - 1)) ⌊M⌋₊).filter Nat.Prime,
+      -W ≤ Dg ((p : ℝ) - 1 / 2) (Real.exp y / p) ∧ Dg ((p : ℝ) - 1 / 2) (Real.exp y / p) ≤ W' := by
+  intro p hp
+  simp only [Finset.mem_filter, Finset.mem_Ioc] at hp
+  obtain ⟨⟨hp1, hp2⟩, hpp⟩ := hp
+  have hgq := gq_pos
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hpp.pos
+  have hMb : ⌊M⌋₊ ≤ gN i := by
+    have := Nat.floor_mono hM
+    rwa [Nat.floor_natCast] at this
+  have hpb : p ≤ gN i := hp2.trans hMb
+  have hpe : (p : ℝ) ≤ Real.exp (gτ i) :=
+    (Nat.cast_le.2 hpb).trans (Nat.floor_le (Real.exp_pos _).le)
+  have hlogp2 : Real.log p ≤ gτ i := by
+    rw [Real.log_le_iff_le_exp hp0]; exact hpe
+  have hpN : Real.exp (gτ (i - 1)) < p := by
+    have h1 := Nat.lt_floor_add_one (Real.exp (gτ (i - 1)))
+    have h2 : (gN (i - 1) : ℝ) + 1 ≤ p := by exact_mod_cast hp1
+    have h3 : (gN (i - 1) : ℝ) = (⌊Real.exp (gτ (i - 1))⌋₊ : ℝ) := rfl
+    linarith
+  have hlogp1 : gτ (i - 1) < Real.log p := by
+    rw [Real.lt_log_iff_exp_lt hp0]; exact hpN
+  have hτ := gτ_pred i hi
+  have hτ0 := gτ_pos i
+  have hz : Real.exp y / p = Real.exp (y - Real.log p) := by
+    rw [Real.exp_sub, Real.exp_log hp0]
+  rw [hz]
+  have hτ' : gτ i / gq = gτ (i - 1) := by rw [hτ]; field_simp
+  have hqn : gq ^ n / gq = gq ^ (n - 1) := by
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+    rw [Nat.add_sub_cancel, pow_succ, mul_div_cancel_right₀ _ hgq.ne']
+  have hy1' : gτ i * gq ^ (n - 1) < y := by
+    have : gτ i * gq ^ n / gq = gτ i * gq ^ (n - 1) := by rw [mul_div_assoc, hqn]
+    linarith
+  have hlev1 : (gN (i - 1) : ℝ) ≤ (p : ℝ) - 1 / 2 := by
+    have : (gN (i - 1) : ℝ) + 1 ≤ p := by exact_mod_cast hp1
+    linarith
+  have hlev2 : (p : ℝ) - 1 / 2 ≤ (gN i : ℝ) := by
+    have : (p : ℝ) ≤ gN i := by exact_mod_cast hpb
+    linarith
+  by_cases hs : gτ i / gq < y - Real.log p
+  · have hz1 : gτ i * (gq ^ (n - 1) - 1) < y - Real.log p := by nlinarith
+    have hz2 : y - Real.log p < gτ i * (gq ^ n - 1 / gq) := by
+      have : gτ i * (gq ^ n - 1 / gq) = gτ i * gq ^ n - gτ i / gq := by ring
+      rw [this]; linarith
+    obtain ⟨m, hm1, hm2, hc1, hc2⟩ := g_find_cell (y - Real.log p) (gτ i) hτ0 mlo mhi n hz1 hz2 hs hlo hhi
+    obtain ⟨h1, h2⟩ := hcells m hm1 hm2 _ _ hlev1 hlev2 hc1 hc2
+    obtain ⟨h3, h4⟩ := hW m hm1 hm2
+    exact ⟨by linarith, by linarith⟩
+  · push Not at hs
+    have hz1 : gτ i * (gq ^ (n - 1) - 1) < y - Real.log p := by nlinarith
+    have hex' : gq ^ (n - 1) - 1 < 1 / gq := by
+      have h1 : gτ i * (gq ^ (n - 1) - 1) < gτ i / gq := lt_of_lt_of_le hz1 hs
+      have : gτ i * (gq ^ (n - 1) - 1) < gτ i * (1 / gq) := by rw [mul_one_div]; exact h1
+      exact lt_of_mul_lt_mul_left this hτ0.le
+    obtain ⟨hW1, hW2⟩ := hex hex'
+    have hlt : Real.exp (y - Real.log p) < (p : ℝ) := by
+      calc Real.exp (y - Real.log p) ≤ Real.exp (gτ (i - 1)) := by
+            apply Real.exp_le_exp.2; rw [← hτ']; exact hs
+        _ < p := hpN
+    have hp2' : 2 ≤ p := hpp.two_le
+    have hH := s42_H_zero p hp2' _ hlt
+    have hD : Dg ((p : ℝ) - 1 / 2) (Real.exp (y - Real.log p)) = -1 := by
+      unfold Dg; rw [hH]; simp
+    rw [hD]
+    exact ⟨by linarith, by linarith⟩
+
+end
+end L3Geo
+
+section L3Geo2
+noncomputable section
+
+/-- the previous-row cell: `y` in cell `n` of row `i` is in cell `n+1` of row `i-1`, level `N_{i-1}`. -/
+lemma g_prev (Lt Ut : ℕ → ℕ → ℝ) (i n : ℕ) (hi : 41 ≤ i) (hprev : GInv Lt Ut (i - 1) (n + 1))
+    (y : ℝ) (hy1 : gτ i * gq ^ n / gq < y) (hy2 : y ≤ gτ i * gq ^ n) :
+    Lt (i - 1) (n + 1) ≤ Dg (gN (i - 1) : ℝ) (Real.exp y) ∧ Dg (gN (i - 1) : ℝ) (Real.exp y) ≤ Ut (i - 1) (n + 1) := by
+  have hgq := gq_pos
+  have hτ := gτ_pred i hi
+  have hA : gτ (i - 1) * gq ^ (n + 1) / gq = gτ i * gq ^ n / gq := by
+    rw [hτ, pow_succ]; field_simp
+  have hB : gτ (i - 1) * gq ^ (n + 1) = gτ i * gq ^ n := by
+    rw [hτ, pow_succ]; ring
+  exact hprev (gN (i - 1) : ℝ) y (by exact_mod_cast gN_mono (show i - 1 - 1 ≤ i - 1 by omega)) le_rfl
+    (by rw [hA]; exact hy1) (by rw [hB]; exact hy2)
+
+lemma g_rho_aux (i : ℕ) (R : ℝ) (hi : 41 ≤ i) (M : ℝ) (hM1 : (gN (i - 1) : ℝ) ≤ M) (hM2 : M ≤ (gN i : ℝ))
+    (hR : s42rho (gN (i - 1)) ≤ R * s42rho (gN i)) :
+    0 < s42rho ⌊M⌋₊ ∧ s42rho (gN (i - 1)) ≤ R * s42rho ⌊M⌋₊ := by
+  have hfl : ⌊M⌋₊ ≤ gN i := by
+    have := Nat.floor_mono hM2
+    rwa [Nat.floor_natCast] at this
+  have hle : s42rho (gN i) ≤ s42rho ⌊M⌋₊ := s42rho_anti _ _ hfl
+  have hRpos : 0 ≤ R := by
+    by_contra hc
+    push Not at hc
+    have := mul_neg_of_neg_of_pos hc (s42rho_pos (gN i))
+    have := s42rho_pos (gN (i - 1))
+    linarith
+  exact ⟨s42rho_pos _, calc s42rho (gN (i - 1)) ≤ R * s42rho (gN i) := hR
+    _ ≤ R * s42rho ⌊M⌋₊ := mul_le_mul_of_nonneg_left hle hRpos⟩
+
+/-- **the geometric cell step (upper bound)**, row `i ≥ 41`, cell `n ≥ 1`. -/
+theorem g_cell_up (Lt Ut : ℕ → ℕ → ℝ) (i n mlo mhi : ℕ) (hi : 41 ≤ i) (hn : 1 ≤ n) (R W W' : ℝ)
+    (hR : s42rho (gN (i - 1)) ≤ R * s42rho (gN i)) (hW0 : 0 ≤ W)
+    (hcells : ∀ m, mlo ≤ m → m ≤ mhi → GInv Lt Ut i m)
+    (hW : ∀ m, mlo ≤ m → m ≤ mhi → -W ≤ Lt i m ∧ Ut i m ≤ W')
+    (hlo : mlo = 0 ∨ gq ^ (mlo - 1) ≤ gq ^ (n - 1) - 1)
+    (hhi : gq ^ n - 1 / gq ≤ gq ^ mhi)
+    (hex : gq ^ (n - 1) - 1 < 1 / gq → 1 ≤ W ∧ 0 ≤ W')
+    (hprev : GInv Lt Ut (i - 1) (n + 1))
+    (hU0 : 0 ≤ Ut i n) (hU : R * (Ut (i - 1) (n + 1) + W) - W ≤ Ut i n) :
+    ∀ M y : ℝ, (gN (i - 1) : ℝ) ≤ M → M ≤ (gN i : ℝ) → gτ i * gq ^ n / gq < y → y ≤ gτ i * gq ^ n →
+      Dg M (Real.exp y) ≤ Ut i n := by
+  intro M y hM1 hM2 hy1 hy2
+  have hP := g_sub Lt Ut i n mlo mhi hi hn M y W W' hM2 hy1 hy2 hcells hW hlo hhi hex
+  have hD := g_prev Lt Ut i n hi hprev y hy1 hy2
+  have hcore := (l3_core (gN (i - 1)) M (Real.exp y) W W' _ _ hM1 (Real.exp_pos _).le hP hD.1 hD.2).1
+  obtain ⟨hρN, hRM⟩ := g_rho_aux i R hi M hM1 hM2 hR
+  exact l3_arith_up hρN (s42rho_pos _).le hRM hW0 hcore hU0 hU
+
+lemma g_log4 : Real.log 4 < 1.3863 := by
+  have h : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num
+  have := Real.log_two_lt_d9
+  rw [h]; linarith
+
+/-- **the geometric cell step (lower bound)**, row `i ≥ 41`, cell `n ≥ 5` (window `y - log 4 ≥ t_i`). -/
+theorem g_cell_low (Lt Ut : ℕ → ℕ → ℝ) (i n mlo mhi : ℕ) (hi : 41 ≤ i) (hn : 5 ≤ n) (R W W' : ℝ)
+    (hR : s42rho (gN (i - 1)) ≤ R * s42rho (gN i)) (hW'0 : 0 ≤ W')
+    (hcells : ∀ m, mlo ≤ m → m ≤ mhi → GInv Lt Ut i m)
+    (hW : ∀ m, mlo ≤ m → m ≤ mhi → -W ≤ Lt i m ∧ Ut i m ≤ W')
+    (hlo : mlo = 0 ∨ gq ^ (mlo - 1) ≤ gq ^ (n - 1) - 1)
+    (hhi : gq ^ n - 1 / gq ≤ gq ^ mhi)
+    (hex : gq ^ (n - 1) - 1 < 1 / gq → 1 ≤ W ∧ 0 ≤ W')
+    (hprev : GInv Lt Ut (i - 1) (n + 1))
+    (hL0 : Lt i n ≤ 0) (hL : Lt i n ≤ R * (Lt (i - 1) (n + 1) - W') + W') :
+    ∀ M y : ℝ, (gN (i - 1) : ℝ) ≤ M → M ≤ (gN i : ℝ) → gτ i * gq ^ n / gq < y → y ≤ gτ i * gq ^ n →
+      Lt i n ≤ Dg M (Real.exp y) := by
+  intro M y hM1 hM2 hy1 hy2
+  have hgq := gq_pos
+  have hP := g_sub Lt Ut i n mlo mhi hi (by omega) M y W W' hM2 hy1 hy2 hcells hW hlo hhi hex
+  have hD := g_prev Lt Ut i n hi hprev y hy1 hy2
+  have hcore := (l3_core (gN (i - 1)) M (Real.exp y) W W' _ _ hM1 (Real.exp_pos _).le hP hD.1 hD.2).2
+  obtain ⟨hρN, hRM⟩ := g_rho_aux i R hi M hM1 hM2 hR
+  have h4 : 4 * M ≤ Real.exp y := by
+    have h1 : M ≤ Real.exp (gτ i) := hM2.trans (Nat.floor_le (Real.exp_pos _).le)
+    -- y ≥ t_i + log 4
+    have hqn : gq ^ n / gq = gq ^ (n - 1) := by
+      obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+      rw [Nat.add_sub_cancel, pow_succ, mul_div_cancel_right₀ _ hgq.ne']
+    have hq4 : (51 / 50 : ℝ) ^ 4 ≤ gq ^ (n - 1) := by
+      have : gq ^ 4 ≤ gq ^ (n - 1) := pow_le_pow_right₀ gq_gt_one.le (by omega)
+      unfold gq at this ⊢; exact this
+    have hq4' : (1.0824 : ℝ) ≤ (51 / 50 : ℝ) ^ 4 := by norm_num
+    have hτ20 := gτ_ge i
+    have hy' : gτ i * gq ^ (n - 1) < y := by
+      have : gτ i * gq ^ n / gq = gτ i * gq ^ (n - 1) := by rw [mul_div_assoc, hqn]
+      linarith
+    have hl4 := g_log4
+    have h2 : Real.exp (gτ i + Real.log 4) ≤ Real.exp y :=
+      Real.exp_le_exp.2 (by nlinarith)
+    rw [Real.exp_add, Real.exp_log (by norm_num)] at h2
+    linarith
+  refine l3_arith_low hρN (s42rho_pos _).le hRM hW'0 (hcore h4) hL0 hL
+
+end
+end L3Geo2
+
+/-! ## the named premise of the ratio bound and the exponent bound `R_i` -/
+
+section L3GeoRatio
+noncomputable section
+
+/-- NAMED PREMISE (PROVED as `l3t_geo_ratio` in parts/l3rows/L3RowsTail.lean, same `s42rho`): the ratio bound for any real window `10^5 ≤ x ≤ y`. -/
+def GeoRatio : Prop := ∀ x y : ℝ, 100000 ≤ x → x ≤ y →
+  s42rho ⌊x⌋₊ ≤ Real.exp ((1 + 1 / (⌊x⌋₊ : ℝ)) *
+        ((Real.log (y / x) + 97 / 1400 + 26 / Real.sqrt x) / Real.log x)) * s42rho ⌊y⌋₊
+
+/-- the rational exponent bound for rows `i ≥ a`: `(1+10^-5)(1/50 + (97/1400 + 119/10^5)/t_{a-1})`. -/
+def xa (a : ℕ) : ℚ := (1 + 1 / 100000) * (1 / 50 + (97 / 1400 + 119 / 100000) / (20 * (51 / 50) ^ (a - 41)))
+
+/-- Taylor bound of order 4 for `exp` on `[0,1]`. -/
+def tay (x : ℚ) : ℚ := 1 + x + x ^ 2 / 2 + x ^ 3 / 6 + x ^ 4 * 5 / 96
+
+lemma exp_one_lb : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
+
+lemma exp_pow_lb (k : ℕ) (hk : 1 ≤ k) : (2.7182818283 : ℝ) ^ k ≤ Real.exp k := by
+  rw [show (k : ℝ) = (k : ℝ) * 1 by ring, Real.exp_nat_mul]
+  exact pow_le_pow_left₀ (by norm_num) exp_one_lb.le k
+
+lemma exp20_ge : (100000 : ℝ) ≤ Real.exp 20 := by
+  have := exp_pow_lb 20 (by norm_num)
+  have h2 : (100000 : ℝ) ≤ (2.7182818283 : ℝ) ^ 20 := by norm_num
+  have e : ((20 : ℕ) : ℝ) = 20 := by norm_num
+  rw [e] at this; linarith
+
+lemma exp10_ge : (21849 : ℝ) ≤ Real.exp 10 := by
+  have := exp_pow_lb 10 (by norm_num)
+  have h2 : (21849 : ℝ) ≤ (2.7182818283 : ℝ) ^ 10 := by norm_num
+  have e : ((10 : ℕ) : ℝ) = 10 := by norm_num
+  rw [e] at this; linarith
+
+lemma g_exp_le_tay (x : ℚ) (h0 : 0 ≤ x) (h1 : x ≤ 1) : Real.exp (x : ℝ) ≤ ((tay x : ℚ) : ℝ) := by
+  have h := Real.exp_bound' (x := (x : ℝ)) (by exact_mod_cast h0) (by exact_mod_cast h1) (n := 4) (by norm_num)
+  refine h.trans (le_of_eq ?_)
+  simp only [tay, Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]
+  push_cast
+  ring
+
+/-- **the ratio for every row**: `ρ_{N_{i-1}} ≤ (1 + rn/10^8) ρ_{N_i}` for `i ≥ a ≥ 41` if `tay (xa a) ≤ 1 + rn/10^8`. -/
+theorem g_ratio (hG : GeoRatio) (a i : ℕ) (ha : 41 ≤ a) (hai : a ≤ i) (rn : ℕ)
+    (hrn : tay (xa a) ≤ 1 + (rn : ℚ) / 10 ^ 8) :
+    s42rho (gN (i - 1)) ≤ (1 + (rn : ℝ) / 10 ^ 8) * s42rho (gN i) := by
+  have hi : 41 ≤ i := le_trans ha hai
+  have hgq := gq_pos
+  have hτ := gτ_pred i hi
+  have hτ0 := gτ_pos (i - 1)
+  have hτ20 := gτ_ge (i - 1)
+  have hτa : gτ (a - 1) ≤ gτ (i - 1) := gτ_mono (by omega)
+  set τ' := gτ (i - 1) with hτ'
+  set x := Real.exp τ' with hx
+  set y := Real.exp (gτ i) with hy
+  have hx1 : (100000 : ℝ) ≤ x := exp20_ge.trans (Real.exp_le_exp.2 hτ20)
+  have hxy : x ≤ y := Real.exp_le_exp.2 (gτ_mono (by omega))
+  have hmain := hG x y hx1 hxy
+  have hfx : ⌊x⌋₊ = gN (i - 1) := rfl
+  have hfy : ⌊y⌋₊ = gN i := rfl
+  rw [hfx, hfy] at hmain
+  have hn0 : (100000 : ℝ) ≤ (gN (i - 1) : ℝ) := by
+    rw [← hfx]; exact_mod_cast Nat.le_floor (by exact_mod_cast hx1)
+  have hlogx : Real.log x = τ' := Real.log_exp _
+  have hlogy : Real.log (y / x) = (gq - 1) * τ' := by
+    rw [Real.log_div (Real.exp_pos _).ne' (Real.exp_pos _).ne', Real.log_exp, Real.log_exp, hτ]; ring
+  have hsq : 26 / Real.sqrt x ≤ 119 / 100000 := by
+    have h1 : Real.exp 10 ≤ Real.sqrt x := by
+      have : Real.exp 10 = Real.sqrt (Real.exp 10 ^ 2) := (Real.sqrt_sq (Real.exp_pos _).le).symm
+      rw [this]
+      apply Real.sqrt_le_sqrt
+      rw [← Real.exp_nat_mul]
+      have h20 : ((2 : ℕ) : ℝ) * 10 = 20 := by norm_num
+      rw [h20]; exact Real.exp_le_exp.2 hτ20
+    have h2 : (21849 : ℝ) ≤ Real.sqrt x := exp10_ge.trans h1
+    rw [div_le_div_iff₀ (by linarith) (by norm_num)]
+    nlinarith
+  -- the exponent
+  have hE : (1 + 1 / (gN (i - 1) : ℝ)) * ((Real.log (y / x) + 97 / 1400 + 26 / Real.sqrt x) / Real.log x)
+      ≤ (xa a : ℝ) := by
+    rw [hlogx, hlogy]
+    have hq : gq - 1 = 1 / 50 := by unfold gq; norm_num
+    have hinner : ((gq - 1) * τ' + 97 / 1400 + 26 / Real.sqrt x) / τ' ≤
+        1 / 50 + (97 / 1400 + 119 / 100000) / (20 * (51 / 50) ^ (a - 41) : ℝ) := by
+      have hτa' : gτ (a - 1) = 20 * (51 / 50 : ℝ) ^ (a - 41) := by
+        unfold gτ gq; rw [show a - 1 - 40 = a - 41 by omega]
+      rw [← hτa'] at *
+      have hpos : 0 < gτ (a - 1) := gτ_pos _
+      rw [div_le_iff₀ hτ0, hq]
+      have h3 : (97 / 1400 + 119 / 100000) / gτ (a - 1) * τ' ≥ 97 / 1400 + 119 / 100000 := by
+        rw [div_mul_eq_mul_div, ge_iff_le, le_div_iff₀ hpos]
+        nlinarith
+      nlinarith [hsq]
+    have hf : (1 + 1 / (gN (i - 1) : ℝ)) ≤ 1 + 1 / 100000 := by
+      have : 1 / (gN (i - 1) : ℝ) ≤ 1 / 100000 := one_div_le_one_div_of_le (by norm_num) hn0
+      linarith
+    have hinner0 : 0 ≤ ((gq - 1) * τ' + 97 / 1400 + 26 / Real.sqrt x) / τ' := by
+      have : 0 ≤ Real.sqrt x := Real.sqrt_nonneg _
+      rw [hq]; positivity
+    have hxa : (xa a : ℝ) = (1 + 1 / 100000) * (1 / 50 + (97 / 1400 + 119 / 100000) / (20 * (51 / 50 : ℝ) ^ (a - 41))) := by
+      unfold xa; push_cast; ring
+    rw [hxa]
+    exact mul_le_mul hf hinner (by exact hinner0) (by norm_num)
+  have hxa0 : 0 ≤ xa a := by unfold xa; positivity
+  have hxa1 : xa a ≤ 1 := by
+    unfold xa
+    have h1 : (51 / 50 : ℚ) ^ (a - 41) ≥ 1 := one_le_pow₀ (by norm_num)
+    have h2 : (97 / 1400 + 119 / 100000 : ℚ) / (20 * (51 / 50) ^ (a - 41)) ≤ (97 / 1400 + 119 / 100000) / 20 := by
+      apply div_le_div_of_nonneg_left (by norm_num) (by norm_num); nlinarith
+    nlinarith
+  have hexp : Real.exp (xa a : ℝ) ≤ 1 + (rn : ℝ) / 10 ^ 8 := by
+    have := g_exp_le_tay (xa a) hxa0 hxa1
+    refine this.trans ?_
+    have h' : ((tay (xa a) : ℚ) : ℝ) ≤ ((1 + (rn : ℚ) / 10 ^ 8 : ℚ) : ℝ) := by exact_mod_cast hrn
+    push_cast at h'; exact h'
+  have h3 := (Real.exp_le_exp.2 hE).trans hexp
+  calc s42rho (gN (i - 1)) ≤ _ := hmain
+    _ ≤ (1 + (rn : ℝ) / 10 ^ 8) * s42rho (gN i) := mul_le_mul_of_nonneg_right h3 (s42rho_pos _).le
+
+end
+end L3GeoRatio
+
+/-! ## the table (python, exact integers, packed in 64-bit fields), the checker and its kernel check -/
+
+section L3GeoTab
+namespace GeoT
+
+def DD : ℕ := 10 ^ 10
+def RS : ℕ := 10 ^ 8
+def NC : ℕ := 172
+def KR : ℕ := 12
+
+/-- field `n` of a packed row. -/
+def gl (x : ℕ) (n : ℕ) : ℕ := (x >>> (64 * n)) % 2 ^ 64
+
+/-- `mloT`, `mhiT`: the sub-cell range `mlo n ..mhi n` of cell `n` (packed). -/
+def mloT : ℕ := 0xaa00000000000000a900000000000000a800000000000000a700000000000000a600000000000000a500000000000000a400000000000000a200000000000000a100000000000000a0000000000000009f000000000000009e000000000000009d000000000000009c000000000000009b000000000000009a0000000000000099000000000000009800000000000000970000000000000096000000000000009500000000000000940000000000000093000000000000009200000000000000910000000000000090000000000000008f000000000000008d000000000000008c000000000000008b000000000000008a0000000000000089000000000000008800000000000000870000000000000086000000000000008500000000000000840000000000000083000000000000008200000000000000810000000000000080000000000000007e000000000000007d000000000000007c000000000000007b000000000000007a000000000000007900000000000000780000000000000077000000000000007600000000000000750000000000000074000000000000007200000000000000710000000000000070000000000000006f000000000000006e000000000000006d000000000000006c000000000000006b000000000000006a00000000000000680000000000000067000000000000006600000000000000650000000000000064000000000000006300000000000000620000000000000060000000000000005f000000000000005e000000000000005d000000000000005c000000000000005b000000000000005a00000000000000580000000000000057000000000000005600000000000000550000000000000054000000000000005200000000000000510000000000000050000000000000004f000000000000004e000000000000004c000000000000004b000000000000004a00000000000000490000000000000047000000000000004600000000000000450000000000000044000000000000004200000000000000410000000000000040000000000000003f000000000000003d000000000000003c000000000000003b00000000000000390000000000000038000000000000003700000000000000350000000000000034000000000000003300000000000000310000000000000030000000000000002e000000000000002d000000000000002c000000000000002a0000000000000029000000000000002700000000000000260000000000000024000000000000002300000000000000210000000000000020000000000000001e000000000000001d000000000000001b000000000000001900000000000000180000000000000016000000000000001500000000000000130000000000000011000000000000000f000000000000000e000000000000000c000000000000000a00000000000000080000000000000006000000000000000400000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+def mhiT : ℕ := 0xab00000000000000aa00000000000000a900000000000000a800000000000000a700000000000000a600000000000000a500000000000000a400000000000000a300000000000000a100000000000000a0000000000000009f000000000000009e000000000000009d000000000000009c000000000000009b000000000000009a0000000000000099000000000000009800000000000000970000000000000096000000000000009500000000000000940000000000000093000000000000009200000000000000910000000000000090000000000000008f000000000000008e000000000000008c000000000000008b000000000000008a0000000000000089000000000000008800000000000000870000000000000086000000000000008500000000000000840000000000000083000000000000008200000000000000810000000000000080000000000000007f000000000000007d000000000000007c000000000000007b000000000000007a000000000000007900000000000000780000000000000077000000000000007600000000000000750000000000000074000000000000007300000000000000710000000000000070000000000000006f000000000000006e000000000000006d000000000000006c000000000000006b000000000000006a00000000000000690000000000000067000000000000006600000000000000650000000000000064000000000000006300000000000000620000000000000061000000000000005f000000000000005e000000000000005d000000000000005c000000000000005b000000000000005a00000000000000590000000000000057000000000000005600000000000000550000000000000054000000000000005300000000000000510000000000000050000000000000004f000000000000004e000000000000004d000000000000004b000000000000004a00000000000000490000000000000048000000000000004600000000000000450000000000000044000000000000004300000000000000410000000000000040000000000000003f000000000000003e000000000000003c000000000000003b000000000000003a0000000000000038000000000000003700000000000000360000000000000034000000000000003300000000000000320000000000000030000000000000002f000000000000002d000000000000002c000000000000002b0000000000000029000000000000002800000000000000260000000000000025000000000000002300000000000000220000000000000020000000000000001f000000000000001d000000000000001c000000000000001a000000000000001800000000000000170000000000000015000000000000001400000000000000120000000000000010000000000000000e000000000000000d000000000000000b0000000000000009000000000000000700000000000000050000000000000003000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+/-- rows 40, 41, ..., 40+KR (explicit tables) and then the closure `S`; field `n` is `U` times `10^10`. -/
+def rowsU : List ℕ := [
+  0x27100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000039d80000000000005ca100000000000093fa000000000000dc980000000000015e4f00000000000206f4000000000002fe0d00000000000466a700000000000673450000000000096cdf00000000000ce730000000000012c5270000000000199bde000000000025199f0000000000326b9a0000000000445bdd00000000005c693b00000000007c80a90000000000a71c260000000000df69b90000000001190b4000000000017537410000000001d343730000000002699c1b0000000003032ac50000000003c1e63c0000000004f144fe00000000062435c700000000079d0bdd0000000008eddc98000000000b03bfc6000000000d8a9f3a0000000010965cf9000000001343868400000000176ebae3000000001b11cd840000000020b32b37000000002596aef6000000002b1f75890000000033a854f6000000003b0fb9ed0000000043751c8c000000004d04afe90000000057eb574c00000000646a7d9c000000006dc2b57e000000007d889a0a000000008f99800300000000a26ef52900000000af4c4d3a00000000c3d3279600000000d24f125d00000000e873117b00000000f7e3158b00000001104fe02f00000001210dd2a700000001327f41d600000001448826dc000000016067484c00000001742883570000000187df9168000000019cc9a29f00000001b1d6e20b00000001c7ff27cb00000001de967c1400000001f6261a54000000020e9c136c0000000227bb1ac60000000234d38b3000000002503f325f000000026be63bc300000002892161c2000000029786f64600000002b7fc8b4100000002d980f2df00000002ebde77540000000310d78bb60000000323ea5951000000034cdff1e800000003633292140000000378143a7b00000003a85d77a000000003c101a45c00000003f6fa603f00000004109a08c9000000042ea70749000000044d0102e10000000489eff40e00000004acf5555f00000004cd310d6400000004efd6eb6200000005121ce12900000005385bd82f000000057f110f7c00000005a138c73e00000005c778396500000005ea9aed98000000060b335fbb000000062bb46d560000000654795eb40000000672dc3d750000000696b21d7b00000006c5313d1c00000006c5313d1c00000006e850a8500000000717c0e967000000074cd97000000000077f7f17e000000007d15871cd00000007d15871cd000000037e11d600,
+  0x271000000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f900000000000028f900000000000028f900000000000028fb00000000000028fc000000000000290800000000000029140000000000002924000000000000296e00000000000029a20000000000002a630000000000002ba40000000000002d9b00000000000030100000000000003c3b00000000000044da000000000000642e000000000000990e000000000000ebd700000000000153f30000000000020768000000000003550d000000000004bf30000000000006b91400000000000987f700000000000dc7a00000000000129eeb00000000001a3afc000000000025bec0000000000034c9c6000000000046e7d700000000005da6b900000000007bdbb20000000000ae87c80000000000e45b320000000001274a4600000000017248ac0000000001e1f35c000000000269a797000000000323a5f60000000003da464a0000000004c55050000000000647e8090000000007bd70c9000000000973fd61000000000b04ef53000000000daf2296000000001091b7c10000000013eb4fb30000000017025aeb000000001c18a0d600000000201f0f28000000002664b436000000002c57e28400000000326ed2fb000000003bdc722b00000000447c16af000000004da6bda50000000058671dfb00000000650c6cf80000000072b406b3000000007e2a05d1000000008eb5949100000000a134908e00000000b47cc97500000000c1a885a800000000d6ac74af00000000e580a1d000000000fc2b8b1b000000010bf9a0f20000000124fb413d00000001361f384f0000000147faf1ce000000015a71bc120000000176fab3bb000000018b344f39000000019f637fbb00000001b4cd022e00000001ca5a893600000001e109d33200000001f82ad07100000002104a009d000000022955074e00000002430d22670000000250755f0c000000026c881cc90000000288d7a69600000002a6c4eb7700000002b5823a3800000002d6bd99fd00000002f90e3eaa000000030bdbac050000000331b60c4400000003453d1370000000036f2c4274000000038606e8f0000000039b67cf5500000003ccd7483600000003e6119c13000000041d5338d100000004378f04e900000004565320ff0000000475660f5000000004b3c84d4d00000004d7a3158b00000004f8a337c3000000051c1c36aa000000053f3304f000000005665b099f00000005aebf1d7300000005d1b6f56c00000005f8df782b000000061cd845fa000000063e375759000000065f7e75a400000006893bd4f700000006a857dc9800000006cd081a0300000006fca28dd400000006fca28dd4000000072097fea0000000075129513e000000078785627900000007bb5fa91f000000080f2bc32e000000037e11d600,
+  0x271000000000000029030000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af70000000000002af70000000000002af70000000000002af70000000000002af90000000000002afa0000000000002afc0000000000002b040000000000002b150000000000002b340000000000002b5e0000000000002bc50000000000002c9f0000000000002d540000000000002f410000000000003267000000000000374200000000000045870000000000005cdc00000000000071f0000000000000a275000000000000f14100000000000169a7000000000001fc420000000000035af7000000000005251600000000000727d1000000000009d83a00000000000de017000000000013b49f00000000001a40c400000000002643f3000000000035d1d100000000004922cd00000000006112be00000000007d78aa0000000000ae5e760000000000ecb81800000000012f9803000000000180e2ff0000000001dff71900000000027cb92a0000000003204c2d00000000040248920000000004d920af0000000006212a9c0000000007d6a52d000000000997c789000000000b9134e9000000000dafe70d0000000010b6a4aa0000000013fefcb70000000017acccf3000000001ba113ca00000000214bb1890000000025bf7e9e000000002d18e3d00000000033cdca7e000000003a80406700000000456aa57a000000004ed247b60000000058d4344300000000659f8140000000007360a7b7000000008339cc9c000000008f4dc3ca00000000a03dd76300000000b32d327400000000c6ea910b00000000d46651ff00000000e9e9ee7300000000f91832fe00000001104cd37c00000001207aef0b000000013a147bfd000000014ba095d8000000015de8ce8c0000000170cfc61c000000018e061a9c00000001a2ba964f00000001b76467bb00000001cd5000b900000001e360791f00000001fa9994e700000002124716b8000000022af8d3d600000002449c0049000000025ef05cad000000026caa0da500000002896759f300000002a662e3af00000002c505fa1600000002d41cd55200000002f6221b120000000319433a42000000032c82e3440000000353433cbe000000036740e72c00000003922edb1400000003a9945acc00000003bf77236d00000003f212f3c7000000040be68cc7000000044477de3d000000045f530bb6000000047ed21292000000049ea1ca8a00000004de7f0aa9000000050333a7fb0000000524fc484500000005494cca27000000056d38c6dc00000005954eafcb00000005df6a9204000000060336dc50000000062b4d464e0000000650209f9500000006724a6fca00000006945bbb6a00000006bf16b10100000006deefb99000000007047edce700000007353a86b200000007353a86b2000000075a0a6e87000000078bc2d2f700000007c369265400000007f87e73f3000000037e11d600,
+  0x2710000000000000290e0000000000002b0d0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0d0000000000002d0d0000000000002d0e0000000000002d0f0000000000002d120000000000002d170000000000002d1f0000000000002d3c0000000000002d640000000000002da70000000000002e360000000000002f3d000000000000310600000000000032a7000000000000365a0000000000003c470000000000004c9d000000000000669d0000000000008d1a000000000000b39d000000000000fc8b0000000000016f3900000000000219c8000000000003518d00000000000533590000000000079b4800000000000a63f300000000000e34c2000000000013ca4000000000001b9107000000000026974c0000000000363cf400000000004aa40a0000000000630e26000000000081f64d0000000000af23910000000000ecd17500000000013904f700000000018cae380000000001eeecb500000000027bef610000000003379f5a0000000003fb01480000000005098c7100000000063820e70000000007b5bc0e0000000009a64501000000000bb8b89c000000000e3eba4a0000000010b7088200000000142448980000000017d9b970000000001c4a51310000000020c82753000000002712d67f000000002c90e9b400000000347feebb000000003c086fa7000000004425b72b000000004fe4e18b000000005a22c7dd000000006624b13100000000740c27130000000083f63f5200000000946f621100000000a0cc836400000000b223319000000000c585405e00000000d9ba32a900000000e787a13e00000000fd8d910d000000010d17cb5e0000000124d8fe4a0000000135691d6b000000014f9dbdb0000000016194234300000001744b1b420000000187a493be00000001a58bdd9700000001babdc5ee00000001cfe4c36300000001e65525a700000001fceb46b00000000214b1100b000000022cee008b00000002463554be000000026073cecf000000027b67aa2a0000000289747ff500000002a6dfe46f00000002c48aff5e00000002e3e7acb300000002f359efe400000003162d4ba4000000033a23384d000000034dd77b82000000037582934e0000000389f956ed00000003b5eb587800000003cdde92ab00000003e445ef2e00000004181451bb0000000432845daf000000046c6c5a5e0000000487ea377a00000004a828099700000004c8b8759d000000050a18944b000000052fab8b51000000055240d23b00000005776d4f66000000059c32e67900000005c53ba2ca00000006111872a60000000635bd974d000000065ec6d7bc00000006847944e400000006a772087400000006ca51b2ea00000006f60f813d0000000716a97648000000073d1c1f11000000076efefe76000000076efefe760000000794ade55100000007c7937a4e00000008008ae961000000037e11d600,
+  0x2710000000000000290d0000000000002b240000000000002d2f0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3c0000000000002f3c0000000000002f3f0000000000002f420000000000002f490000000000002f550000000000002f7d0000000000002fae0000000000002ffd00000000000030ae00000000000031e400000000000033ef00000000000037250000000000003a4f000000000000409a000000000000527b0000000000006d900000000000009789000000000000d22d00000000000111d00000000000017c480000000000021f4300000000000372c50000000000052b19000000000007b54a00000000000ae2bd00000000000ee0a30000000000141d6400000000001ba1990000000000284134000000000036e16400000000004af3e90000000000651e5f00000000008391fa0000000000b430370000000000ecdab000000000013926d100000000019746700000000001fe582f00000000028c452d00000000033800520000000004166dbf0000000004fdc3780000000006652c980000000007cf3ae500000000098a7904000000000bbc41a5000000000e691ced0000000011486f2900000000142430ae0000000017ff5408000000001c76894d00000000216fadbe0000000026845bd1000000002ddcd23c00000000341820b2000000003ca9adc700000000459a749a000000004eb64876000000005b5bfbb6000000006738a9ca0000000074aa8ece0000000084a857300000000095239ef600000000a600426200000000b2a811fa00000000c4677b0400000000d83e9e0900000000eced9e5e00000000fb0e6bdd00000001119962630000000121817a4f0000000139d2295e000000014ac654040000000165993e420000000177fc236e000000018b242637000000019ef27f0b00000001bd8e68f800000001d340574e00000001e8e718d000000001ffdf04c30000000216fd9378000000022f52f4ac0000000248224cbd0000000262025192000000027cdf511d000000029875f98700000002a6d7ad3500000002c4f4c56600000002e35314e300000003036d31ab00000003133cc1b50000000336e278b6000000035bb19bb9000000036fdce3af000000039877971300000003ad69f64b00000003da65690300000003f2e94d890000000409d7fd3b000000043edf4c490000000459ef0921000000049534cad500000004b158b69a00000004d259481900000004f3ae666f00000005369967f3000000055d0f54340000000580757f6200000005a68286cc00000005cc263a9500000005f626d26f0000000643cddd6b0000000669505acb00000006935179e100000006b9e79a4d00000006ddb39b0e000000070165eb1c000000072e2bef4f000000074f8ad0430000000776e5b57400000007a9f5e87c00000007a9f5e87c00000007d0886d510000000804a1709e000000037e11d600,
+  0x2710000000000000290d0000000000002b220000000000002d530000000000002f6a000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003182000000000000318200000000000031850000000000003187000000000000318c000000000000319300000000000031a300000000000031d2000000000000321b000000000000326f000000000000332c000000000000349200000000000036cc0000000000003a610000000000003fb3000000000000453e000000000000573f00000000000074650000000000009e49000000000000dd97000000000001341c00000000000196720000000000022dd000000000000383820000000000055213000000000007ad9900000000000b0c5d00000000000f6f73000000000014ecc100000000001bed3e0000000000288de7000000000038e36f00000000004befe0000000000065508b00000000008646460000000000b6ab400000000000f288ee0000000001388c740000000001978c3c00000000020a2c5000000000029c04d000000000034a5b5e000000000417ec4600000000051d185c00000000065fb2f30000000007f91ca80000000009a6efeb000000000ba4c95c000000000e7013480000000011746c220000000014b83b650000000017fe9f02000000001cb6869d00000000219ad5e50000000027299427000000002d6aa9e000000000355b40ac000000003c6251c80000000046615aa7000000005017acbf000000005a45b4b6000000006897f00c000000007581e1e800000000855c17d00000000095cd7c1400000000a6ac098000000000b7ee3cfb00000000c4e246ab00000000d70c95aa00000000eb5b3970000000010086ceb9000000010efcb50300000001260f73500000000136575a58000000014f3a7e0a000000016094c676000000017c0941a4000000018edae57900000001a2764a3100000001b6bbeed400000001d610362e00000001ec44d11000000002026dfbcd0000000219f03fcf00000002319a0f49000000024a8201680000000263e6c903000000027e62a7c30000000299e174f900000002b61e495200000002c4d69cb300000002e3a916750000000302be5052000000032399c8980000000333c893fe000000035845012d000000037df1d9ce0000000392969d5700000003bc25e24b00000003d1966c4100000003ffa0cf0a0000000418b85ca40000000430312cc4000000046677e2e200000004822a9f0200000004bed5639300000004dba2ce2300000004fd6a2737000000051f880a640000000564061bb6000000058b63b01e00000005af9f12ba00000005d6914a7e00000005fd17b439000000062815494d0000000677900c1e000000069df4776500000006c8f296e300000006f071216e000000071514befc00000007399e1119000000076771c389000000078999a41f00000007b1e1949d00000007e625585e00000007e625585e000000080da03197000000037e11d600,
+  0x2710000000000000290b0000000000002b220000000000002d500000000000002f9b00000000000031bf00000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e400000000000033e600000000000033eb00000000000033f000000000000033f90000000000003409000000000000343f0000000000003492000000000000350f00000000000035c9000000000000373d00000000000039b60000000000003d7200000000000043490000000000004ba30000000000005c5a00000000000079e3000000000000a63a000000000000e40700000000000140c3000000000001bce30000000000024db9000000000003951d0000000000057021000000000007dcab00000000000b048a00000000000fa7c40000000000158f8400000000001ce398000000000028d14f0000000000397f1300000000004e4766000000000066ad8300000000008656e20000000000b942f10000000000f5d06e00000000013ef2bc0000000001960c4d00000000020ab4c50000000002ab926800000000035a5fc000000000042cf6ea00000000051fa18400000000067c62510000000007f9973f0000000009ccb04d000000000bc4a941000000000e4cb8e800000000117f10fc0000000014e5d39a0000000018955a3c000000001cb4faee0000000021f6201c0000000027533317000000002e0c8dca0000000035060fd1000000003d9dabbd0000000046024c32000000005104087b000000005b906edb0000000067965fd7000000007704d02300000000863fd67800000000967943fc00000000a74d6bee00000000b8914cb300000000ca3b2a1200000000d77d018400000000ea146c8d00000000fedd09ea000000011487c7e2000000012354899b000000013af1deb6000000014b9b9038000000016514301c0000000176d6b3120000000192f016c400000001a632c3b700000001ba43ed6200000001cf03559200000001ef13caaa0000000205cdc615000000021c7c0ca700000002348b8553000000024cc376fe000000026641022f00000002803e50ab000000029b5942a800000002b77d366000000002d463a6a100000002e374646d00000003030000440000000322cfed25000000034470c0d8000000035500bfe8000000037a58544a00000003a0e7789c00000003b6083b0a00000003e09120ae00000003f68271810000000425a15f20000000043f4fa3c00000000457556fc3000000048ee2285a00000004ab3b42ec00000004e9526cec0000000506ccd7da00000005295f1529000000054c49e45c0000000592635bec00000005baad633b00000005dfc2665e00000006079e8c2b000000062f0c5c68000000065b0c2a6e00000006ac6451e800000006d3af578100000006ffafb33000000007281b769e000000074d9b26c20000000772ffed8500000007a1e6e24e00000007c4dbeaec00000007ee15cdff0000000823937f340000000823937f34000000037e11d600,
+  0x2710000000000000290a0000000000002b1e0000000000002d500000000000002f9900000000000031fe000000000000342f00000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036610000000000003661000000000000366300000000000036680000000000003670000000000000367b000000000000368c00000000000036c4000000000000371f00000000000037aa00000000000038a20000000000003a080000000000003c9500000000000040a0000000000000468c0000000000004f9d000000000000639d0000000000007f8d000000000000acc4000000000000ed4500000000000146ca000000000001caff00000000000278c7000000000003b65800000000000586f20000000000080a0900000000000b3e6800000000000fa1e2000000000015d62200000000001d9d3f000000000029b13e000000000039bb6000000000004f44f7000000000069569000000000008821830000000000b9c60a0000000000f86d27000000000142edac00000000019d50930000000002080b370000000002ad28f700000000036dbd6700000000043d2b570000000005380baf00000000068173e900000000081408f60000000009d3c1ca000000000be53e83000000000e71b20300000000114f76200000000014f2dbc90000000018c489fb000000001d4e6e4f0000000021f377fe0000000027ca9ddd000000002e31d4ab0000000035a3a42e000000003d65e632000000004766da2900000000508d6f88000000005ca4fc9900000000690c0fe1000000007619b84f0000000087970d7b000000009756619700000000a7f0fe8c00000000b929f4c400000000cad5410a00000000dce8ecd300000000ea7a2db600000000fd80f6200000000112c6127e0000000128f299fd00000001381802bd000000015042cbfa0000000161504d67000000017b618079000000018d8e657c00000001aa501a4a00000001be06267700000001d28f843e00000001e7cb344700000002089bbad6000000021fddd889000000023713fb44000000024fb393c600000002687c97b7000000028292d38d000000029d2bcffe00000002b8e91ef100000002d5b5a30a00000002f34930aa0000000302b42cb80000000322fcbe3f00000003438b3a090000000365f57d740000000376e8b282000000039d1ff5b500000003c496132300000003da3564900000000405bd13c4000000041c31d4dc000000044c6b049a0000000466b31dbc000000047f48cfa200000004b82247bc00000004d52531110000000514b048a80000000532db475e00000005563c9a7a0000000579f8920500000005c1b5f0b000000005eaf14e090000000610e4713f0000000639af5ae40000000662095a0f000000068f10b76000000006e2502193000000070a8685b300000007378e73fe0000000760ec578a00000007874ca6c000000007ad916b6100000007dd915302000000080157c136000000082b88971a000000086246b2de000000037e11d600,
+  0x271000000000000029080000000000002b1c0000000000002d4b0000000000002f9900000000000031fd000000000000347e00000000000036bc00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fc00000000000038fd0000000000003902000000000000390a0000000000003919000000000000392e000000000000396700000000000039c60000000000003a590000000000003b690000000000003d200000000000003f9300000000000043bb0000000000004a07000000000000530f00000000000068be00000000000087ae000000000000b322000000000000f534000000000001517d000000000001d0850000000000028889000000000003e61a000000000005a93700000000000828ab00000000000b7cf600000000000fe663000000000015d39100000000001df25b00000000002a979900000000003a80ba00000000004f7a7800000000006ac91d00000000008b16a50000000000bb8bd30000000000f94ef9000000000145b6240000000001a2140900000000021057d80000000002aad9620000000003705d060000000004546b7600000000054855d300000000069aaa0d00000000081b3dd50000000009eb26d2000000000bf38d00000000000e951d8d000000001179f0240000000014b6900b0000000018d28ff6000000001d7dcbd000000000228f8b950000000027c6893c000000002ea88e810000000035c5eb7b000000003dfe283100000000471e33c800000000521b6818000000005c1402c7000000006a08ace10000000077b8ba320000000086bfe8c40000000098a9ddce00000000a8c7452b00000000b9c5136300000000cb64ecd900000000dd79c76900000000eff9710300000000fddbbf3200000001115431c80000000127185f5f000000013dc95e96000000014d4943120000000166046c51000000017777cd60000000019224ba4c00000001a4be33d000000001c22bb3a000000001d657810200000001eb5b8e6b00000002011617610000000222aaa6e0000000023a77b69b00000002523883cb000000026b6b36220000000284c84b59000000029f7a5f1c00000002bab2409800000002d71546ee00000002f48dd69c0000000312d214e00000000322992c4f0000000343a29a900000000364f394c100000003882b70e5000000039983e87a00000003c09f791e00000003e90154d200000003ff21d25e000000042bad8e340000000442a8767e000000047401bcac000000048ee6d79f00000004a80f683400000004e23c7f1300000004ffecb8f30000000540f36c89000000055fd2a49a000000058407546200000005a898c61900000005f202b7eb000000061c34674400000006430a40f0000000066cc8dcca000000069613eb9a00000006c42849ab00000007195906c300000007427fa5d30000000770949840000000079ae99c0b00000007c22f2de900000007e95890aa000000081a773887000000083f135f69000000086a4041c0000000037e11d600,
+  0x271000000000000029070000000000002b180000000000002d470000000000002f9200000000000031fd000000000000347d000000000000371b00000000000039660000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb30000000000003bb70000000000003bba0000000000003bc20000000000003bd10000000000003bec0000000000003c2a0000000000003c8a0000000000003d240000000000003e3d000000000000401a00000000000042ef00000000000046f20000000000004d6900000000000056e10000000000006cb50000000000008e0a000000000000bc1c000000000000fc780000000000015b34000000000001dccb0000000000028d71000000000003fb4f000000000005dcea0000000000084ba900000000000ba67900000000001038d2000000000016229400000000001df39900000000002b067700000000003b8690000000000050202a00000000006af72d00000000008d11320000000000beee820000000000fb1b6f000000000146dd860000000001a4e456000000000215f3a60000000002b1b29d00000000036e62bd0000000004580a4f00000000056386860000000006ae02ff000000000834d1ab0000000009f51da9000000000c070640000000000e9ce61c00000000119f20e00000000014e6e1e00000000018891c18000000001d8ca4f00000000022bee3ba000000002864ffa3000000002ebeb4f600000000363b5837000000003e1c7d690000000047db8ee50000000051bfcaa4000000005dce3372000000006993caa700000000789d546900000000886176660000000097c22f7f00000000aa16e0e200000000ba944c7e00000000cbf7580000000000de00344100000000f080cac000000001036eacae0000000111a3b45b0000000125902999000000013bd607b200000001530e3a730000000162ea78b0000000017c38fcaa000000018e14578d00000001a960350400000001bc6880a800000001da85570c00000001ef2953bb0000000204aa98ea000000021ae698ee000000023d433d0100000002559e1cce000000026dec71040000000287b5464f00000002a1a97b0800000002bcfa9e0800000002d8d4abfd00000002f5e0d52e000000031408fd5900000003330191b2000000034326ab1b0000000364f4f0f700000003870c6d0f00000003ab16201300000003bcd5f12200000003e4da8553000000040e2cfcb80000000424d150cc00000004526677180000000469ea4b4d000000049c6999de00000004b7eef41800000004d1ad6b43000000050d352319000000052b964121000000056e206629000000058db78fb200000005b2c3f8c300000005d82f4c6f00000006234ea98c000000064e7bc030000000067638fe0800000006a0f0538600000006cb316b7e00000006fa58576f000000075184aac2000000077ba079e000000007aac7fda200000007d6193b3900000007fe48caea00000008265b839100000008589ed68e000000087e151f32000000037e11d600,
+  0x271000000000000029060000000000002b160000000000002d410000000000002f8d00000000000031f5000000000000347e000000000000371b00000000000039d70000000000003c2f0000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e8a0000000000003e8a0000000000003e8d0000000000003e930000000000003e9a0000000000003ea90000000000003ec40000000000003f0c0000000000003f70000000000000400c000000000000412d000000000000431700000000000046240000000000004a9700000000000050df0000000000005a9600000000000070bd00000000000092a3000000000000c3bd000000000001063e0000000000016394000000000001e8b30000000000029b5f0000000000040289000000000005f7e2000000000008826200000000000bc9cb0000000000106f2f0000000000168b5100000000001e4d1100000000002b102f00000000003c130d000000000051368600000000006b771f00000000008d36130000000000c13dec0000000000fee4bc000000000148c04a0000000001a67ae7000000000218a80a0000000002b89263000000000373bfe60000000004565c4100000000056815d20000000006cab0af00000000084b2715000000000a0e827a000000000c1462c8000000000eb7a9220000000011a0612200000000150e146c0000000018bf9c31000000001d4096e20000000022ce8ad300000000289422c9000000002f5ed5e400000000366c6260000000003e92163a0000000047ef9a0a0000000052a56d92000000005d5d5550000000006b425239000000007846af1700000000894050b200000000996224af00000000a91e410100000000bbdfe23500000000ccbf4cf300000000de89ac3400000000f0fdb59d0000000103ec40c900000001174aa0e90000000125d416ca000000013a36f31f0000000151012e610000000168c35e6a0000000178fdddf00000000192e2c68c00000001a528402900000001c116553b00000001d48fbc0900000001f35f86a300000002087e2d17000000021e7f3f1700000002353f619f0000000258683a86000000027153d70b000000028a329d6b00000002a494ae4200000002bf23204800000002db169a3700000002f7962cc900000003154ef5b900000003342a555f0000000353daf7d1000000036460037b0000000386f7301a00000003a9d9460b00000003ceb923b400000003e0e26fd60000000409d4d5b000000004341cdefa000000044b47c1930000000479ebcb7f0000000491fb5e7200000004c5a6c5a200000004e1cfad1a00000004fc272234000000053910a0e600000005582648eb000000059c3bdcc200000005bc8ec2d200000005e27758010000000608c10bde00000006559ed9760000000681cc869600000006aa75ee2500000006d62b1e54000000070167524f0000000731a67588000000078ad8d6b300000007b5eee44100000007e62ea2d10000000812814dbd000000083b9fae870000000864a08ce200000008980e9408000000037e11d600,
+  0x271000000000000029040000000000002b130000000000002d3e0000000000002f8500000000000031ee0000000000003475000000000000371d00000000000039e60000000000003cb30000000000003f1900000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004181000000000000418100000000000041810000000000004181000000000000418100000000000041830000000000004185000000000000418a000000000000419400000000000041a200000000000041bd000000000000420700000000000042790000000000004317000000000000443c000000000000462e000000000000494e0000000000004e0f00000000000054d20000000000005e5300000000000074cc00000000000096ec000000000000c9110000000000010f230000000000016e20000000000001f269000000000002a9e30000000000040ffc00000000000601f8000000000008a31100000000000c026e0000000000109580000000000016d09c00000000001ece2500000000002b720a00000000003c26a2000000000051e21800000000006c8d2500000000008d89040000000000c1e3a80000000001018e4800000000014ce5750000000001a854c800000000021ad4600000000002bc207500000000037ba82000000000045a30c6000000000566a6540000000006d29ef0000000000869ed8d000000000a2773eb000000000c2cff24000000000ec048810000000011c1c7c700000000150744280000000018e90c56000000001d6a9cbc00000000227faeed0000000028a4686e000000002f8d3cd200000000370dbd71000000003ede9fdc00000000486177d30000000052adb4ae000000005e6b771a000000006aef72bb0000000079e648780000000088dccfa9000000009a3b10c200000000aabc850600000000bad5e6ac00000000ce06b66000000000df4a253800000000f17df94f00000001045f65460000000117be292e000000012b8f58f1000000013a6efa6e000000014f4aae7900000001669c0128000000017eeb066c000000018f85b87600000001aa041f1600000001bcb5e74000000001d9498baf00000001ed366254000000020cbcd131000000022258a8820000000238dc298500000002502327a100000002741c6aa0000000028d9bbf6900000002a70df1f400000002c20c66b300000002dd3843b300000002f9d16cf80000000316f9ed52000000033562e4aa0000000354f52d3b000000037561a8bc000000038648a0ce00000003a9acd80500000003cd5db49b00000003f31826b90000000405ad1a61000000042f92387a000000045ad4e3220000000472891a1700000004a2419cae00000004badfcf9500000004efbd7e84000000050c8d5206000000052780ec260000000565d37c030000000585a1666e00000005cb4a8f2400000005ec5d101c0000000613265ae8000000063a5304130000000688f8754a00000006b62c027f00000006dfc6719f000000070c7eb7ad0000000738bb345d000000076a18551d00000007c55b711000000007f170e52f0000000822cea4df0000000850280b26000000087a3a28e300000008a42e1544000000037e11d600,
+  0x271000000000000029030000000000002b100000000000002d390000000000002f8000000000000031e4000000000000346c000000000000371300000000000039ea0000000000003cd20000000000003fb000000000000042240000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449b000000000000449b000000000000449b000000000000449b000000000000449c00000000000044a000000000000044a400000000000044ae00000000000044bf00000000000044d9000000000000452300000000000045990000000000004649000000000000476f00000000000049660000000000004c8e000000000000516a0000000000005894000000000000629900000000000078f00000000000009b4d000000000000cda400000000000115420000000000017840000000000001fdbc000000000002b5290000000000041feb0000000000060ee4000000000008b08400000000000c285f000000000010d01c000000000016fca300000000001f247200000000002bfada00000000003c8a58000000000052010b00000000006d566300000000008e8bc60000000000c244e5000000000102b75700000000014fec130000000001ace8a300000000021c86e50000000002bdd77a0000000003802dde000000000462ddfe000000000568e18f0000000006d1c40400000000087533da000000000a482b4d000000000c48213f000000000edc83f80000000011c5c64100000000152fd9800000000018d8896d000000001d9a74f200000000229afd370000000028529655000000002f9c1c1b00000000373b01d6000000003f80a3e20000000048ae01ba00000000531ac604000000005e692110000000006bf287f50000000079b404ff000000008a7b5f9a0000000099ca600b00000000ab8f531200000000bc725fb700000000cceaf26100000000e08d3ab000000000f236bcdf0000000104d631b800000001182740df000000012bf88d1900000001403ee9bc000000014f767d150000000164cd85de000000017ca8b820000000019587790900000001a68458b300000001c19f667d00000001d4bfb82700000001f1fc54b600000002065efbbb00000002269fd1ab000000023cbb6dcd0000000253c40d6a000000026b94ae04000000029062a5c800000002aa78bd8c00000002c481656900000002e01f767d00000002fbebfc4e00000003192e3e5500000003370326fd00000003561fed7d00000003766ce333000000039799160400000003a8e3feb500000003cd19796800000003f19d5ead000000041836e583000000042b39b8330000000456168e0f000000048259034d000000049a99629000000004cb6c0f4300000004e49bd1f9000000051ab2173c00000005382c46ba0000000553bf3d010000000593824d6e00000005b40c459600000005fb5152ae000000061d27609e0000000644d6019a000000066cea4c8100000006bd60c34700000006eb9f9511000000071630025d0000000743f0b414000000077132c07f00000007a3b3c2660000000801127c5e000000082e2c996c0000000860ae3dee000000088f13c89300000008ba1ea826000000037e11d600,
+  0x271000000000000029030000000000002b100000000000002d390000000000002f8000000000000031e4000000000000346c000000000000371300000000000039ea0000000000003ce10000000000003fff000000000000434600000000000046b80000000000004a570000000000004e250000000000005225000000000000565a0000000000005ac60000000000005f6c000000000000644f00000000000069720000000000006ed800000000000074850000000000007a7c00000000000080c1000000000000875a0000000000008e4b00000000000095990000000000009d81000000000000a5d4000000000000ae98000000000000b7d3000000000000c18a000000000000cbc5000000000000d68a000000000000e1e1000000000000edd2000000000000fa6500000000000107a6000000000001159e000000000001245700000000000133db00000000000144b8000000000001568200000000000169460000000000017d1200000000000191f5000000000001a7ff000000000001bf48000000000001d7e4000000000001f1e80000000000020d6d0000000000022a8f0000000000024a9f0000000000026cbf0000000000029125000000000002b863000000000002e2fb000000000003119400000000000345020000000000037e5c000000000003bf0b000000000004160b000000000004805a0000000000050391000000000005a6a800000000000673e7000000000007780b000000000008c2b100000000000afde400000000000dece8000000000011bde0000000000016a75300000000001d33e8000000000025c3b7000000000030c5d00000000000420cce0000000000583e1c0000000000744f6b00000000009755e80000000000c28985000000000103ed0d000000000153ff2a0000000001b514eb00000000022be9f90000000002bbb664000000000383e5e4000000000472448700000000058b044d0000000006d29282000000000882d55d000000000a739352000000000cad6fa0000000000f36922a00000000126454610000000015f8dfd30000000019ff6cb0000000001e80531e0000000023f6d8a8000000002a06ab150000000030be39070000000038bfb7b300000000418f8386000000004b3f53f70000000056a009520000000063106fbf0000000070a6296400000000806f96d1000000009120c8b300000000a2346f0d00000000b3acce9700000000c58c396800000000d7d50f4900000000ea89be0300000000fdacc1b2000000011140a51b00000001254802010000000139c5817d000000014ebbdc5a00000001642ddb72000000017a1e580a0000000190903c3400000001a786833500000001bf0439e500000001d70c7f1c00000001efa284190000000208c98cee000000022284f0f3000000023cd81b330000000257c68ae3000000027353d3d8000000028f839f0100000002ac59aae300000002c9d9cc1800000002e807edd40000000306e8126600000003267e53c30000000346cee4120000000367de0e380000000389b0366d00000003ac49dacf00000003cfaf93fc00000003f3e615af0000000418f22f5d000000043ed8ccdc00000004659ef708000000048d49d46f00000004b5deaa0100000004df62dbc20000000509dbed8200000005354f83980000000561c363a1000000058f3d754700000005bdc3c30800000005ed5c7b03000000061e0defcb000000064fde993e0000000682d5156000000006b6f8293e00000006ec4ec1d20000000722dff4f0000000075ab302360000000793cf540300000007ce3c8074000000080a024a65000000084728a2770000000885b7a82300000008c5b7aac90000000907312ace000000094a2cdabb000000098eb3a06700000009d4ce96230000000a1c870bf2000000037e11d600]
+/-- same for `l = -L` times `10^10` (so `L = -l/10^10`). -/
+def rowsL : List ℕ := [
+  0x2710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000002710000000000000271000000000000027100000000000003a180000000000005cf8000000000000942f000000000000dc4f0000000000015cdb0000000000020421000000000002fa2c000000000004634f00000000000673cb000000000009760400000000000cfb19000000000012e714000000000019c44d000000000025367e00000000003262ba0000000000440d8b00000000005bba0a00000000007b69c10000000000a5c2210000000000de36730000000001187dab00000000017660fa0000000001d6931d00000000027023e200000000030bebca0000000003cba7ca0000000004f93dad000000000626fe90000000000796666e0000000008dd15a6000000000ae20457000000000d56affb000000001054ecff000000001301815600000000174496c1000000001b090e380000000020ebce7f00000000260c34a8000000002bdd46e00000000034c94d7e000000003c6d4e2b0000000044fdfc3b000000004e8aef420000000059202b820000000064dc3378000000006d55f523000000007b27e85b000000008a5b3d85000000009b05d68300000000a715c54000000000ba9b7e4900000000c8b5154900000000df913e1700000000f026d804000000010b2a43f1000000011ee17a7e0000000134063025000000014af25eab0000000170baca1f000000018cb4d3cd00000001ab1154cf00000001cc35276d00000001f02d869700000002177f71ee00000002421a500900000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x271000000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f800000000000028f900000000000028f900000000000028f900000000000028fb00000000000028fc000000000000290800000000000029140000000000002923000000000000296e00000000000029a20000000000002a610000000000002ba30000000000002d9c00000000000030160000000000003c4d00000000000044eb00000000000064720000000000009943000000000000ebae000000000001530500000000000204ff0000000000035215000000000004bc62000000000006b8b70000000000098dd900000000000dd72d000000000012b9b300000000001a61a1000000000025da1a000000000034ccf5000000000046b6d200000000005d262200000000007afb1c0000000000ad83c50000000000e34e7f000000000126a6000000000001728d5b0000000001e4415c00000000026dfbb600000000032a33b20000000003e237d50000000004ccbc3d00000000064adce10000000007b94005000000000965f30e000000000aec445d000000000d8c1367000000001062ea770000000013b93b040000000016daec6c000000001c1e2e50000000002049dc9b0000000026d08930000000002cf4a8f50000000033497be2000000003d0440e40000000045ac14cd000000004ee176f20000000059567d81000000006522730e0000000071a87604000000007b636d70000000008a16871b000000009a39790a00000000ac7ef31d00000000b92a14c800000000ce7e578c00000000dda4360100000000f62ffc0b0000000107fbbe510000000124fd01320000000139a358f10000000150d3afa70000000168cdd18a0000000191436f0b00000001afd882c900000001cfa97f4900000001f3d0bf7e00000002197ec98f0000000243618c7f00000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x271000000000000029030000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af60000000000002af70000000000002af70000000000002af70000000000002af70000000000002af90000000000002afa0000000000002afc0000000000002b040000000000002b150000000000002b340000000000002b5e0000000000002bc40000000000002c9e0000000000002d540000000000002f3e00000000000032660000000000003747000000000000459d0000000000005cfe0000000000007207000000000000a2a4000000000000f13300000000000168ff000000000001fa91000000000003583f000000000005229700000000000726eb000000000009dbd900000000000deb43000000000013c97000000000001a5fee00000000002665e8000000000035dc710000000000490be6000000000060bf8f00000000007cd0710000000000ad85830000000000ebe9df00000000012efa19000000000180cbd80000000001e0e33b00000000027f95690000000003249a8a000000000407b7270000000004df260e000000000624a0760000000007d482c800000000098de90b000000000b7dec07000000000d98085b00000000109b596f0000000013e3b946000000001797b12f000000001ba65a8d000000002181830500000000261872d6000000002da5b55e00000000347c205a000000003b59b795000000004655bc35000000004fa1389a00000000598163b1000000006565372a0000000071f66236000000007fd3b4de000000008a56e1190000000099f3238200000000aba9e82400000000befe5a8600000000ccf8719600000000e37e5eb500000000f4161393000000010e05aadc000000012187ea1e000000014024d3180000000156c6e46b000000016f1241c10000000189567ef800000001b4b6801100000001d4a88a8600000001f6bb7256000000021d4258f90000000245818f8e00000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x2710000000000000290e0000000000002b0d0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0c0000000000002d0d0000000000002d0d0000000000002d0e0000000000002d0f0000000000002d120000000000002d170000000000002d1f0000000000002d3c0000000000002d640000000000002da70000000000002e350000000000002f3b000000000000310400000000000032a700000000000036570000000000003c480000000000004cb100000000000066c40000000000008d46000000000000b3ab000000000000fc8c0000000000016eca00000000000218880000000000034f1d00000000000530a900000000000799be00000000000a658400000000000e3c82000000000013da2600000000001ba979000000000026b5cc0000000000365ace00000000004a9ff6000000000062e3330000000000818d4e0000000000ae78c90000000000ec14c2000000000138806000000000018c70270000000001ef27d700000000027cbed500000000033a17760000000003fe399200000000050cd2f800000000063aafb90000000007b580090000000009a0c211000000000babc2a4000000000e2e49b70000000010a95bd400000000141f54de0000000017df617e000000001c5db55c0000000020fa5d2d0000000027736722000000002cff29940000000035184e05000000003ca80a730000000044b24ca300000000505dab32000000005a52d3ed0000000065992db50000000072456c2200000000802ac7b2000000008ee4e952000000009a37c59400000000ab5e8cdc00000000be1f9a1200000000d2e1863100000000e1e27ef700000000fa629023000000010bbc59ec0000000127f5dab5000000013c65a410000000015d2841a300000001755da28a000000018f54f6d400000001ac124b5400000001d9d7d3f300000001fbf53a89000000021f9bce5400000002497bba0100000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x2710000000000000290d0000000000002b240000000000002d2f0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3a0000000000002f3c0000000000002f3c0000000000002f3f0000000000002f420000000000002f490000000000002f550000000000002f7d0000000000002fae0000000000002ffd00000000000030ad00000000000031e200000000000033ec00000000000037220000000000003a4f000000000000409900000000000052890000000000006db900000000000097c0000000000000d25d00000000000111c60000000000017c020000000000021e5900000000000370b000000000000527d7000000000007b2cc00000000000ae26000000000000ee4b4000000000014292b00000000001bb5960000000000285b2f000000000037038300000000004b145200000000006513700000000000835e8f0000000000b3c7be0000000000ec37dd000000000138894d000000000196eb3f0000000001fe2f9100000000028bca23000000000337b1ab0000000004178c220000000004feff6a000000000665fdec0000000007cebbab0000000009887cf9000000000bb65b3a000000000e61bde3000000001144a40300000000142f49b800000000181db7ea000000001ca6b6910000000021ab62330000000026dbbce8000000002e4e25a0000000003483920b000000003d2db56c0000000045e464e2000000004ec13d9c000000005b2227ac00000000663ecdf00000000072822531000000008080c2d7000000008f44ca34000000009ee3863600000000aba39f7a00000000bdce4b3500000000d249878500000000e7dfb3b900000000f8a8a12000000001127e970600000001257800b900000001433a53f0000000015994a54b000000017b9baa970000000196070e0d00000001b2660d4d00000001d0746f9800000002015e70ce0000000225113f48000000024becb49e00000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x2710000000000000290d0000000000002b220000000000002d530000000000002f6a000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003181000000000000318100000000000031810000000000003182000000000000318200000000000031850000000000003187000000000000318c000000000000319300000000000031a300000000000031d2000000000000321b000000000000326f000000000000332c000000000000349000000000000036c80000000000003a5c0000000000003fae000000000000453f000000000000574900000000000074870000000000009e8e000000000000ddde000000000001344900000000000196400000000000022d2900000000000381c30000000000054ecc000000000007a92300000000000b09ef00000000000f7031000000000014f34000000000001bfd27000000000028a5a600000000003905e200000000004c2093000000000065806900000000008641360000000000b67be40000000000f22599000000000137e897000000000196da0d000000000209a07f00000000029ab6e200000000034811d70000000004157bb900000000051c140000000000065e77c60000000007f83cc10000000009a5acf3000000000ba452b3000000000e72e45400000000117c23990000000014cfe7c400000000182f28c8000000001d02d44f0000000021f5291c000000002785786c000000002dcee7fc0000000035c544c6000000003cab103f0000000046815aeb000000004fd50b2100000000598ca3b300000000671f8f700000000072f93e020000000080c8e5b8000000008fa148fa000000009f4bd99d00000000b06d361d00000000be130f6200000000d1f0480300000000e790f64f00000000febb77600000000110a4b63b000000012c3daa8c00000001408520f2000000016059f7510000000178353e19000000019c9faa7100000001b8ceb22400000001d71f7ee800000001f7f7286e000000022ab5441f0000000250d80aa000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x2710000000000000290b0000000000002b220000000000002d500000000000002f9b00000000000031bf00000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e300000000000033e400000000000033e600000000000033eb00000000000033f000000000000033f90000000000003409000000000000343f0000000000003492000000000000350f00000000000035c9000000000000373c00000000000039b30000000000003d6b00000000000043420000000000004b9d0000000000005c640000000000007a00000000000000a67c000000000000e474000000000001411c000000000001bd060000000000024d4e00000000000393960000000000056d02000000000007d76a00000000000afe1000000000000fa503000000000015916700000000001cecd9000000000028e8e6000000000039a3aa00000000004e8036000000000066fe90000000000086a8620000000000b94e690000000000f5a06600000000013e83940000000001951e2b0000000002097d480000000002a9869e000000000356c917000000000427c4e900000000051a37f800000000067941750000000007f6d1990000000009cc9d91000000000bc63de2000000000e587265000000001194906200000000150b87a40000000018d4bb78000000001d15067b00000000226fc8980000000027cf74b0000000002e6db0be00000000355f07d5000000003dde1d2b0000000045df43f8000000005089a2d2000000005a80054000000000658e72a50000000073eb6ecc000000008149821d000000008ff4a05f000000009fae69fb00000000b0d910c600000000c2fa6d8a00000000d2312a5700000000e72eb9ca00000000fe5964440000000116cc84f1000000012aaa6a5000000001474c9dba000000015dd5c915000000017ee8b90d0000000198d6939400000001bfd1032800000001dd399e9600000001fe3870ec00000002214a512e00000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x2710000000000000290a0000000000002b1e0000000000002d500000000000002f9900000000000031fe000000000000342f00000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036600000000000003660000000000000366000000000000036610000000000003661000000000000366300000000000036680000000000003670000000000000367b000000000000368c00000000000036c4000000000000371f00000000000037aa00000000000038a20000000000003a080000000000003c92000000000000409a00000000000046810000000000004f93000000000000639f0000000000007faa000000000000ad03000000000000edbc0000000000014771000000000001cb6d00000000000278d5000000000003b4ea00000000000583d8000000000008047f00000000000b35d300000000000f98b6000000000015d2d300000000001da0f9000000000029c53a000000000039e62100000000004f86ae000000000069bab6000000000088aa8e0000000000ba32bb0000000000f8820c000000000142a10a00000000019c7d1100000000020649c10000000002aa0d810000000003690552000000000436281700000000052f03d300000000067a163900000000080fd0570000000009d23a70000000000be9d4d7000000000e820393000000001171cfa800000000152a11cf0000000019141e22000000001dbe9f4700000000228238450000000028695590000000002eac6fa90000000035f1b918000000003d91799800000000472ef168000000004fc630a1000000005b4c97c9000000006697c7e800000000725e822800000000820bbc4000000000907e721a00000000a00cbfa000000000b143453a00000000c36937ad00000000d732c46c00000000e76acc9e00000000fe43c4a80000000116558f3a0000000130df8aa3000000014602975d00000001649ac260000000017c974c47000000019ff69ee300000001bc272b4900000001e4a884a30000000204a915b700000002271b5544000000024d309eda00000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x271000000000000029080000000000002b1c0000000000002d4b0000000000002f9900000000000031fd000000000000347e00000000000036bc00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fa00000000000038fc00000000000038fd0000000000003902000000000000390a0000000000003919000000000000392e000000000000396700000000000039c60000000000003a590000000000003b690000000000003d1f0000000000003f9100000000000043b500000000000049fd00000000000052fe00000000000068ba00000000000087c4000000000000b363000000000000f5ae0000000000015245000000000001d17a000000000002890d000000000003e519000000000005a5de00000000000822bb00000000000b735000000000000fd934000000000015c74300000000001def0200000000002aa65000000000003aae1f00000000004fcb5500000000006b3f8000000000008bc13a0000000000bc488c0000000000f9cc09000000000145b4780000000001a1462800000000020e84b20000000002a6ac5400000000036a26c400000000044bdc3700000000053cefbd00000000068f3960000000000813205e0000000009e8d5e6000000000bf768ee000000000eaa738a0000000011a3e7680000000014ff05e6000000001938857b000000001dffbb2b00000000232f663400000000287b79fc000000002f474f2d0000000036242373000000003e16e4940000000046c85843000000005132ff72000000005a65d14100000000673f8b8300000000737e00f6000000008081228000000000910dd26c00000000a09f748400000000b1a6c75b00000000c3daaa3d00000000d7a4087400000000ec86653300000000fe78f67f00000001168f3c9b0000000130547061000000014c43ff8300000001631f5665000000018357e84a000000019d592c5300000001c31f367300000001e11efa29000000020bc9461e000000022de4917300000002535a6d2500000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x271000000000000029070000000000002b180000000000002d470000000000002f9200000000000031fd000000000000347d000000000000371b00000000000039660000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb20000000000003bb30000000000003bb70000000000003bba0000000000003bc20000000000003bd10000000000003bec0000000000003c2a0000000000003c8b0000000000003d240000000000003e3d000000000000401a00000000000042ec00000000000046ed0000000000004d5e00000000000056cf0000000000006ca60000000000008e19000000000000bc5b000000000000fcfb0000000000015c0e000000000001de080000000000028ec6000000000003fad4000000000005d9b700000000000844da00000000000b9bb900000000001029290000000000160fcc00000000001de49300000000002b0eca00000000003bb1d50000000000507d6900000000006b889900000000008dda170000000000bfe7290000000000fbfeb200000000014746090000000001a45a5f000000000213fae20000000002acf658000000000366883200000000044d854c00000000055623e100000000069f460800000000082861f60000000009ef6274000000000c0af65a000000000eb3c4440000000011d07cd900000000153999ff0000000019045762000000001e267b76000000002371c1dc00000000292bc7f7000000002f7672810000000036bf6c77000000003e3bda4500000000476d05570000000050b0c4db000000005bf0455f000000006666eeb50000000073fea0740000000081b47085000000008f853bac00000000a0f9015700000000b24540a100000000c442dbc000000000d81778ea00000000ecf97ee30000000103ab50080000000116bc7fb700000001307b04c8000000014ba330e00000000169db0cb40000000181a854ad00000001a48586f000000001c0b83ca800000001e7eb732a00000002086ecf530000000234b0b4f300000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x271000000000000029060000000000002b160000000000002d410000000000002f8d00000000000031f5000000000000347e000000000000371b00000000000039d70000000000003c2f0000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e890000000000003e8a0000000000003e8a0000000000003e8d0000000000003e930000000000003e9a0000000000003ea90000000000003ec40000000000003f0c0000000000003f71000000000000400e000000000000412e000000000000431700000000000046230000000000004a9100000000000050d40000000000005a8300000000000070a800000000000092a4000000000000c3f800000000000106c90000000000016485000000000001ea1d0000000000029d3400000000000402fd000000000005f51d0000000000087b2200000000000bbd300000000000105d1d00000000001673fd00000000001e349e00000000002b0b7a00000000003c3a46000000000051988d00000000006c226b00000000008e29050000000000c26e9a0000000001001f72000000000149a1be0000000001a6557c000000000216dcb30000000002b367b800000000036ab44500000000044997560000000005583e3a0000000006b9483700000000083a794c000000000a045d65000000000c15940e000000000ecff39f0000000011d5eb0e00000000156a03b2000000001947446a000000001df5844300000000239a6f8c00000000296ee5e6000000003029208700000000370c49ae000000003ed6f2d0000000004780741d00000000517570f6000000005b50b0c40000000067d98169000000007334552c000000008247a5240000000090cc721e000000009f721c1800000000b2a5bf1300000000c4ece37e00000000d885ffa600000000ed6e481f00000001041be07a000000011c0531eb0000000130fb660a000000014bb515ce00000001691b83f10000000188e217f600000001a29c181700000001c7cd6e9900000001e5bce543000000020f9b1e780000000231870c0900000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x271000000000000029040000000000002b130000000000002d3e0000000000002f8500000000000031ee0000000000003475000000000000371d00000000000039e60000000000003cb30000000000003f1900000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004180000000000000418000000000000041800000000000004181000000000000418100000000000041810000000000004181000000000000418100000000000041830000000000004185000000000000418a000000000000419400000000000041a200000000000041bd000000000000420700000000000042790000000000004319000000000000443f000000000000462f000000000000494d0000000000004e0a00000000000054c60000000000005e3e00000000000074b100000000000096e1000000000000c93c0000000000010fb20000000000016f2d000000000001f404000000000002ac11000000000004114100000000000600260000000000089be300000000000bf4620000000000108016000000000016b4d200000000001eae6300000000002b61ad00000000003c40c200000000005244bd00000000006d48c900000000008ea74e0000000000c3537c0000000001031fd800000000014e3a340000000001a8b4460000000002195eda0000000002b6e842000000000371c92b00000000044b7495000000000553eb730000000006be43d6000000000855cf1e000000000a184c74000000000c29d58a000000000ed7168a0000000011fa55c800000000156aeb2900000000197b2e12000000001e309c1600000000236c5c51000000002999119300000000306be7a80000000037c0d50c000000003f4249d800000000480ef11a0000000051760342000000005c361db800000000674b432100000000748d312600000000814ad47f000000009172601e00000000a0cd540900000000b0d93ff300000000c553f2bc00000000d935698700000000ede2b46b000000010491810b000000011c725e38000000013658d4bd000000014c8b7c880000000169199278000000018801d72f00000001a9d2902100000001c61dd5f600000001ecb82644000000020d05dc56000000023915a2f600000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x271000000000000029030000000000002b100000000000002d390000000000002f8000000000000031e4000000000000346c000000000000371300000000000039ea0000000000003cd20000000000003fb000000000000042240000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449900000000000044990000000000004499000000000000449b000000000000449b000000000000449b000000000000449b000000000000449c00000000000044a000000000000044a400000000000044ae00000000000044bf00000000000044d90000000000004524000000000000459a000000000000464a000000000000477100000000000049690000000000004c8e00000000000051660000000000005889000000000000628200000000000078cf0000000000009b36000000000000cdbf00000000000115c50000000000017962000000000001ff93000000000002b7b500000000000421d50000000000060e2e000000000008aa2000000000000c19a4000000000010b7c0000000000016db6500000000001efd5500000000002bdfd800000000003c980e00000000005257fa00000000006e1a8000000000008fcb870000000000c3f543000000000104a1fa000000000151bab30000000001add1e000000000021b99820000000002b8b0fc000000000375ff3b000000000452c4b000000000055345250000000006b9fd9300000000085d9da5000000000a34d60f000000000c3f5f05000000000ef0074d0000000011fe720a000000001597746d000000001976e4ec000000001e6c195000000000239ec2b100000000296d8c2c0000000030954fed000000003802b607000000003ff82ae5000000004877dc810000000051f6b94a000000005c2272d50000000068199da7000000007410900b0000000082bed81400000000904059eb00000000a1861f8b00000000b246c88300000000c33e662800000000d9a60cfb00000000ee96ffd900000001050637e9000000011ce823bb0000000136be8b450000000151fd23800000000169dd704c0000000187ea765400000001a9459f2a00000001cd4c22f800000001eb44680e0000000214730c4c000000023614b03b00000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400,
+  0x271000000000000029030000000000002b100000000000002d390000000000002f8000000000000031e4000000000000346c000000000000371300000000000039ea0000000000003ce10000000000003fff000000000000434600000000000046b80000000000004a570000000000004e250000000000005225000000000000565a0000000000005ac60000000000005f6c000000000000644f00000000000069720000000000006ed800000000000074850000000000007a7c00000000000080c1000000000000875a0000000000008e4b00000000000095990000000000009d81000000000000a5d4000000000000ae98000000000000b7d3000000000000c18a000000000000cbc5000000000000d68a000000000000e1e1000000000000edd2000000000000fa6500000000000107a6000000000001159e000000000001245700000000000133db00000000000144b8000000000001568200000000000169460000000000017d1200000000000191f5000000000001a7ff000000000001bf48000000000001d7e4000000000001f1e80000000000020d6d0000000000022a8f0000000000024a9f0000000000026cbf0000000000029126000000000002b864000000000002e2fd000000000003119700000000000345060000000000037e5f000000000003bf0800000000000415f600000000000480330000000000050365000000000005a695000000000006742900000000000778f9000000000008c4b900000000000b00ec00000000000defdb000000000011beae000000000016a2c700000000001d2568000000000025a6b700000000003096d2000000000041d48200000000005814a300000000007455fa000000000097b5e80000000000c37280000000000105989400000000015666030000000001b804d100000000022ea32f0000000002bd1b3a0000000003812a2e000000000469f66600000000057be0cb0000000006bbb93800000000086621f7000000000a538069000000000c8f58d4000000000f21bc9c00000000127089c50000000016354e12000000001a750603000000001f34d8e50000000024e5f2f2000000002b26f4570000000031fdb8a10000000039e66f7e000000004276a80e000000004bb5072a000000005629d0da000000006160a9cd000000006d61177b000000007ac09d7b00000000890008340000000098bf9dce00000000a9775c3b00000000bb308f0600000000ce9b0e6100000000e322286a00000000f98259d600000001111ca280000000012abb0afd0000000145b38cd20000000162deb44b000000018186af9a00000001a293983f00000001c542fe5200000001ea8da4ea0000000212987c71000000023c8a069200000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be40000000002540be400]
+/-- `rn_i` (ratio `R_i = 1 + rn_i/10^8`) for `i = 41 .. 40+KR`, and the last entry for all `i ≥ 41+KR`. -/
+def rnT : List ℕ := [2380290, 2373216, 2366282, 2359484, 2352820, 2346286, 2339882, 2333603, 2327447, 2321413, 2315498, 2309698, 2304013]
+
+def Wmax (l : ℕ) (lo hi : ℕ) : ℕ := (List.range (hi + 1 - lo)).foldl (fun a k => max a (gl l (lo + k))) 0
+
+def exactIn (n : ℕ) : Bool := decide (50 * 51 ^ n < 101 * 50 ^ n)
+
+def Wn (l : ℕ) (n : ℕ) : ℕ :=
+  if exactIn n then max (Wmax l (gl mloT n) (gl mhiT n)) DD else Wmax l (gl mloT n) (gl mhiT n)
+
+def Wpn (u : ℕ) (n : ℕ) : ℕ := Wmax u (gl mloT n) (gl mhiT n)
+
+/-- the cell check `n` of row `(u, l)` after row `(pu, pl)` with ratio `1 + rn/RS`:
+`(RS+rn) U' + rn W ≤ RS U` and (`L = -1` or `n ≥ 5` and `(RS+rn) l' + rn W' ≤ RS l`). -/
+def cellOK (rn : ℕ) (pu pl u l : ℕ) (n : ℕ) : Bool :=
+  decide ((RS + rn) * gl pu (n + 1) + rn * Wn l n ≤ RS * gl u n) &&
+  (decide (gl l n = DD) || (decide (5 ≤ n) &&
+     decide ((RS + rn) * gl pl (n + 1) + rn * Wpn u n ≤ RS * gl l n)))
+
+def rowOK (rn : ℕ) (pu pl u l : ℕ) : Bool :=
+  (List.range NC).all (fun k => cellOK rn pu pl u l (k + 1))
+
+/-- the range conditions on `mlo, mhi` (cells `1..NC`). -/
+def condOK : Bool := (List.range NC).all (fun k =>
+  decide (gl mhiT (k + 1) < k + 1) &&
+  (decide (gl mloT (k + 1) = 0) ||
+    decide (51 ^ (gl mloT (k + 1) - 1) * 50 ^ k ≤ (51 ^ k - 50 ^ k) * 50 ^ (gl mloT (k + 1) - 1))) &&
+  decide ((51 ^ (k + 2) - 50 ^ (k + 2)) * 50 ^ (gl mhiT (k + 1)) ≤ 51 ^ (gl mhiT (k + 1) + 1) * 50 ^ (k + 1)))
+
+def rowOf (rows : List ℕ) (i : ℕ) : ℕ := rows.getD (min (i - 40) (KR + 1)) 0
+def rnAt (i : ℕ) : ℕ := rnT.getD (min (i - 41) KR) 0
+
+def rowOKi (i : ℕ) : Bool :=
+  rowOK (rnAt i) (rowOf rowsU (i - 1)) (rowOf rowsL (i - 1)) (rowOf rowsU i) (rowOf rowsL i)
+
+/-- the rows `41 .. 41+KR+1` (the last pair is `(S, S)`). -/
+def allRowsOK : Bool := (List.range (KR + 2)).all (fun k => rowOKi (41 + k))
+
+/-- the diagonal / tail entries of every row. -/
+def edgeOK : Bool := (List.range (KR + 2)).all (fun k =>
+  decide (gl (rowOf rowsU (40 + k)) 0 = 15 * 10 ^ 9) && decide (gl (rowOf rowsL (40 + k)) 0 = DD) &&
+  decide (gl (rowOf rowsU (40 + k)) (NC + 1) = 10 ^ 4) && decide (gl (rowOf rowsL (40 + k)) (NC + 1) = 10 ^ 4))
+
+def ratioChk : Bool := (List.range (KR + 1)).all (fun k =>
+  decide (tay (xa (41 + k)) ≤ 1 + (rnT.getD k 0 : ℚ) / 10 ^ 8))
+
+theorem condOK_true : condOK = true := by decide +kernel
+theorem allRowsOK_true : allRowsOK = true := by decide +kernel
+theorem edgeOK_true : edgeOK = true := by decide +kernel
+theorem ratioChk_true : ratioChk = true := by decide +kernel
+
+end GeoT
+end L3GeoTab
+
+/-! ## the table invariant for all rows `i ≥ 40` from the named premises -/
+
+section L3GeoMain
+noncomputable section
+open GeoT
+
+lemma KR_eq : KR = 12 := rfl
+
+lemma foldl_max_aux (f : ℕ → ℕ) (L : List ℕ) : ∀ a, a ≤ L.foldl (fun a k => max a (f k)) a ∧
+    ∀ k ∈ L, f k ≤ L.foldl (fun a k => max a (f k)) a := by
+  induction L with
+  | nil => intro a; simp
+  | cons x xs ih =>
+    intro a
+    simp only [List.foldl_cons, List.mem_cons]
+    obtain ⟨h1, h2⟩ := ih (max a (f x))
+    refine ⟨le_trans (le_max_left _ _) h1, ?_⟩
+    rintro k (rfl | hk)
+    · exact le_trans (le_max_right _ _) h1
+    · exact h2 k hk
+
+lemma Wmax_ge (l lo hi m : ℕ) (h1 : lo ≤ m) (h2 : m ≤ hi) : gl l m ≤ Wmax l lo hi := by
+  unfold Wmax
+  have := (foldl_max_aux (fun k => gl l (lo + k)) (List.range (hi + 1 - lo)) 0).2 (m - lo)
+    (List.mem_range.2 (by omega))
+  rwa [show lo + (m - lo) = m by omega] at this
+
+/-- the real table: upper bounds. -/
+def tabU (i n : ℕ) : ℝ := (gl (rowOf rowsU i) n : ℝ) / 10 ^ 10
+/-- the real table: lower bounds (`-l/10^10`). -/
+def tabL (i n : ℕ) : ℝ := -((gl (rowOf rowsL i) n : ℝ) / 10 ^ 10)
+
+lemma Dg_ge (M x : ℝ) : -1 ≤ Dg M x := by
+  unfold Dg
+  have h0 : 0 ≤ H M x := by
+    unfold H
+    exact Finset.sum_nonneg (fun m _ => by positivity)
+  have h1 : 0 < Real.log 4 * s42rho ⌊M⌋₊ := mul_pos (Real.log_pos (by norm_num)) (s42rho_pos _)
+  have := div_nonneg h0 h1.le
+  linarith
+
+/-- NAMED PREMISE (diagonal cells, `y ∈ (t_{i-1}, t_i]`): `D ≤ 3/2`.  Meaning: `D+1 = H/(log 4 ρ)` with `H ≤ ∑_{N_{i-1} < p ≤ x} 1/p`
+(at most `min(log q + o(1), (log 4 + o(1))/y)`) and `ρ_N ≥ (e^{-γ} + o(1))/t`; this gives `D ≤ 0.9` for all `t ≥ 20` (Mertens);
+NOT `D ≤ 0` as in the arithmetic table (the block sum `~ log q` is constant while `log 4 ρ ~ 0.78/t`). -/
+def GeoDiag : Prop := ∀ i : ℕ, 41 ≤ i → ∀ M y : ℝ, (gN (i - 1) : ℝ) ≤ M → M ≤ (gN i : ℝ) →
+  gτ i / gq < y → y ≤ gτ i → Dg M (Real.exp y) ≤ 3 / 2
+
+/-- NAMED PREMISE (bridge from the arithmetic row 40 to the geometric cells of row 40): for the cells `n = 1 .. NC+1` of row 40
+(`y/20 ∈ (q^(n-1), q^n]`, `M = N_40`) the table row 40 (`rowsU/rowsL` index 0) holds.  Meaning: `l3_inv_rows6_40` (parts/l3join/L3Join.lean, `L3Inv` of
+row 40, `j ≤ 480`) at the arithmetic cells `j` overlapping the geometric cell, maximum rounded up to `10^-10`, and `|D| ≤ 10^-6` for `y > 240`
+(cells of row 40 with `j > 480`: analytic decay, same open item as the column tail). -/
+def GeoBridge : Prop := ∀ n : ℕ, 1 ≤ n → n ≤ NC + 1 → GInv tabL tabU 40 n
+
+/-- NAMED PREMISE (column tail, `y > 30 t_i`, `q^NC = 30.09`): `|D| ≤ 10^-6 e^{-(y/t_i - q^NC)}` for every level `M ∈ [N_{i-1}, N_i]`, `i ≥ 40`.
+Meaning: the decay of `D` for large `y` (the table stops at `r = q^NC`; the true size there is `e^{-100}`). -/
+def GeoTail : Prop := ∀ i : ℕ, 40 ≤ i → ∀ M y : ℝ, (gN (i - 1) : ℝ) ≤ M → M ≤ (gN i : ℝ) →
+  gτ i * gq ^ NC < y → |Dg M (Real.exp y)| ≤ 1 / 10 ^ 6 * Real.exp (-(y / gτ i - gq ^ NC))
+
+lemma gq_pow (k : ℕ) : gq ^ k = (51 : ℝ) ^ k / 50 ^ k := by unfold gq; rw [div_pow]
+
+lemma real_lo (a b : ℕ) (h : 51 ^ a * 50 ^ b ≤ (51 ^ b - 50 ^ b) * 50 ^ a) : gq ^ a ≤ gq ^ b - 1 := by
+  have hb : 50 ^ b ≤ 51 ^ b := Nat.pow_le_pow_left (by norm_num) b
+  have h' : (51 : ℝ) ^ a * 50 ^ b ≤ (51 ^ b - 50 ^ b) * 50 ^ a := by
+    have := (Nat.cast_le (α := ℝ)).2 h
+    push_cast [Nat.cast_sub hb] at this; exact this
+  rw [gq_pow, gq_pow]
+  have e : (51 : ℝ) ^ b / 50 ^ b - 1 = (51 ^ b - 50 ^ b) / 50 ^ b := by field_simp
+  rw [e, div_le_div_iff₀ (by positivity) (by positivity)]; linarith
+
+lemma real_hi (n m : ℕ) (h : (51 ^ (n + 1) - 50 ^ (n + 1)) * 50 ^ m ≤ 51 ^ (m + 1) * 50 ^ n) :
+    gq ^ n - 1 / gq ≤ gq ^ m := by
+  have hb : 50 ^ (n + 1) ≤ 51 ^ (n + 1) := Nat.pow_le_pow_left (by norm_num) _
+  have h' : ((51 : ℝ) ^ (n + 1) - 50 ^ (n + 1)) * 50 ^ m ≤ 51 ^ (m + 1) * 50 ^ n := by
+    have := (Nat.cast_le (α := ℝ)).2 h
+    push_cast [Nat.cast_sub hb] at this; exact this
+  rw [gq_pow, gq_pow]
+  have e : (51 : ℝ) ^ n / 50 ^ n - 1 / (51 / 50 : ℝ) = (51 ^ (n + 1) - 50 ^ (n + 1)) / (51 * 50 ^ n) := by
+    field_simp; ring
+  have : (1 : ℝ) / gq = 1 / (51 / 50 : ℝ) := by unfold gq; rfl
+  rw [this, e, div_le_div_iff₀ (by positivity) (by positivity)]
+  have e2 : (51 : ℝ) ^ (m + 1) = 51 ^ m * 51 := pow_succ _ _
+  rw [e2] at h'
+  linarith
+
+lemma real_ex (k : ℕ) (h : gq ^ k - 1 < 1 / gq) : exactIn (k + 1) = true := by
+  by_contra hc
+  have hc' : ¬ (50 * 51 ^ (k + 1) < 101 * 50 ^ (k + 1)) := by
+    intro hh; apply hc; unfold exactIn; simpa using hh
+  push Not at hc'
+  have h1 : (101 : ℝ) * 50 ^ (k + 1) ≤ 50 * 51 ^ (k + 1) := by exact_mod_cast hc'
+  rw [pow_succ, pow_succ] at h1
+  have h2 : (101 : ℝ) * 50 ^ k ≤ 51 * 51 ^ k := by nlinarith [pow_pos (show (0:ℝ) < 50 by norm_num) k]
+  rw [gq_pow] at h
+  have hp : (0 : ℝ) < 50 ^ k := by positivity
+  have h3 : (1 : ℝ) / gq = 50 / 51 := by unfold gq; norm_num
+  rw [h3, sub_lt_iff_lt_add, div_lt_iff₀ hp] at h
+  nlinarith
+
+lemma tab_one (i : ℕ) (h : gl (rowOf rowsL i) 0 = DD) : tabL i 0 = -1 := by
+  unfold tabL; rw [h]; unfold DD; norm_num
+
+/-- edge entries of every row. -/
+lemma rowOf_eq (rows : List ℕ) (i : ℕ) : rowOf rows i = rowOf rows (40 + min (i - 40) (KR + 1)) := by
+  unfold rowOf
+  congr 1
+  omega
+
+lemma edge (i : ℕ) : gl (rowOf rowsU i) 0 = 15 * 10 ^ 9 ∧ gl (rowOf rowsL i) 0 = DD ∧
+    gl (rowOf rowsU i) (NC + 1) = 10 ^ 4 ∧ gl (rowOf rowsL i) (NC + 1) = 10 ^ 4 := by
+  have h := edgeOK_true
+  unfold edgeOK at h
+  rw [List.all_eq_true] at h
+  have := h (min (i - 40) (KR + 1)) (List.mem_range.2 (by have := KR_eq; omega))
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at this
+  rw [rowOf_eq rowsU i, rowOf_eq rowsL i]
+  obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := this
+  exact ⟨h1, h2, h3, h4⟩
+
+lemma rowOKi_all (i : ℕ) (hi : 41 ≤ i) : rowOKi i = true := by
+  by_cases h : i ≤ 41 + (KR + 1)
+  · have h1 := allRowsOK_true
+    unfold allRowsOK at h1
+    rw [List.all_eq_true] at h1
+    have := h1 (i - 41) (List.mem_range.2 (by have := KR_eq; omega))
+    rwa [show 41 + (i - 41) = i by omega] at this
+  · have h1 := allRowsOK_true
+    unfold allRowsOK at h1
+    rw [List.all_eq_true] at h1
+    have h2 := h1 (KR + 1) (List.mem_range.2 (by have := KR_eq; omega))
+    have e : rowOKi i = rowOKi (41 + (KR + 1)) := by
+      simp only [rowOKi, rnAt, rowOf]
+      have a1 : min (i - 1 - 40) (KR + 1) = min (41 + (KR + 1) - 1 - 40) (KR + 1) := by have := KR_eq; omega
+      have a2 : min (i - 40) (KR + 1) = min (41 + (KR + 1) - 40) (KR + 1) := by have := KR_eq; omega
+      have a3 : min (i - 41) KR = min (41 + (KR + 1) - 41) KR := by have := KR_eq; omega
+      rw [a1, a2, a3]
+    rw [e]; exact h2
+
+end
+end L3GeoMain
+
+section L3GeoStep
+noncomputable section
+open GeoT
+
+lemma ratio_row (hG : GeoRatio) (i : ℕ) (hi : 41 ≤ i) :
+    s42rho (gN (i - 1)) ≤ (1 + (rnAt i : ℝ) / 10 ^ 8) * s42rho (gN i) := by
+  have h := ratioChk_true
+  unfold ratioChk at h
+  rw [List.all_eq_true] at h
+  have hk := h (min (i - 41) KR) (List.mem_range.2 (by have := KR_eq; omega))
+  simp only [decide_eq_true_eq] at hk
+  exact g_ratio hG (41 + min (i - 41) KR) i (by omega) (by have := KR_eq; omega) (rnAt i) hk
+
+lemma real_up (rn a W b : ℕ) (h : (RS + rn) * a + rn * W ≤ RS * b) :
+    (1 + (rn : ℝ) / 10 ^ 8) * ((a : ℝ) / 10 ^ 10 + (W : ℝ) / 10 ^ 10) - (W : ℝ) / 10 ^ 10 ≤ (b : ℝ) / 10 ^ 10 := by
+  have h' : ((10 : ℝ) ^ 8 + rn) * a + rn * W ≤ 10 ^ 8 * b := by
+    have := (Nat.cast_le (α := ℝ)).2 h
+    unfold RS at this
+    push_cast at this
+    norm_num
+    linarith
+  rw [← sub_nonneg]
+  have e : (b : ℝ) / 10 ^ 10 - ((1 + (rn : ℝ) / 10 ^ 8) * ((a : ℝ) / 10 ^ 10 + (W : ℝ) / 10 ^ 10) - (W : ℝ) / 10 ^ 10)
+      = (10 ^ 8 * b - (((10 : ℝ) ^ 8 + rn) * a + rn * W)) / (10 ^ 8 * 10 ^ 10) := by
+    field_simp; ring
+  rw [e]
+  apply div_nonneg (by linarith) (by positivity)
+
+lemma real_low (rn a W l : ℕ) (h : (RS + rn) * a + rn * W ≤ RS * l) :
+    -((l : ℝ) / 10 ^ 10) ≤ (1 + (rn : ℝ) / 10 ^ 8) * (-((a : ℝ) / 10 ^ 10) - (W : ℝ) / 10 ^ 10) + (W : ℝ) / 10 ^ 10 := by
+  have h' : ((10 : ℝ) ^ 8 + rn) * a + rn * W ≤ 10 ^ 8 * l := by
+    have := (Nat.cast_le (α := ℝ)).2 h
+    unfold RS at this
+    push_cast at this
+    norm_num
+    linarith
+  rw [← sub_nonneg]
+  have e : (1 + (rn : ℝ) / 10 ^ 8) * (-((a : ℝ) / 10 ^ 10) - (W : ℝ) / 10 ^ 10) + (W : ℝ) / 10 ^ 10 - -((l : ℝ) / 10 ^ 10)
+      = (10 ^ 8 * l - (((10 : ℝ) ^ 8 + rn) * a + rn * W)) / (10 ^ 8 * 10 ^ 10) := by
+    field_simp; ring
+  rw [e]
+  apply div_nonneg (by linarith) (by positivity)
+
+/-- one cell of a row `i ≥ 41` from the kernel-checked table, the cells below it and the cell `n+1` of the row before. -/
+theorem g_cell_tab (i k : ℕ) (hi : 41 ≤ i) (hnN : k + 1 ≤ NC)
+    (hrat : s42rho (gN (i - 1)) ≤ (1 + (rnAt i : ℝ) / 10 ^ 8) * s42rho (gN i))
+    (hlt : ∀ m, m < k + 1 → GInv tabL tabU i m) (hprev : GInv tabL tabU (i - 1) (k + 2)) :
+    GInv tabL tabU i (k + 1) := by
+  have hrow := rowOKi_all i hi
+  have hcond := condOK_true
+  unfold rowOKi rowOK at hrow
+  rw [List.all_eq_true] at hrow
+  have hc := hrow k (List.mem_range.2 (by omega))
+  unfold condOK at hcond
+  rw [List.all_eq_true] at hcond
+  have hcd := hcond k (List.mem_range.2 (by omega))
+  simp only [cellOK, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hc hcd
+  obtain ⟨hcU, hcL⟩ := hc
+  obtain ⟨⟨hhiN, hloN⟩, hhiN2⟩ := hcd
+  set u := rowOf rowsU i with hu
+  set l := rowOf rowsL i with hl
+  set pu := rowOf rowsU (i - 1) with hpu
+  set pl := rowOf rowsL (i - 1) with hpl
+  set rn := rnAt i with hrn
+  set lo := gl mloT (k + 1) with hlo
+  set hi' := gl mhiT (k + 1) with hhi'
+  have hgq := gq_pos
+  -- real data
+  set W : ℝ := (Wn l (k + 1) : ℝ) / 10 ^ 10 with hW
+  set W' : ℝ := (Wpn u (k + 1) : ℝ) / 10 ^ 10 with hW'
+  have hW0 : 0 ≤ W := by rw [hW]; positivity
+  have hW'0 : 0 ≤ W' := by rw [hW']; positivity
+  have hlo' : lo = 0 ∨ gq ^ (lo - 1) ≤ gq ^ (k + 1 - 1) - 1 := by
+    rcases hloN with h | h
+    · exact Or.inl h
+    · exact Or.inr (by rw [Nat.add_sub_cancel]; exact real_lo _ _ h)
+  have hhi2 : gq ^ (k + 1) - 1 / gq ≤ gq ^ hi' := real_hi _ _ hhiN2
+  have hWge : ∀ m, lo ≤ m → m ≤ hi' → gl l m ≤ Wn l (k + 1) := by
+    intro m h1 h2
+    refine (Wmax_ge l lo hi' m h1 h2).trans ?_
+    unfold Wn
+    split_ifs
+    · exact le_max_left _ _
+    · exact le_rfl
+  have hWf : ∀ m, lo ≤ m → m ≤ hi' → -W ≤ tabL i m ∧ tabU i m ≤ W' := by
+    intro m h1 h2
+    constructor
+    · unfold tabL
+      have : (gl l m : ℝ) ≤ (Wn l (k + 1) : ℝ) := by exact_mod_cast hWge m h1 h2
+      rw [hW]
+      have h3 : (gl l m : ℝ) / 10 ^ 10 ≤ (Wn l (k + 1) : ℝ) / 10 ^ 10 := by gcongr
+      linarith
+    · unfold tabU
+      have : (gl u m : ℝ) ≤ (Wpn u (k + 1) : ℝ) := by exact_mod_cast Wmax_ge u lo hi' m h1 h2
+      rw [hW']
+      gcongr
+  have hcells : ∀ m, lo ≤ m → m ≤ hi' → GInv tabL tabU i m := fun m _ h2 => hlt m (by omega)
+  have hex : gq ^ (k + 1 - 1) - 1 < 1 / gq → 1 ≤ W ∧ 0 ≤ W' := by
+    intro h
+    rw [Nat.add_sub_cancel] at h
+    have he := real_ex k h
+    refine ⟨?_, hW'0⟩
+    have : DD ≤ Wn l (k + 1) := by
+      unfold Wn; rw [he]; simp [le_max_right]
+    have h2 : (10 : ℝ) ^ 10 ≤ (Wn l (k + 1) : ℝ) := by
+      have h3 : 10 ^ 10 ≤ Wn l (k + 1) := this
+      exact_mod_cast h3
+    rw [hW, le_div_iff₀ (by positivity)]; linarith
+  have hUreal : (1 + (rn : ℝ) / 10 ^ 8) * (tabU (i - 1) (k + 2) + W) - W ≤ tabU i (k + 1) := by
+    have := real_up rn (gl pu (k + 2)) (Wn l (k + 1)) (gl u (k + 1)) hcU
+    exact this
+  have hU0 : 0 ≤ tabU i (k + 1) := by unfold tabU; positivity
+  intro M y h1 h2 h3 h4
+  constructor
+  · by_cases hlD : gl l (k + 1) = DD
+    · have : tabL i (k + 1) = -1 := by
+        unfold tabL
+        have hh : gl (rowOf rowsL i) (k + 1) = DD := hlD
+        rw [hh]; unfold DD; norm_num
+      rw [this]; exact Dg_ge _ _
+    · have hC : 5 ≤ k + 1 ∧ (RS + rn) * gl pl (k + 2) + rn * Wpn u (k + 1) ≤ RS * gl l (k + 1) := by
+        rcases hcL with h | h
+        · exact absurd h hlD
+        · exact h
+      have hLreal := real_low rn (gl pl (k + 2)) (Wpn u (k + 1)) (gl l (k + 1)) hC.2
+      have hL0 : tabL i (k + 1) ≤ 0 := by unfold tabL; have : (0:ℝ) ≤ (gl l (k + 1) : ℝ) / 10 ^ 10 := by positivity
+                                          linarith
+      exact g_cell_low tabL tabU i (k + 1) lo hi' hi hC.1 _ W W' hrat hW'0 hcells hWf hlo' hhi2 hex hprev hL0
+        (by simpa [tabL, tabU, hW'] using hLreal) M y h1 h2 h3 h4
+  · exact g_cell_up tabL tabU i (k + 1) lo hi' hi (by omega) _ W W' hrat hW0 hcells hWf hlo' hhi2 hex hprev hU0
+      hUreal M y h1 h2 h3 h4
+
+end
+end L3GeoStep
+
+section L3GeoInduction
+noncomputable section
+open GeoT
+
+/-- NAMED PREMISE (the tail cell `NC+1` of every row `i ≥ 41`, i.e. `y/t_i ∈ (q^NC, q^(NC+1)]`): `|D| ≤ 10^-6`.  It follows from `GeoTail`
+(`|D| ≤ 10^-6 e^{-(y/t_i - q^NC)} ≤ 10^-6`, lemma `tail_aux` below with `N = NC`); stated separately because instantiating `tail_aux` at `N = NC`
+hit the maximum recursion depth (the numeral `172`). -/
+def GeoTailCell : Prop := ∀ i : ℕ, 41 ≤ i → GInv tabL tabU i (NC + 1)
+
+lemma tail_aux (N i : ℕ)
+    (hT : ∀ M y : ℝ, (gN (i - 1) : ℝ) ≤ M → M ≤ (gN i : ℝ) → gτ i * gq ^ N < y →
+      |Dg M (Real.exp y)| ≤ 1 / 10 ^ 6 * Real.exp (-(y / gτ i - gq ^ N))) :
+    ∀ M y : ℝ, (gN (i - 1) : ℝ) ≤ M → M ≤ (gN i : ℝ) → gτ i * gq ^ (N + 1) / gq < y → y ≤ gτ i * gq ^ (N + 1) →
+      -(1 / 10 ^ 6) ≤ Dg M (Real.exp y) ∧ Dg M (Real.exp y) ≤ 1 / 10 ^ 6 := by
+  intro M y h1 h2 h3 h4
+  have hgq := gq_pos
+  have e1 : gτ i * gq ^ (N + 1) / gq = gτ i * gq ^ N := by
+    rw [pow_succ]; field_simp
+  rw [e1] at h3
+  have hb := hT M y h1 h2 h3
+  have hτ := gτ_pos i
+  have hr : gq ^ N < y / gτ i := by rw [lt_div_iff₀ hτ]; linarith
+  have hex : Real.exp (-(y / gτ i - gq ^ N)) ≤ 1 := by
+    rw [Real.exp_le_one_iff]; linarith
+  have hb' : |Dg M (Real.exp y)| ≤ 1 / 10 ^ 6 := by
+    calc _ ≤ _ := hb
+      _ ≤ 1 / 10 ^ 6 * 1 := mul_le_mul_of_nonneg_left hex (by norm_num)
+      _ = _ := by ring
+  exact abs_le.1 hb'
+
+theorem geo_step (hG : GeoRatio) (hD : GeoDiag) (hT : GeoTailCell) (i : ℕ) (hi : 41 ≤ i)
+    (hprev : ∀ n, 1 ≤ n → n ≤ NC + 1 → GInv tabL tabU (i - 1) n) :
+    ∀ n, n ≤ NC + 1 → GInv tabL tabU i n := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro hn
+    rcases Nat.eq_zero_or_pos n with rfl | hpos
+    · intro M y h1 h2 h3 h4
+      have hgq := gq_pos
+      have e1 : gτ i * gq ^ 0 / gq = gτ i / gq := by simp
+      have e2 : gτ i * gq ^ 0 = gτ i := by simp
+      rw [e1] at h3; rw [e2] at h4
+      obtain ⟨_, hl, _, _⟩ := edge i
+      refine ⟨by rw [tab_one i hl]; exact Dg_ge _ _, ?_⟩
+      have := hD i hi M y h1 h2 h3 h4
+      have hu : tabU i 0 = 3 / 2 := by
+        unfold tabU; rw [(edge i).1]; norm_num
+      rw [hu]; exact this
+    · by_cases hnN : n ≤ NC
+      · obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+        exact g_cell_tab i k hi hnN (ratio_row hG i hi) (fun m hm => ih m hm (by omega))
+          (hprev (k + 2) (by omega) (by omega))
+      · have hn' : n = NC + 1 := by omega
+        subst hn'
+        exact hT i hi
+
+/-- **THE L3 INVARIANT FOR EVERY LEVEL `t ≥ 20` (geometric nodes)**: modulo the four named premises, for every row `i ≥ 40` and every cell
+`n = 1 .. NC+1` (`y/t_i ∈ (q^(n-1), q^n]`, `q = 51/50`, `q^NC = 30.09`), every level `M ∈ [N_{i-1}, N_i]`:
+`tabL i n ≤ D_M(e^y) ≤ tabU i n`. -/
+theorem geo_inv (hG : GeoRatio) (hD : GeoDiag) (hB : GeoBridge) (hT : GeoTailCell) :
+    ∀ i, 40 ≤ i → ∀ n, 1 ≤ n → n ≤ NC + 1 → GInv tabL tabU i n := by
+  intro i hi
+  induction i, hi using Nat.le_induction with
+  | base => exact fun n h1 h2 => hB n h1 h2
+  | succ i hi ih =>
+    exact fun n _ hn => geo_step hG hD hT (i + 1) (by omega)
+      (fun m h1 h2 => by simpa using ih m h1 h2) n hn
+
+end
+end L3GeoInduction
+

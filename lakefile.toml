@@ -1,0 +1,24 @@
+name = "erdos542"
+defaultTargets = ["Erdos542"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
+
+[[require]]
+name = "FormalPapers"
+git = "https://github.com/google-deepmind/formal-papers"
+rev = "e40841e338ca701766205118b02a9f4339ceef94"
+
+[[lean_lib]]
+name = "Erdos542"
+
+[[lean_lib]]
+name = "parts"
+globs = ["parts.*"]

@@ -1,0 +1,49 @@
+import parts.R5HybFrame
+
+/-!
+# R5HybD06 (task t94, package P7 part 1)   module `parts.r5p7d1.R5HybD06`   imports parts.r5p6a.R5HybFrame
+Old file parts/hybD/D06.lean (frame copy dropped).  17 blocks `hybD6_blk0 ..`, one `decide +kernel` each (text of the old file with `R5Hyb.hybChain`),
+joined by the general lemma `R5Hyb.hyb_blocks_end`.  Root theorem `hybD6_main`: statement of the old end theorem (premise h0 kept); windows t = 794384 .. 814133.
+Measured: see parts/r5p7d1/R5P7d1Status.lean.
+-/
+
+theorem hybD6_blk0 : R5Hyb.hybChain 794384 1117719625289815963634 [795123, 795846] 1117708618511780493380 = true := by decide +kernel
+
+theorem hybD6_blk1 : R5Hyb.hybChain 795846 1117708618511780493380 [796747] 1117707173846097940105 = true := by decide +kernel
+
+theorem hybD6_blk2 : R5Hyb.hybChain 796747 1117707173846097940105 [797430, 798244] 1117727107734896163593 = true := by decide +kernel
+
+theorem hybD6_blk3 : R5Hyb.hybChain 798244 1117727107734896163593 [798978] 1117724081527290261425 = true := by decide +kernel
+
+theorem hybD6_blk4 : R5Hyb.hybChain 798978 1117724081527290261425 [800034] 1117708285345325816760 = true := by decide +kernel
+
+theorem hybD6_blk5 : R5Hyb.hybChain 800034 1117708285345325816760 [801386] 1117704188507380610130 = true := by decide +kernel
+
+theorem hybD6_blk6 : R5Hyb.hybChain 801386 1117704188507380610130 [802590] 1117717805405667036805 = true := by decide +kernel
+
+theorem hybD6_blk7 : R5Hyb.hybChain 802590 1117717805405667036805 [803773] 1117700549205805233634 = true := by decide +kernel
+
+theorem hybD6_blk8 : R5Hyb.hybChain 803773 1117700549205805233634 [804856] 1117727048341218188393 = true := by decide +kernel
+
+theorem hybD6_blk9 : R5Hyb.hybChain 804856 1117727048341218188393 [806142] 1117722633239488932584 = true := by decide +kernel
+
+theorem hybD6_blk10 : R5Hyb.hybChain 806142 1117722633239488932584 [807260] 1117719914529168105285 = true := by decide +kernel
+
+theorem hybD6_blk11 : R5Hyb.hybChain 807260 1117719914529168105285 [808250] 1117742125843470386365 = true := by decide +kernel
+
+theorem hybD6_blk12 : R5Hyb.hybChain 808250 1117742125843470386365 [809252] 1117718584321824986745 = true := by decide +kernel
+
+theorem hybD6_blk13 : R5Hyb.hybChain 809252 1117718584321824986745 [810460] 1117754711212723621088 = true := by decide +kernel
+
+theorem hybD6_blk14 : R5Hyb.hybChain 810460 1117754711212723621088 [811434] 1117725414137080972581 = true := by decide +kernel
+
+theorem hybD6_blk15 : R5Hyb.hybChain 811434 1117725414137080972581 [812702] 1117707543720746021823 = true := by decide +kernel
+
+theorem hybD6_blk16 : R5Hyb.hybChain 812702 1117707543720746021823 [814134] 1117714872222803594156 = true := by decide +kernel
+
+theorem hybD6_main (h0 : (1117719625289815963634 : ℚ) ≤ (SC : ℚ) * 1000000 * rcF 6 420 (wRow W4b) 1 (794384 - 1)) :
+    (∀ t, 794384 ≤ t → t ≤ 814133 → 1 ≤ rcF 6 420 W4b 1 t) ∧
+    ((1117714872222803594156 : ℚ) ≤ (SC : ℚ) * 1000000 * rcF 6 420 (wRow W4b) 1 814133) :=
+  R5Hyb.hyb_blocks_end 794384 1117719625289815963634 814133 1117714872222803594156
+    [([795123, 795846], 1117708618511780493380), ([796747], 1117707173846097940105), ([797430, 798244], 1117727107734896163593), ([798978], 1117724081527290261425), ([800034], 1117708285345325816760), ([801386], 1117704188507380610130), ([802590], 1117717805405667036805), ([803773], 1117700549205805233634), ([804856], 1117727048341218188393), ([806142], 1117722633239488932584), ([807260], 1117719914529168105285), ([808250], 1117742125843470386365), ([809252], 1117718584321824986745), ([810460], 1117754711212723621088), ([811434], 1117725414137080972581), ([812702], 1117707543720746021823), ([814134], 1117714872222803594156)]
+    ⟨hybD6_blk0, hybD6_blk1, hybD6_blk2, hybD6_blk3, hybD6_blk4, hybD6_blk5, hybD6_blk6, hybD6_blk7, hybD6_blk8, hybD6_blk9, hybD6_blk10, hybD6_blk11, hybD6_blk12, hybD6_blk13, hybD6_blk14, hybD6_blk15, hybD6_blk16, trivial⟩ rfl rfl h0
