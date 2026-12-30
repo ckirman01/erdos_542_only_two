@@ -365,7 +365,7 @@ theorem win_block (k : ℕ) (hk : 18 ≤ k) :
   have hx12 : (12 : ℝ) ≤ tn k := by unfold tn; linarith
   have hxe : (100000 : ℝ) ≤ Real.exp (tn k) := exp_twelve_ge.trans (Real.exp_le_exp.2 hx12)
   have hxy : Real.exp (tn k) ≤ Real.exp (tn (k + 1)) := Real.exp_le_exp.2 (by unfold tn; push_cast; linarith)
-  have hE : LocalAF.E2Bound := fun {_} hy => PaperLib.ArithmeticFunction.abs_vonMangoldtErrorTwo_le hy
+  have hE : LocalAF.E2Bound := LibBridge.e2
   have hw := LocalAF.window_bound hE hxe hxy
   have hlogr : Real.log (Real.exp (tn (k + 1)) / Real.exp (tn k)) = 1 / 2 := by
     rw [Real.log_div (Real.exp_pos _).ne' (Real.exp_pos _).ne', Real.log_exp, Real.log_exp]

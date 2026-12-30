@@ -128,7 +128,7 @@ theorem win_block (k : ℕ) (hk : 18 ≤ k) :
   have hx12 : (12 : ℝ) ≤ tn k := by unfold tn; linarith
   have hxe : (100000 : ℝ) ≤ Real.exp (tn k) := exp_twelve_ge.trans (Real.exp_le_exp.2 hx12)
   have hxy : Real.exp (tn k) ≤ Real.exp (tn (k + 1)) := Real.exp_le_exp.2 (by unfold tn; push_cast; linarith)
-  have hE : LocalAF.E2Bound := fun {_} hy => PaperLib.ArithmeticFunction.abs_vonMangoldtErrorTwo_le hy
+  have hE : LocalAF.E2Bound := LibBridge.e2
   have hw := LocalAF.window_bound hE hxe hxy
   have hlogr : Real.log (Real.exp (tn (k + 1)) / Real.exp (tn k)) = 1 / 2 := by
     rw [Real.log_div (Real.exp_pos _).ne' (Real.exp_pos _).ne', Real.log_exp, Real.log_exp]
@@ -381,7 +381,7 @@ for `10^5 ≤ x ≤ y`:  `ρ_{⌊x⌋} ≤ exp((1 + 1/⌊x⌋) · (log(y/x) + 97
 theorem l3t_geo_ratio (x y : ℝ) (hx : 100000 ≤ x) (hxy : x ≤ y) :
     s42rho ⌊x⌋₊ ≤ Real.exp ((1 + 1 / (⌊x⌋₊ : ℝ)) *
         ((Real.log (y / x) + 97 / 1400 + 26 / Real.sqrt x) / Real.log x)) * s42rho ⌊y⌋₊ := by
-  have hE : LocalAF.E2Bound := fun {_} hy => PaperLib.ArithmeticFunction.abs_vonMangoldtErrorTwo_le hy
+  have hE : LocalAF.E2Bound := LibBridge.e2
   have hw := LocalAF.window_bound hE hx hxy
   have hwin : ∑ n ∈ Ioc ⌊x⌋₊ ⌊y⌋₊, ArithmeticFunction.vonMangoldt n / (n : ℝ)
       ≤ Real.log (y / x) + 97 / 1400 + 26 / Real.sqrt x := by

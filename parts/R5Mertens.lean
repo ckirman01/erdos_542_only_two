@@ -1426,8 +1426,11 @@ open scoped Topology
 
 namespace LibBridge
 
-theorem e2 : LocalAF.E2Bound := fun {_} hy =>
-  PaperLib.ArithmeticFunction.abs_vonMangoldtErrorTwo_le hy
+theorem e2 : LocalAF.E2Bound := fun {_} hy => by
+  have h := PaperLib.ArithmeticFunction.abs_vonMangoldtErrorTwo_le hy
+  rw [PaperLib.ArithmeticFunction.vonMangoldtErrorTwo_eq,
+    PaperLib.ArithmeticFunction.vonMangoldtLogSum_eq_sum] at h
+  exact h
 
 theorem mertens : MertensPowers.MertensLimit := by
   have h := TauCeti.tendsto_prod_primesLE_one_sub_inv_mul_log

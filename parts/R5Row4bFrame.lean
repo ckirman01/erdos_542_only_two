@@ -463,6 +463,9 @@ theorem sbp_main (P : ℕ) (hP : 0 < P) (steps : List SbpStep)
     unfold sbpE
     rw [Rat.cast_list_sum, List.map_map]
     congr 1
+    refine List.map_congr_left (fun s _ => ?_)
+    simp only [Function.comp]
+    push_cast; rfl
   rw [e1, e2]; exact h
 
 /-! ### computed data of one step (a caller checks it by `decide +kernel`) -/
