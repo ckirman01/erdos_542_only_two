@@ -20,17 +20,27 @@ The definition and the statement are those of [formal-conjectures](https://githu
 
 The main questions of problem 542 are older. Schinzel and Szekeres answered them in 1959. This repository is about the conjecture above only.
 
-## Status on 30 December 2026
+## Status
 
-All 205 files are written, no statement is left open, and all files were built together. Three independent Lean kernels then check the result of that build:
+**Proved and checked on 30 December 2026.** All 205 files in `parts/` were built together with no statement left open. Three Lean kernels then checked the result of that build, and all three accepted it:
 
-| Kernel | Result |
-|---|---|
-| nanoda | accepted |
-| leanchecker | accepted |
-| con-ron | running |
+| Kernel | Result | Time |
+|---|---|---|
+| nanoda | accepted | 4 h 12 min |
+| leanchecker | accepted | 2 h 20 min |
+| con-ron | accepted | 3 h 30 min |
 
-The proof counts as fully checked only when all three accept it.
+The proof uses only the three standard axioms of Lean: `propext`, `Classical.choice` and `Quot.sound`.
+
+**The files here are a newer form of the checked files.** The kernels checked the Lean code of commit `84a143a`. After that, we made these changes:
+
+- We removed working notes from the comments.
+- We changed the first lines of each file to Lean's module format.
+- The new format needed one more import in three files, and small repairs in four proofs: `R5Mertens`, `R5Row4bFrame`, `R5L3GeoRatio` and `R5L3Ratio`.
+
+No theorem changed. Lean builds the new form and accepts it. The three kernel programs of the table did not check the new form yet.
+
+No expert has reviewed the mathematics or the text yet.
 
 ## How the proof goes
 
@@ -89,7 +99,7 @@ lake exe cache get
 lake build
 ```
 
-We built the files with another script and did not try these two commands yet. We expect about 4 to 6 hours and 6 GB of memory.
+[GitHub's computers](https://github.com/ckirman01/erdos_542_only_two/actions/workflows/build.yml) build the files with 4 cores and 16 GB of memory. The first full build took about 1 hour and 40 minutes, in three parts.
 
 ## Credits and earlier work
 
@@ -104,7 +114,14 @@ This is not the first claim of the result, on paper or in Lean.
 
 ## Hashes and time stamp
 
-`SHA256SUMS` and its time stamp `SHA256SUMS.ots` belong to the first version, commit `968134e` of 28 December 2026. They do not match the newer files. New ones come after the full check.
+`SHA256SUMS` has the hash of every file here, except itself and its own time stamp. `SHA256SUMS.ots` is its [OpenTimestamps](https://opentimestamps.org) time stamp.
+
+```
+shasum -a 256 -c SHA256SUMS
+ots verify SHA256SUMS.ots
+```
+
+The first complete version is commit `968134e` of 28 December 2026. Its hashes and its time stamp are in `first-version/`. The time stamp is in Bitcoin block 981896.
 
 ```
 git checkout 968134e
