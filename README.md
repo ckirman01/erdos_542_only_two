@@ -38,6 +38,8 @@ The proof uses only the three standard axioms of Lean: `propext`, `Classical.cho
 - We changed the first lines of each file to Lean's module format.
 - The new format needed one more import in three files, and small repairs in four proofs: `R5Mertens`, `R5Row4bFrame`, `R5L3GeoRatio` and `R5L3Ratio`.
 
+- We copied the 67 PaperLib files that the proof uses into `PaperLib/`, without a change. Before, the build got the whole library.
+
 No theorem changed. Lean builds the new form and accepts it. The three kernel programs of the table did not check the new form yet.
 
 No expert has reviewed the mathematics or the text yet.
@@ -99,7 +101,7 @@ lake exe cache get
 lake build
 ```
 
-[GitHub's computers](https://github.com/ckirman01/erdos_542_only_two/actions/workflows/build.yml) build the files with 4 cores and 16 GB of memory. The first full build took about 1 hour and 40 minutes, in three parts.
+[GitHub's computers](https://github.com/ckirman01/erdos_542_only_two/actions/workflows/build.yml) build the files with 4 cores and 16 GB of memory. A full build takes about 1 hour and 40 minutes.
 
 ## Credits and earlier work
 
@@ -110,7 +112,7 @@ This is not the first claim of the result, on paper or in Lean.
 - **[rolottr/erdos-542-lcm-reciprocal-sum](https://github.com/rolottr/erdos-542-lcm-reciprocal-sum)** proves the cases `min A ≤ 6` and `n ≤ 200` in Lean. We did not use it.
 - **Erdős, Schinzel and Szekeres** made the conjecture (Erdős 1998, see [erdosproblems.com/542](https://www.erdosproblems.com/542)).
 - **Y.-G. Chen** (1996) proved the bound 4699/4620 for `n > 172509`.
-- **Libraries:** Mathlib, TauCeti, and PaperLib from [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers), which has the bounds for prime numbers.
+- **Libraries:** Mathlib, TauCeti, and PaperLib from [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers), which has the bounds for prime numbers. The PaperLib files in `PaperLib/` are exact copies from there, and we did not write them.
 
 ## Hashes and time stamp
 
@@ -122,6 +124,8 @@ ots verify SHA256SUMS.ots
 ```
 
 The first complete version is commit `968134e` of 28 December 2026. Its hashes and its time stamp are in `first-version/`. The time stamp is in Bitcoin block 981896.
+
+The version after the kernel checks is commit `7ad7e84` of 30 December 2026. Its hashes and its time stamp are in `second-version/`. The time stamp is in Bitcoin block 982254. The files in `parts/` did not change after it.
 
 ```
 git checkout 968134e

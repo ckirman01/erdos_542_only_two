@@ -11,17 +11,18 @@ name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
 rev = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
 
-[[require]]
-name = "FormalPapers"
-git = "https://github.com/google-deepmind/formal-papers"
-rev = "e40841e338ca701766205118b02a9f4339ceef94"
-
 [[lean_lib]]
 name = "Erdos542"
 
 [[lean_lib]]
 name = "parts"
 globs = ["parts.*"]
+
+# Copied from google-deepmind/formal-papers, see PaperLib/README.md. The options are those of that project.
+[[lean_lib]]
+name = "PaperLib"
+globs = ["PaperLib.*"]
+leanOptions = { pp.unicode.fun = true, autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }
 
 [[lean_lib]]
 name = "Challenge"

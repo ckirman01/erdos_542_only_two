@@ -3,7 +3,7 @@ name: Palomar preflight
 # The register's own full check, run here first. It sends nothing to the register.
 on:
   push:
-    branches: [main]
+    branches: [main, palomar]
     paths: [.github/workflows/preflight.yml]
 
 permissions:
