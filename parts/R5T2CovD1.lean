@@ -1,35 +1,29 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.NumberTheory.Divisors
-import parts.R5Rc
-import parts.R5ScanFrame
-import parts.R5T2Frame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.NumberTheory.Divisors
+public import parts.R5Rc
+public import parts.R5ScanFrame
+public import parts.R5T2Frame
+
+@[expose] public section
 
 
 /-!
-# R5T2CovD1 (task t84, package P2 part 2), module `parts.r5p2b.R5T2CovD1`
-imports: Mathlib, `parts.r5.R5Rc`, `parts.r5sf.R5ScanFrame`, `parts.r5p2a.R5T2Frame` (data, `W2`, `rt2Wx` and its facts).
-
-Table 2 coverage for d = 1, 6 ≤ t ≤ 19933.  Roots (old statement text, premise-free; text of parts/t2cov/Cov2D1.lean):
-  theorem cov2_d1_F1    : ∀ t, 6 ≤ t → t ≤ 19933 → t < 6 * 1000 → 1 ≤ rcF 6 420 W2 1 t
-  theorem cov2_d1_Fbeta : ∀ t, 6 * 1000 ≤ t → t ≤ 19933 → 99 / 100 ≤ rcF 6 420 W2 1 t
-NOT copied any more: the data (R5T2Frame), rcF (R5Rc), `Fn Phi Fn_succ lsumT posT negT stepV term_bound stepV_sound scan scan_sound` (R5ScanFrame:
-`R5SF.scan 10000000000000 Wp ends1 lo2 1 k N V` is the old `scan Wp ends1 lo2 1 k N V`, K = 10000, S = 10^13).  Kept here (names in `namespace R5T2D1`):
-the step ends1 of d = 1 (`ends1` = 6..60 and the 43 band points 1200 .. 6000), the band step lemma, the packed weights `Wp` (BIG / IDX of R5T2Frame, plus the
-band for s ≥ 60, g = 1), `lo2`, the 14 scan blocks of 1500 steps, `cov2_d1_scan`.  The two exports stand at root after `end R5T2D1`.
-MEASURED (scratch tree, `lean --root=/work/build/tree -o`, 2 vCPU / 6 GiB box, shared): 113 s wall, 4.12 GB peak RSS, exit 0, no unproved goal (old Cov2D1: 136 s, 4.1 GB).
+# R5T2CovD1
 -/
 
 namespace R5T2D1

@@ -1,41 +1,35 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import parts.R5ChainStep
-import parts.R5T1Frame
-import parts.R5T1Cost
-import parts.R5T1CovSmall
-import parts.R5T1Cov1Rest
-import parts.R5T1CovRest
+module
 
-/- R5Row1Full (pilot t77, package P1), module parts.r5.R5Row1Full.  Text of the old file parts/RelaxedRow1Full.lean: the 9 scan premises of `row1_full` are discharged by the imported theorems (row1_cost, cov_1ab, cov_1c, cov_2 .. cov_6, covAll_rest, covRestDs: root names, same statements); the frames (table, rcF, chain-step lemmas) are imported; helpers in `namespace R5Row1Full`, `row1_full` at root with the old statement minus the premises. -/
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5ChainStep
+public import parts.R5T1Frame
+public import parts.R5T1Cost
+public import parts.R5T1CovSmall
+public import parts.R5T1Cov1Rest
+public import parts.R5T1CovRest
+
+@[expose] public section
+
 
 namespace R5Row1Full
 
 /-!
-# Table 1 joined: `row1_full`, S <= 1 for every n with 50001 <= n <= 90000 (task t2)
-
-The definitions and helper lemmas are copied from parts/RelaxedScan.lean (no imports between parts/).
-No scan is copied: every scan is a NAMED PREMISE of `row1_full`, literally the statement of a theorem
-proved in another file of parts/ (named in the comment beside the premise).
-`row1_a50` is `row1_a'` of parts/RelaxedScan.lean with the cost premise asked only for
-50001 <= n <= 90000 (there: from 16129 on), and the same range for the conclusion.
-The premise ranges meet with no gap: a member a <= n gives t = 6n/a >= 6 (no t < 6 is needed);
-d > 1 is asked for t <= 540000/d (cov_2..cov_6, covAll_rest: all t >= 6; covRestDs holds 84, 105, 140,
-210, 420 too, so the cov_84..cov_420 of RelaxedScan.lean are not needed); d = 1 is asked for t <= 49090
-(cov_1ab: 6..40000, cov_1c: 40001..49090).
+# R5Row1Full
+# Table 1 joined: `row1_full`, S <= 1 for every n with 50001 <= n <= 90000
 -/
 
 

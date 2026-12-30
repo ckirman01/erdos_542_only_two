@@ -1,60 +1,63 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Meromorphic.Divisor
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Data.Real.Archimedean
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.NumberTheory.AbelSummation
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.NumberTheory.LSeries.RiemannZeta
-import Mathlib.NumberTheory.PrimeCounting
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Push
-import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
-import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
-import TauCeti.NumberTheory.Mertens
-import parts.R5Buchstab
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Meromorphic.Divisor
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Data.Real.Archimedean
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.NumberTheory.AbelSummation
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.NumberTheory.PrimeCounting
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Push
+public import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
+public import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
+public import TauCeti.NumberTheory.Mertens
+public import parts.R5Buchstab
+
+@[expose] public section
 
 /-!
-# R5L3Geo (task t97, package P9)   module `parts.r5p9.R5L3Geo`
-Root part: L3Geo defs, `GInv`, geometric cell steps, `GeoRatio`/`GeoDiag` statements, GeoT table + kernel checker, L3GeoMain/Step/Induction (L3Final l.6974-7804).
+# R5L3Geo
 -/
 
-/-! ## new in t55: the geometric nodes, the cell invariant `GInv`, the sub-instance lemma and the two cell steps -/
+/-! ## the geometric nodes, the cell invariant `GInv`, the sub-instance lemma and the two cell steps -/
 
 section L3Geo
 noncomputable section
@@ -321,7 +324,7 @@ end L3Geo2
 section L3GeoRatio
 noncomputable section
 
-/-- NAMED PREMISE (PROVED as `l3t_geo_ratio` in parts/l3rows/L3RowsTail.lean, same `s42rho`): the ratio bound for any real window `10^5 ≤ x ≤ y`. -/
+/-- NAMED PREMISE (PROVED as `l3t_geo_ratio`, same `s42rho`): the ratio bound for any real window `10^5 ≤ x ≤ y`. -/
 def GeoRatio : Prop := ∀ x y : ℝ, 100000 ≤ x → x ≤ y →
   s42rho ⌊x⌋₊ ≤ Real.exp ((1 + 1 / (⌊x⌋₊ : ℝ)) *
         ((Real.log (y / x) + 97 / 1400 + 26 / Real.sqrt x) / Real.log x)) * s42rho ⌊y⌋₊
@@ -437,7 +440,6 @@ theorem g_ratio (hG : GeoRatio) (a i : ℕ) (ha : 41 ≤ a) (hai : a ≤ i) (rn 
 end
 end L3GeoRatio
 
-/-! ## the table (python, exact integers, packed in 64-bit fields), the checker and its kernel check -/
 
 section L3GeoTab
 namespace GeoT
@@ -586,10 +588,6 @@ NOT `D ≤ 0` as in the arithmetic table (the block sum `~ log q` is constant wh
 def GeoDiag : Prop := ∀ i : ℕ, 41 ≤ i → ∀ M y : ℝ, (gN (i - 1) : ℝ) ≤ M → M ≤ (gN i : ℝ) →
   gτ i / gq < y → y ≤ gτ i → Dg M (Real.exp y) ≤ 3 / 2
 
-/-- NAMED PREMISE (bridge from the arithmetic row 40 to the geometric cells of row 40): for the cells `n = 1 .. NC+1` of row 40
-(`y/20 ∈ (q^(n-1), q^n]`, `M = N_40`) the table row 40 (`rowsU/rowsL` index 0) holds.  Meaning: `l3_inv_rows6_40` (parts/l3join/L3Join.lean, `L3Inv` of
-row 40, `j ≤ 480`) at the arithmetic cells `j` overlapping the geometric cell, maximum rounded up to `10^-10`, and `|D| ≤ 10^-6` for `y > 240`
-(cells of row 40 with `j > 480`: analytic decay, same open item as the column tail). -/
 def GeoBridge : Prop := ∀ n : ℕ, 1 ≤ n → n ≤ NC + 1 → GInv tabL tabU 40 n
 
 /-- NAMED PREMISE (column tail, `y > 30 t_i`, `q^NC = 30.09`): `|D| ≤ 10^-6 e^{-(y/t_i - q^NC)}` for every level `M ∈ [N_{i-1}, N_i]`, `i ≥ 40`.

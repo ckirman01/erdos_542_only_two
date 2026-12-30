@@ -1,35 +1,21 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Data.Nat.Cast.Field
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Data.Nat.ModEq
-import Mathlib.Data.Nat.Bitwise
-import Mathlib.Algebra.Ring.GeomSum
-import parts.R5ClaimDefs
+module
 
-/- R5Range2 (pilot t77, package P1), module parts.r5.R5Range2.  Text of the old file parts/RangeExt2.lean; the `ValidSet` block is replaced by `import parts.R5ClaimDefs` (root `ValidSet`); helpers live in `namespace R5Range2`, the exports below stand at root with the old statement text. -/
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Nat.Cast.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Data.Nat.ModEq
+public import Mathlib.Data.Nat.Bitwise
+public import Mathlib.Algebra.Ring.GeomSum
+public import parts.R5ClaimDefs
+
+@[expose] public section
+
 namespace R5Range2
-/-
-`range_ext2`: for `7530 ≤ n ≤ 15106` every valid set has sum at most 1 (statement at the end).
-PROVED RANGE: n = 7530 .. 15106 (inclusive); with `range_ext` of RangeExt.lean (6018 .. 7529) this
-gives every n in 6018 .. 15106.  Theorem names: `range_ext2` (final), `r2_all2` (the `r2_Good`
-form), `r2_grp1` .. `r2_grp7` (groups of at most 10 certificates), `r2_x<n0>` (one certificate
-for `n0 ≤ n ≤ n1`, the `def`s below).
-
-Same method as RangeExt.lean (2-bit certificates, `r2_cert_spec`; the framework up to
-`r2_Good.trans` is copied from RangeExt.lean, prefix renamed to `r2_`).  New: the certificates are
-`def`s of type `PLift (r2_Good n0 n1)`, not `theorem`s.  A `theorem` is kernel-checked asynchronously, so all
-certificates were checked at once and the memory grew with their number (31 certificates were killed,
-exit 137); a `def` is checked when it is declared, so the peak memory grows only slowly (2.4 GB with 20
-certificates, 3.3 GB with these 65, Mathlib included; check time 2.5 min).  More certificates (the bound
-is near n0 = 18000 because the weights must stay below 2^24) would cost about 2 s each.  The certificates were made by an LP
-(scipy HiGHS, weights on `j in (n0/2, n0]`, rounded up to the 2-bit grid, then lowered one digit at
-a time while the exact integer test of `r2_certOK` still holds; generator in /work/build, not committed).
--/
 
 
 def r2_force {α : Type} (n : ℕ) (k : ℕ → α) : α :=

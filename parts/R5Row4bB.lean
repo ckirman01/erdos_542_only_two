@@ -1,19 +1,15 @@
-import Mathlib.Algebra.BigOperators.Field
-import parts.R5Rc
-import parts.R5T4bFrame
-import parts.R5Row4bFrame
-import parts.R5Row4bC
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import parts.R5Rc
+public import parts.R5T4bFrame
+public import parts.R5Row4bFrame
+public import parts.R5Row4bC
+
+@[expose] public section
 
 /-!
-# R5Row4bB (task t90), module `parts.r5p5b.R5Row4bB`
-Root theorems `cov4b_dD : ∀ t, 6 ≤ t → 1 ≤ rcF 6 420 W4b D t` for D = 7  (statements = old Row4b files, text of parts/divscan4b/DivScan4b.lean).
-Imports: R5Rc, R5T4bFrame, R5Row4bFrame, R5Row4bC.
-The shared divisor scan of old t76 is cut along the chain of blocks: this module holds the blocks blk50 .. blk66
-(`R5SF.scanAll 100000000000 Wq ends lo1 ds N0 ... = some L`, one `decide +kernel` each, <= 500 steps), the chain theorems c<K> : CovAll ds M L<K>
-(`R5Row4b.covAll_step`), and per divisor `eB<D> : eNum D <= B` (`decide +kernel`) and the root theorem (`R5Row4b.cov4b_gen`).  Names of the chain (dsK, LK, TK,
-blkK, cK, cKt) are in `namespace R5Row4bB`; later modules of the chain use them qualified.  The divisors whose scan ends inside the blocks of another module
-use that module's chain theorem.
-BUILT: lean -o against real oleans: 28.0 s wall, peak RSS 4,886,284 KB
+# R5Row4bB
 -/
 
 namespace R5Row4bB

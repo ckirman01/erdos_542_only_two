@@ -1,116 +1,86 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Meromorphic.Divisor
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Data.Real.Archimedean
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.NumberTheory.AbelSummation
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.NumberTheory.LSeries.RiemannZeta
-import Mathlib.NumberTheory.PrimeCounting
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Push
-import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
-import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
-import TauCeti.NumberTheory.Mertens
-import parts.R5LocalAF
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Meromorphic.Divisor
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Data.Real.Archimedean
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.NumberTheory.AbelSummation
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.NumberTheory.PrimeCounting
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Push
+public import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
+public import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
+public import TauCeti.NumberTheory.Mertens
+public import parts.R5LocalAF
+
+@[expose] public section
 
 /-!
-# R5L3Ratio (task t97, package P9)   module `parts.r5p9.R5L3Ratio`
-namespace JoinP.L3P: PrimeBlocks (t37) + L3Ratio (t46) + `l3_ratio_premise`, `l3_block_premise` (L3Final l.90-1233 without the LocalAF copy l.190-567).
+# R5L3Ratio
 -/
 
 namespace JoinP
 namespace L3P
-/-!
-# L3Ratio (task t46): the prime input of the L3 cell step, `ρ_{N_{i-1}} ≤ R_i ρ_{N_i}`, `i = 7 .. 40`
-
-Self-contained (Mathlib + PaperLib + TauCeti only): the text of parts/primeblocks/PrimeBlocks.lean (t37) VERBATIM, then the section `L3Ratio`
-at the end (new in t46).  `s42rho` and `l3N` are the definitions of parts/sieve42L3/L3Cell.lean (same text).
-leanlib_check: exit=0, no unproved goal (no warning about unproved goals); the printed dependency list of `l3_ratio`: propext, Classical.choice, Quot.sound only.
-
-## Statement
-  `l3_ratio (i : ℕ) (h7 : 7 ≤ i) (h40 : i ≤ 40) : s42rho (l3N (i - 1)) ≤ (l3R i : ℝ) * s42rho (l3N i)`
-with `l3R i = 1 + rnum (i-7) / 10^6 : ℚ` (table below).  This is exactly the hypothesis `hR` of `l3_cell_up` / `l3_cell_low` (L3Cell.lean)
-for the rows `i = 7 .. 40` (`t_i = 3.5 .. 20`; level N_6 = 20 = ⌊e^3⌋ is the Legendre base).  Block `k = i - 7`: `Nn k = l3N (k+6)`
-(`l3r_Nn_eq`), so the primes of the block are the block `k` of t37 (`primeblock_sum_le`).
+/-! # L3Ratio: the prime input of the L3 cell step, `ρ_{N_{i-1}} ≤ R_i ρ_{N_i}`, `i = 7 .. 40`
 ## Proof
 `ρ_b = ρ_a ∏_{a<p≤b} (1-1/p)` (`l3r_split`); `1 ≤ e^{1/(p-1)} (1-1/p)` (from `1+u ≤ e^u`, `l3r_factor`);
 `1/(p-1) ≤ (1+1/n)/p` for `p ≥ n+1` (`l3r_inv`); hence `ρ_a ≤ exp((1+1/n) S) ρ_b` when `∑_{a<p≤b} 1/p ≤ S`, `n ≤ a` (`l3r_gen`).
-Then `n = nlow k = ⌊(211/128)^(k+6)⌋ ≤ N_k` (`211/128 ≤ e^{1/2}` by the Taylor sum, `l3r_nlow`), `S = qnum k/10^6` (t37),
+Then `n = nlow k = ⌊(211/128)^(k+6)⌋ ≤ N_k` (`211/128 ≤ e^{1/2}` by the Taylor sum, `l3r_nlow`), `S = qnum k/10^6`,
 `exp x ≤ 1 + x + x²/2 + 2x³/9` for `0 ≤ x ≤ 1` (`Real.exp_bound`, `l3r_exp`), and `R_i` = that polynomial rounded UP to 10^-6 (`l3r_num`, norm_num per row).
-## The table  R_i = 1 + rnum_{i-7}/10^6  (`rnTab`)
-[line with measured numbers left out]
-  Compare the true ratio rho_{N_{i-1}}/rho_{N_i} (float): R_i - 1 is 1.00 .. 1.10 times the true value for i <= 25 (kernel blocks of t37),
-  1.17 .. 1.29 times for i >= 26 (t37 window blocks).
-## STEP 2: the DP with these R_i (python float program /work/build/dp.py, not committed; b0 = 3, h = 1/2, cells as in L3Cell)
- Base row 6: Legendre eps = 4*2^8 e^{-y}/(b rho_20), b = log 4, and trivial (1+4/(b x))/rho_20 - 1.  Row i >= 7: cells j < i exact (-1); j = i: U = min(S_i/(b rho_i) - 1, 1/rho_i - 1),
- L = -1 (S_i = block bound, rho_i = rho_20/prod R); j > i: U = max(0, R(U'+W)-W) (and <= 1/rho_i - 1), L = max(-1, min(0, R(L'-W')+W')) for j >= i+4 else -1.
- f(r) = suffix max over cells of max(U(y), -min(L(y+b))/2.4), r = y/t_i; I = int_{4.2}^inf f dr (cells y <= 240).
-[line with measured numbers left out]
- The loss against the true ratios comes from the window blocks i >= 26.  Using n = 20 instead of nlow k (1/n term too coarse) gives I = .041 at row 40: the nlow table matters.
-## OPEN (not in this file): the table checker (L3Rows<k>.lean), the base-row lemma (Legendre + trivial bound, rho_20 exact), the cells j = i,
- the analytic decay row for y > 240, the induction for t > 20 (rows i > 40 need ratio bounds beyond e^20; wj_hth gives about 1.11).
--/
+## In other files: the table checker (L3Rows<k>.lean), the base-row lemma (Legendre + trivial bound, rho_20 exact), the cells j = i,
+ the analytic decay row for y > 240, the induction for t > 20 (rows i > 40 need ratio bounds beyond e^20; wj_hth gives about 1.11). -/
 
-/-!
-# PrimeBlocks (t37): upper bounds of `∑_{e^a < p ≤ e^b} 1/p` over the 34 blocks of width 1/2 in log scale, `a = 3 .. 19.5`
-
-Sieve L3 input (parts/sieve42L3/ScoutL3.lean, I-B): `R_i = ρ_{N_{i-1}}/ρ_{N_i}` needs these block sums with `(1+θ) h/t_i`, θ ≤ .3, h = 1/2.
-Nodes `t_k = 3 + k/2` (`tn k`), `N_k = ⌊e^{t_k}⌋₊` (`Nn k`), block k = primes in `(N_k, N_{k+1}]`.
+/-! # PrimeBlocks: upper bounds of `∑_{e^a < p ≤ e^b} 1/p` over the 34 blocks of width 1/2 in log scale, `a = 3 .. 19.5`
 * k = 0..18 (primes up to N_19 = 268337): KERNEL computation (`decide +kernel`): `M ∑ 1/p ≤ ∑_{n in block, gcd(n, X_n)=1} ⌈M/n⌉`
   (`X_n = (n-1)!` for n ≤ 601, `600!` else; M = 10^12, chunks of 2048 to keep the kernel recursion shallow).  The proved bound is the
   float value rounded up to 10^-6 (the exact kernel value is within 10^-8 of it).
 * k = 19..33 (e^12.5 .. e^20): library `E2Bound` (`abs_vonMangoldtErrorTwo_le`) → `|∑_{x<n≤y} Λ n/n - log(y/x)| ≤ 97/1400 + 26/√x`
-  (x ≥ 10^5; text of parts/windowjoin/WindowsProved.lean, section E1) and `1/p ≤ Λ p/(p log x)`:  `∑ ≤ (1/2 + 97/1400 + 26/1.284^(6+k)) / t_k`.
-
+  (x ≥ 10^5; text, section E1) and `1/p ≤ Λ p/(p log x)`:  `∑ ≤ (1/2 + 97/1400 + 26/1.284^(6+k)) / t_k`.
 Theorems (the printed dependency list: propext, Classical.choice, Quot.sound):
 * `blk_k` (k = 0..33): `∑ p ∈ Finset.Ioc (Nn k) (Nn (k+1)) with p.Prime, (1:ℝ)/p ≤ c_k/1000000`
 * `primeblock_sum_le (k) (hk : k < 34)`: same with `c_k = qnum k` (table below)
 * `primeblock_sum_le_ratio (k) (hk : k < 34)`: `∑ ≤ (13/10) * ((1/2) / tn (k+1))`  (so θ' = .3 for the DP form `(1+θ) h / t_i`, t_i = right node;
   max ratio .. see table: 1.289 at k = 19).
 Note: a form `∑_{N_{i-1} < p ≤ N} 1/p ≤ (1+θ) log(t_N/t_{i-1})` for EVERY N in a block is false for N just above N_{i-1} (one prime
-1/p ≈ e^-a beats (1+θ)·(log p - a)/a); only whole blocks are bounded.  Sub-blocks: use the block bound.
-
-| block | (a, b] | true float | proved bound | ratio to (1/2)/b | method |
-[line with measured numbers left out]
-
-Checked: leanlib_check exit=0 (2 min .. 9 min depending on load).  The same statements are also in PrimeBlocksSmall.lean (k ≤ 18) and PrimeBlocksLarge.lean (k ≥ 19).
--/
+1/p ≈ e^-a beats (1+θ)·(log p - a)/a); only whole blocks are bounded.  Sub-blocks: use the block bound. -/
 
 
 
@@ -293,79 +263,60 @@ theorem block_bound (k lo hi c : ℕ)
     linarith
   exact hmono.trans (hM.trans h3)
 
-/-- [line with measured numbers left out] -/
 theorem blk_0 : ∑ p ∈ Finset.Ioc (Nn 0) (Nn 1) with p.Prime, (1 : ℝ) / p ≤ 110220 / 1000000 :=
   block_bound 0 20 33 110220 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_1 : ∑ p ∈ Finset.Ioc (Nn 1) (Nn 2) with p.Prime, (1 : ℝ) / p ≤ 114818 / 1000000 :=
   block_bound 1 33 54 114818 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_2 : ∑ p ∈ Finset.Ioc (Nn 2) (Nn 3) with p.Prime, (1 : ℝ) / p ≤ 111994 / 1000000 :=
   block_bound 2 54 90 111994 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_3 : ∑ p ∈ Finset.Ioc (Nn 3) (Nn 4) with p.Prime, (1 : ℝ) / p ≤ 87290 / 1000000 :=
   block_bound 3 90 148 87290 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_4 : ∑ p ∈ Finset.Ioc (Nn 4) (Nn 5) with p.Prime, (1 : ℝ) / p ≤ 99858 / 1000000 :=
   block_bound 4 148 244 99858 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_5 : ∑ p ∈ Finset.Ioc (Nn 5) (Nn 6) with p.Prime, (1 : ℝ) / p ≤ 81616 / 1000000 :=
   block_bound 5 244 403 81616 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_6 : ∑ p ∈ Finset.Ioc (Nn 6) (Nn 7) with p.Prime, (1 : ℝ) / p ≤ 79760 / 1000000 :=
   block_bound 6 403 665 79760 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_7 : ∑ p ∈ Finset.Ioc (Nn 7) (Nn 8) with p.Prime, (1 : ℝ) / p ≤ 71366 / 1000000 :=
   block_bound 7 665 1096 71366 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_8 : ∑ p ∈ Finset.Ioc (Nn 8) (Nn 9) with p.Prime, (1 : ℝ) / p ≤ 67478 / 1000000 :=
   block_bound 8 1096 1808 67478 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_9 : ∑ p ∈ Finset.Ioc (Nn 9) (Nn 10) with p.Prime, (1 : ℝ) / p ≤ 63844 / 1000000 :=
   block_bound 9 1808 2980 63844 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_10 : ∑ p ∈ Finset.Ioc (Nn 10) (Nn 11) with p.Prime, (1 : ℝ) / p ≤ 58851 / 1000000 :=
   block_bound 10 2980 4914 58851 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_11 : ∑ p ∈ Finset.Ioc (Nn 11) (Nn 12) with p.Prime, (1 : ℝ) / p ≤ 57215 / 1000000 :=
   block_bound 11 4914 8103 57215 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_12 : ∑ p ∈ Finset.Ioc (Nn 12) (Nn 13) with p.Prime, (1 : ℝ) / p ≤ 53951 / 1000000 :=
   block_bound 12 8103 13359 53951 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_13 : ∑ p ∈ Finset.Ioc (Nn 13) (Nn 14) with p.Prime, (1 : ℝ) / p ≤ 50920 / 1000000 :=
   block_bound 13 13359 22026 50920 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_14 : ∑ p ∈ Finset.Ioc (Nn 14) (Nn 15) with p.Prime, (1 : ℝ) / p ≤ 48688 / 1000000 :=
   block_bound 14 22026 36315 48688 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_15 : ∑ p ∈ Finset.Ioc (Nn 15) (Nn 16) with p.Prime, (1 : ℝ) / p ≤ 46603 / 1000000 :=
   block_bound 15 36315 59874 46603 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_16 : ∑ p ∈ Finset.Ioc (Nn 16) (Nn 17) with p.Prime, (1 : ℝ) / p ≤ 44164 / 1000000 :=
   block_bound 16 59874 98715 44164 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_17 : ∑ p ∈ Finset.Ioc (Nn 17) (Nn 18) with p.Prime, (1 : ℝ) / p ≤ 42516 / 1000000 :=
   block_bound 17 98715 162754 42516 (by norm_num) (by norm_num) (by decide +kernel)
 
-/-- [line with measured numbers left out] -/
 theorem blk_18 : ∑ p ∈ Finset.Ioc (Nn 18) (Nn 19) with p.Prime, (1 : ℝ) / p ≤ 40776 / 1000000 :=
   block_bound 18 162754 268337 40776 (by norm_num) (by norm_num) (by decide +kernel)
 
@@ -441,77 +392,62 @@ theorem win_block (k : ℕ) (hk : 18 ≤ k) :
   unfold Nn
   exact hmain.trans (div_le_div_of_nonneg_right hwin hlpos.le)
 
-/-- [line with measured numbers left out] -/
 theorem blk_19 : ∑ p ∈ Finset.Ioc (Nn 19) (Nn 20) with p.Prime, (1 : ℝ) / p ≤ 49561 / 1000000 := by
   refine (win_block 19 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_20 : ∑ p ∈ Finset.Ioc (Nn 20) (Nn 21) with p.Prime, (1 : ℝ) / p ≤ 46800 / 1000000 := by
   refine (win_block 20 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_21 : ∑ p ∈ Finset.Ioc (Nn 21) (Nn 22) with p.Prime, (1 : ℝ) / p ≤ 44426 / 1000000 := by
   refine (win_block 21 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_22 : ∑ p ∈ Finset.Ioc (Nn 22) (Nn 23) with p.Prime, (1 : ℝ) / p ≤ 42358 / 1000000 := by
   refine (win_block 22 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_23 : ∑ p ∈ Finset.Ioc (Nn 23) (Nn 24) with p.Prime, (1 : ℝ) / p ≤ 40536 / 1000000 := by
   refine (win_block 23 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_24 : ∑ p ∈ Finset.Ioc (Nn 24) (Nn 25) with p.Prime, (1 : ℝ) / p ≤ 38912 / 1000000 := by
   refine (win_block 24 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_25 : ∑ p ∈ Finset.Ioc (Nn 25) (Nn 26) with p.Prime, (1 : ℝ) / p ≤ 37452 / 1000000 := by
   refine (win_block 25 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_26 : ∑ p ∈ Finset.Ioc (Nn 26) (Nn 27) with p.Prime, (1 : ℝ) / p ≤ 36126 / 1000000 := by
   refine (win_block 26 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_27 : ∑ p ∈ Finset.Ioc (Nn 27) (Nn 28) with p.Prime, (1 : ℝ) / p ≤ 34915 / 1000000 := by
   refine (win_block 27 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_28 : ∑ p ∈ Finset.Ioc (Nn 28) (Nn 29) with p.Prime, (1 : ℝ) / p ≤ 33799 / 1000000 := by
   refine (win_block 28 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_29 : ∑ p ∈ Finset.Ioc (Nn 29) (Nn 30) with p.Prime, (1 : ℝ) / p ≤ 32767 / 1000000 := by
   refine (win_block 29 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_30 : ∑ p ∈ Finset.Ioc (Nn 30) (Nn 31) with p.Prime, (1 : ℝ) / p ≤ 31806 / 1000000 := by
   refine (win_block 30 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_31 : ∑ p ∈ Finset.Ioc (Nn 31) (Nn 32) with p.Prime, (1 : ℝ) / p ≤ 30908 / 1000000 := by
   refine (win_block 31 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_32 : ∑ p ∈ Finset.Ioc (Nn 32) (Nn 33) with p.Prime, (1 : ℝ) / p ≤ 30065 / 1000000 := by
   refine (win_block 32 (by norm_num)).trans ?_
   norm_num
 
-/-- [line with measured numbers left out] -/
 theorem blk_33 : ∑ p ∈ Finset.Ioc (Nn 33) (Nn 34) with p.Prime, (1 : ℝ) / p ≤ 29272 / 1000000 := by
   refine (win_block 33 (by norm_num)).trans ?_
   norm_num
@@ -567,13 +503,11 @@ theorem primeblock_sum_le_ratio (k : ℕ) (hk : k < 34) :
 
 
 section L3Ratio
--- ===== new in t46 =====
 open Finset
 
 noncomputable section
 open Classical
 
-/-- verbatim `s42rho` of parts/sieve42/BuchstabD.lean and parts/sieve42L3/L3Cell.lean. -/
 def s42rho (n : ℕ) : ℝ :=
   ∏ p ∈ (Finset.range (n + 1)).filter Nat.Prime, (1 - 1 / (p : ℝ))
 
@@ -595,7 +529,6 @@ theorem s42rho_pos (n : ℕ) : 0 < s42rho n := by
   rw [sub_pos, div_lt_one hp0]
   linarith
 
-/-- the levels `N_i = ⌊e^{i/2}⌋` of L3Cell.lean (verbatim). -/
 def l3N (i : ℕ) : ℕ := ⌊Real.exp ((i : ℝ) / 2)⌋₊
 
 /-- `ρ_b = ρ_a ∏_{a < p ≤ b} (1 - 1/p)`. -/
@@ -736,8 +669,6 @@ theorem l3r_row (k : ℕ) (hk : k < 34) :
 /-- the table of ratio bounds `R_i`, `i = 7 .. 40` (rows of L3Cell: `ρ_{N_{i-1}} ≤ R_i ρ_{N_i}`). -/
 def l3R (i : ℕ) : ℚ := 1 + (rnum (i - 7) : ℚ) / 1000000
 
-/-- **THE PRIME INPUT of `l3_cell_up` / `l3_cell_low`** (L3Cell.lean), rows `i = 7 .. 40` (`t_i = i/2 = 3.5 .. 20`):
-`ρ_{N_{i-1}} ≤ R_i ρ_{N_i}` with `l3N i = ⌊e^{i/2}⌋` and `R_i = l3R i` (table in the header). -/
 theorem l3_ratio (i : ℕ) (h7 : 7 ≤ i) (h40 : i ≤ 40) :
     s42rho (l3N (i - 1)) ≤ (l3R i : ℝ) * s42rho (l3N i) := by
   obtain ⟨k, rfl⟩ : ∃ k, i = k + 7 := ⟨i - 7, by omega⟩
@@ -752,7 +683,7 @@ theorem l3_ratio (i : ℕ) (h7 : 7 ≤ i) (h40 : i ≤ 40) :
 end
 end L3Ratio
 
--- ===== new in t47: the premises of parts/l3wire/L3Wire.lean =====
+-- ===== the premises =====
 section L3Premises
 open Finset
 noncomputable section

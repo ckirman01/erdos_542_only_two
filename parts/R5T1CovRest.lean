@@ -1,67 +1,38 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import parts.R5T1Frame
-import parts.R5T1Sharp
+module
 
-/- R5T1CovRest (pilot t77, package P1), module parts.r5.R5T1CovRest.  Text of the old file parts/RelaxedCovRest.lean; declarations shared with other old files moved to the frame modules (imported); helpers live in `namespace R5T1CovRest`, the exports stand at root after `end R5T1CovRest` with the old statement text (proof: the namespaced theorem). `scan`, `scan_sound` of this file (stepV version) are renamed `scanR`, `scanR_sound` (the frame owns the stepV2 versions). -/
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import parts.R5T1Frame
+public import parts.R5T1Sharp
+
+@[expose] public section
+
 
 def covRestDs : List ℕ := [7, 10, 12, 14, 15, 20, 21, 28, 30, 35, 42, 60, 70, 84, 105, 140, 210, 420]
 
 namespace R5T1CovRest
 /-!
-# Row 1 coverage for the remaining d, with NO upper limit on `t` (t81)
-
-Compiles alone: `lean_check` exit=0 in 172 s wall (2 vCPU), no sorry, no native_decide, no set_option,
-no hypotheses.  Deprecation / unused-name warnings only.
-
+# R5T1CovRest
+# Row 1 coverage for the remaining d, with NO upper limit on `t`
 PROVED, for each d below:  `covAll_d : ∀ t, 6 ≤ t → 1 ≤ rcF 6 420 Wq d t`
 (all `t ≥ 6`, so also the premise range `6 ≤ t ≤ 540000 / d` of `hF2` in `row1_a'`, and any larger `n`).
 Proof: kernel jump scanR (`scanR_sound`) for `6 ≤ t < N_d`, tail bound `tailD_d` for `N_d ≤ t`.
 Also `covAll_rest : ∀ d ∈ covRestDs, ∀ t, 6 ≤ t → 1 ≤ rcF 6 420 Wq d t` (all d of the table at once).
-
-  d  | theorem    | t range |   N_d | scanR steps | scanR check time (measured, about)
-   7 | covAll_7   |  t ≥ 6  | 16817 |      16811 | 64 s
-  10 | covAll_10  |  t ≥ 6  |  3841 |       3835 | 14 s
-  12 | covAll_12  |  t ≥ 6  |   331 |        325 |  1 s
-  14 | covAll_14  |  t ≥ 6  |  3251 |       3245 | 11 s
-  15 | covAll_15  |  t ≥ 6  |  4224 |       4218 | 15 s
-  20 | covAll_20  |  t ≥ 6  |   585 |        579 |  2 s
-  21 | covAll_21  |  t ≥ 6  |  3891 |       3885 | 15 s
-  28 | covAll_28  |  t ≥ 6  |   389 |        383 |  1 s
-  30 | covAll_30  |  t ≥ 6  |   713 |        707 |  3 s
-  35 | covAll_35  |  t ≥ 6  |  2552 |       2546 | 10 s
-  42 | covAll_42  |  t ≥ 6  |   606 |        600 |  2 s
-  60 | covAll_60  |  t ≥ 6  |   311 |        305 |  1 s
-  70 | covAll_70  |  t ≥ 6  |   911 |        905 |  3 s
-  84 | covAll_84  |  t ≥ 6  |   308 |        302 |  1 s
- 105 | covAll_105 |  t ≥ 6  |  2262 |       2256 |  8 s
- 140 | covAll_140 |  t ≥ 6  |   377 |        371 |  1 s
- 210 | covAll_210 |  t ≥ 6  |   306 |        300 |  1 s
- 420 | covAll_420 |  t ≥ 6  |   301 |        295 |  1 s
-(d = 84 ... 420: parts/RelaxedScan.lean has `cov_d` only up to the end of the premise range.)
-
-LEFT, not in this file: d = 1, 2, 3, 4, 5, 6 (not part of this task).
-
 The speed-ups proposed by the scanR's author were NOT needed (about 42 000 steps in all, 3.8 ms each).
-
-COPIES (verbatim, so that a later assembly can drop duplicates): the table, `rcF`, `Wq`, `rcF_eq_range`,
-`Wp`, `Fn`, `Fn_succ`, `scanR`, `scanR_sound`, `rcF_eq_Fn` from parts/RelaxedScan.lean; inside
-`section Tail`, the general tail lemma, `tail_final` and the 18 `tailD_d` used here from
-parts/RelaxedTail.lean.  Scan block names are `blkR_d_i` (no clash with `blk_d_i` of RelaxedScan).
 -/
 
 

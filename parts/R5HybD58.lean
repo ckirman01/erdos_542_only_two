@@ -1,10 +1,11 @@
-import parts.R5HybFrame
+module
+
+public import parts.R5HybFrame
+
+@[expose] public section
 
 /-!
-# R5HybD58 (task t96, package P7 part 3)   module `parts.r5p7d3.R5HybD58`   imports parts.r5p6a.R5HybFrame
-Old file(s) parts/hybD/D58.lean (frame copy dropped).  14 blocks `hybD<i>_blk<k>`, one `decide +kernel` each (text of the old file with `R5Hyb.hybChain`),
-joined by the general lemma `R5Hyb.hyb_blocks_end`.  Root theorem(s) `hybD58_main`: statement of the old end theorem (premise h0 kept); windows t = 1773006 .. 1791941.
-Measured: see parts/r5p7d3/R5P7d3Status.lean.
+# R5HybD58
 -/
 
 theorem hybD58_blk0 : R5Hyb.hybChain 1773006 1117725602251877162386 [1774326] 1117702827811791559684 = true := by decide +kernel

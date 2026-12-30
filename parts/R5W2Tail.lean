@@ -1,37 +1,34 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.Linarith
-import parts.R5Rc
-import parts.R5T4bFrame
-import parts.R5Sharp4bEps
-import parts.R5Sums4b
-import parts.R5Log4b
-import parts.R5WayTwo
-import parts.R5T4bClose
-import parts.R5SmallJoin
-import parts.R5Row4bA
-import parts.R5Mertens
-import parts.R5WinFrame
-import parts.R5WinSteps
-import parts.R5WinMid
-import parts.R5WinAbel
-import parts.R5WinAbel3
-import parts.R5WinAbel4
-import parts.R5WinLow
-import parts.R5WinLow3
-import parts.R5WinStart
-import parts.R5L3Final
-import parts.R5W2Close2
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Linarith
+public import parts.R5Rc
+public import parts.R5T4bFrame
+public import parts.R5Sharp4bEps
+public import parts.R5Sums4b
+public import parts.R5Log4b
+public import parts.R5WayTwo
+public import parts.R5T4bClose
+public import parts.R5SmallJoin
+public import parts.R5Row4bA
+public import parts.R5Mertens
+public import parts.R5WinFrame
+public import parts.R5WinSteps
+public import parts.R5WinMid
+public import parts.R5WinAbel
+public import parts.R5WinAbel3
+public import parts.R5WinAbel4
+public import parts.R5WinLow
+public import parts.R5WinLow3
+public import parts.R5WinStart
+public import parts.R5L3Final
+public import parts.R5W2Close2
+
+@[expose] public section
 
 /-!
-# R5W2Tail (task t100): `claim` for every n > 2^96, no hypothesis
-
-Text of the glue `TFGlue` + `claim_tail_free` of parts/tailfree/TailFree.lean (l.18310-18339).  Every premise of `W2Close2.big_le_one` is the root theorem of a tree module:
-  hS = sums_tail (R5Sums4b)    hL = log_sum_two (R5Log4b)    hSmall = small_join_all (R5SmallJoin)
-  hcov = t4b_rows_all of R5T4bClose applied to cov4b_d* (R5Row4bA, the 23 rows)
-  hM = w20_mid_hD_d0 (R5WinMid)   hA = w20abel_hD, w20abel_hD0 (R5WinAbel)   h3 = abel3all_hD, abel3all_hD0 (R5WinAbel3)   h4 = w20l4_hD, w20l4_hD0 (R5WinAbel4)
-  hL1 = w20low_hD2 (R5WinLow)   hL3 = w20low3_hD2 (R5WinLow3)   hbr = LibBridge.hbr (R5Mertens)   hSU = StartSharp.start_sharp_U (R5WinStart)
-  hT = l3_tail_for_close (R5L3Final).
+# R5W2Tail
 -/
 
 namespace R5W2Tail

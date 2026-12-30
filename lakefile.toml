@@ -22,3 +22,6 @@ name = "Erdos542"
 [[lean_lib]]
 name = "parts"
 globs = ["parts.*"]
+
+[[lean_lib]]
+name = "Challenge"

@@ -1,29 +1,29 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Meromorphic.Divisor
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.NumberTheory.AbelSummation
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.NumberTheory.LSeries.RiemannZeta
-import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
-import TauCeti.NumberTheory.Mertens
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Meromorphic.Divisor
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.NumberTheory.AbelSummation
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
+public import TauCeti.NumberTheory.Mertens
+
+@[expose] public section
 
 /-!
-# R5Mertens (task t79, package P8): `LibBridge.hbr`, Mertens + von Mangoldt bounds from PaperLib / TauCeti, no hypotheses
-Module `parts.r5p8.R5Mertens`.  Source: parts/libbridge/HbrProved.lean (text unchanged apart from this header).
-Namespaces LocalAF, MertensS, MertensPowers, WayTwoMertensBridge, LibBridge; root def `w2rho` (the ONLY definition of `w2rho` in the tree:
-R5WinFrame imports this module).  Export: `LibBridge.hbr : ∀ t : ℝ, (20 : ℝ) ≤ t → (77616 / 100000 : ℝ) / t ≤ Real.log 4 * w2rho t`.
-MEASURED (lean -o, scratch tree): 51.7 s, 4,840,920 KB peak RSS, exit 0.
+# R5Mertens
 -/
 
 section E1
@@ -34,7 +34,6 @@ open scoped ArithmeticFunction ArithmeticFunction.Moebius BigOperators Interval 
 
 namespace LocalAF
 
-/-- The library constant (was a copy in the run-3 file). -/
 noncomputable def vonMangoldtLogConst : ℝ := _root_.PaperLib.ArithmeticFunction.vonMangoldtLogConst
 
 /-- First-order von Mangoldt reciprocal sum
@@ -207,8 +206,6 @@ private lemma vonMangoldtLogSum_sub_eq_integral {a b : ℝ} (ha : 0 < a) (hab : 
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right (Nat.floor_mono hab))
     fun n _ _ ↦ div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Nat.cast_nonneg n)
 
-/-- The statement of `abs_vonMangoldtErrorTwo_le`
-(VonMangoldtBounds.lean line 863), as a hypothesis. -/
 def E2Bound : Prop :=
   ∀ {y : ℝ}, 10 ≤ y →
     |vonMangoldtErrorTwo vonMangoldtLogConst y| ≤
@@ -1084,21 +1081,7 @@ theorem powers_bound {y : ℝ} (hy : 100 ≤ y) :
   linarith
 
 
-/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit
-
-SOURCE of `MertensLimit`: the module TauCeti.NumberTheory.Mertens named in the task was not
-found in the local copy of the libraries (grep for tendsto_prod_primesLE_one_sub_inv_mul_log: no hit).  The
-statement is copied instead from
-  PaperLib/NumberTheory/EulerProduct/MertensProduct.lean
-  line 681, `PaperLib.tendsto_prod_prime_one_sub_one_div_mul_log` (real x, floor, Icc 1 filter Prime)
-  (there `theorem ... : Tendsto (fun x : ℝ ↦ (∏ p ∈ (Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 - 1 / (p : ℝ))) *
-   Real.log x) atTop (𝓝 (Real.exp (-Real.eulerMascheroniConstant)))`).
-Its proof there is in the same file via mertensGenProd_* (lines 170-680) and imports
-PaperLib.NumberTheory.EulerProduct.MeisselMertens (and TauCeti...NegLogOneSub), a chain that is
-NOT small: MertensProduct.lean 727 lines + MeisselMertens.lean 763 lines, which import
-TauCeti.NumberTheory.LFunctions.Mertens, TauCeti.Analysis...LogIntegral, ...NegLogOneSub,
-...SumPrimePow, ...NumberField (TauCeti sources are not on the reading disk).
--/
+/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit -/
 
 /-- Mertens' third theorem, limit form (statement of PaperLib `tendsto_prod_prime_one_sub_one_div_mul_log`). -/
 def MertensLimit : Prop :=
@@ -1311,9 +1294,8 @@ end WayTwoMertensBridge
 end Gamma
 
 
-/-! ## Part 4 of the file: `hbr` of `parts/WayTwoClose.lean` -/
+/-! ## Part 4 of the file: `hbr` -/
 
-/-- `rho_t = ∏_{p ≤ e^t prime} (1 - 1/p)` (the text of `w2rho` in `parts/WayTwoClose.lean`). -/
 noncomputable def w2rho (t : ℝ) : ℝ :=
   ∏ p ∈ (Finset.range (⌊Real.exp t⌋₊ + 1)).filter Nat.Prime, (1 - 1 / (p : ℝ))
 
@@ -1347,7 +1329,7 @@ lemma exp_le_num : Real.exp (5797 / 10000) ≤ 17857 / 10000 := by
   norm_num [Finset.sum_range_succ, Nat.factorial] at h2
   linarith
 
-/-- Step 3: `hbr` of `parts/WayTwoClose.lean` with `t0 = 20`, `c = .77616`, from `E2Bound` and
+/-- Step 3: `hbr` with `t0 = 20`, `c = .77616`, from `E2Bound` and
 `MertensLimit` only (the bound on `γ` is proved above). -/
 theorem hbr_of_mertens (h2 : LocalAF.E2Bound)
     (hl : MertensPowers.MertensLimit) :
@@ -1436,7 +1418,7 @@ end Hbr
 
 
 
-/-! ## The two premises as theorems of the library (from parts/LibFacts.lean, t2) -/
+/-! ## The two premises as theorems of the library -/
 
 section Proved
 open Filter

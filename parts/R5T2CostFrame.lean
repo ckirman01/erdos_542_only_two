@@ -1,39 +1,28 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import parts.R5Rc
-import parts.R5ScanFrame
-import parts.R5T2Frame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5Rc
+public import parts.R5ScanFrame
+public import parts.R5T2Frame
+
+@[expose] public section
 
 /-!
-# R5T2CostFrame (task t83, package P2 part 1), module `parts.r5p2a.R5T2CostFrame`   imports R5Rc, R5ScanFrame, R5T2Frame (+ Mathlib)
-
-FRAME of the cost scan F_1(6n) <= 0.99995 for n = 90001..180000, table 2 (rt2Table, rt2Band of R5T2Frame).  Text: parts/t2cost/Frame.lean (the frame that
-Start B3 B6 t2costb/M9 M12 M15 costt2c/C18 C21 C24 each copied); the data, W2, rcF, `Fn`, `Fn_nonneg`, `Fn_ext`, `Phi` are NOT copied: R5T2Frame (data, `R5T2.*`)
-and R5ScanFrame (`R5SF.Fn 10000` = `R5T2.Fn2`, `R5SF.Phi 10000`, `R5SF.Fn_succ`).  ALL names are in namespace `R5T2Cost` (the leaf modules `open R5T2Cost`).
-Units: 1e17.  `Fn2 rt2Wx 1 t = F_1(t)`.  Bound B = 99995000000000000.  Scan by windows between events (scanL), 100 windows per block (windows of 192, 96 or less).
-The START value is V0 = startV 540000 = 99908322211108175 (direct sum of 90000 terms in 9 chunks of 10000, rounded up): `1e17*F(540000) <= V0`.
-MODEL of an end-value statement: `(100000000000000000 : ℚ) * Fn2 rt2Wx 1 596352 ≤ (99916257174461484 : ℕ)` and every block i is a theorem
-`Seg T_i V_i T_(i+1) V_(i+1)` (`blk_step lens_i ...`) where `Seg T0 V0 T1 V1 := (1e17*F(T0) <= V0) -> (forall t, T0<t<=T1 -> 1e17*F(t) <= B) /\ 1e17*F(T1) <= V1`.
-A leaf ends with `seg_file : Seg Ta Va Tb Vb` (chaining `Seg_trans`), R5T2Cost0 also proves `start_bound` and `first_file`.
-Final use: `cost_of_bound T0 T1 h n : T0 < 6n -> 6n <= T1 -> rcF 6 420 W2 1 (6 * n) <= 99995 / 100000`.
-`Fn_succ` is re-derived from `R5SF.Fn_succ` with the step ends `ends6000 = 6 .. 6000` (R5SF form: list of ends); everything below it is the text of the old frame.
-SPLIT TABLE (26 blocks, t = 540001..1080000, n = 90001..180000):
-  R5T2Cost0: block 0-2 (540000, 596352] + start  | Cost1 (B3): 3-5 (596352, 652896] | Cost2 (B6): 6-8 (652896, 710496] | Cost3 (M9): 9-11 (710496, 768096]
-  Cost4 (M12): 12-14 (768096, 825696] | Cost5 (M15): 15-17 (825696, 883296] | Cost6 (C18): 18-20 (883296, 940896] | Cost7 (C21): 21-23 (940896, 1021344]
-  Cost8 (C24): 24-25 (1021344, 1080000].
+# R5T2CostFrame
 -/
 
 namespace R5T2Cost
@@ -164,7 +153,7 @@ theorem ite_Phi (W : ℕ → ℕ → ℕ) (d N h : ℕ) (hN : 0 < N) :
   · rw [if_pos hdv, if_pos hdv, Phi_eq_Psi W d N h hdv hN]
   · rw [if_neg hdv, if_neg hdv]
 
-/-! ## Window lemma: `F(t0 + L) = F(t0) + ` all jumps at multiples of the step ends in `(t0, t0+L]` -/
+/-! ## Window lemma: `F(t0 + L) = F + ` all jumps at multiples of the step ends in `(t0, t0+L]` -/
 
 theorem Fn_succ' (W : ℕ → ℕ → ℕ) (hlo : ∀ g, g ∣ 420 → ∀ s, s < 6 → W g s = 0)
     (hhi : ∀ g, g ∣ 420 → ∀ s, 6000 ≤ s → W g s = 0) (d t : ℕ) :

@@ -1,39 +1,31 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import parts.R5ChainStep
-import parts.R5T1Cost
-import parts.R5T1CovSmall
-import parts.R5T1CovRest
-import parts.R5Row1Full
-import parts.R5SharpTailB
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import parts.R5ChainStep
+public import parts.R5T1Cost
+public import parts.R5T1CovSmall
+public import parts.R5T1CovRest
+public import parts.R5Row1Full
+public import parts.R5SharpTailB
+
+@[expose] public section
 
 /-!
-# R5Row1All (task t102, package P2 part 3), module `parts.r5p2b.R5Row1All`
-
-Text of the old parts/Row1NoBound.lean (task t9) with the structure `Row1Prem` replaced by the imported theorems:
-  cost_mid  = `row1_cost` (R5T1Cost)                     cost_tail = `F1_upper` (R5SharpTailB, t >= 540006)
-  cov2..cov6 = `cov_2`..`cov_6` (R5T1CovSmall)           covRest = `covAll_rest` (R5T1CovRest)
-  cov1a, cov1b = `cov_1a`, `cov_1b` (R5T1CovSmall)       cov1tail = `F1_lower` (R5SharpTailB, t >= 40000)
-`rcD0 rcMult rc_lemma1 rc_lemma2 rc_sum_eq_F rc_mult_eq_F rc_chain_step_t'` come from R5ChainStep (root names), the member bound
-`rc_D0_ge_eleven` from R5Row1Full.  The 37-line `rc_table_H'` stays (new name R5Row1All.rc_table_H').
-
-Root exports (old statement text, premise `P : Row1Prem` dropped):
-  row1_all : 50001 <= n, members, lcm > n, 1 not in A, a member <= 300 -> sum < 1   (no upper bound on n)
-  row1_hchain, row1_feeds_chain_step.
+# R5Row1All
 -/
 
 namespace R5Row1All
 
-/-- (copy of RelaxedRow1.lean) the covering hypotheses in the weak form: `d = 1` only below `q*T`. -/
 theorem rc_table_H' (q P n T : ℕ) (hq : 1 ≤ q) (W : ℕ → ℕ → ℚ) (C β : ℚ)
     (hF0 : rcF q P W 1 (q * n) ≤ C)
     (hF1 : ∀ d t, d ∣ P → q ≤ t → t ≤ q * n → (d = 1 → t < q * T) → 1 ≤ rcF q P W d t)

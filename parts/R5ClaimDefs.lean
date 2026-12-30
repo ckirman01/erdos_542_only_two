@@ -1,27 +1,20 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 /-!
-# R5ClaimDefs (task t75): the shared predicate of the body of `claim`  (module `parts.R5ClaimDefs`)
-
-Module of the MANY-FILE TREE (plan: header of parts/R5Final.lean).  Imports Mathlib only; no unproved goal.
-Every tree module that talks about "a valid set" imports this file and does NOT define `ValidSet` itself
-(the 82 old files define it 6 times: SmallAll, RangeExt .. RangeExt5, ClaimTo90000).
-
-* `ValidSet n A`       : members in [1, n] and two different members have lcm > n  (text of the old `ValidSet`, root name).
+# R5ClaimDefs
 * `ClaimAt n`          : the body of `claim` at ONE n: every valid set with sum 1/a > 1 is {2,3,5} or {3,4,5,7,11}.
-* `claim_of_claimAt`   : `(forall n, ClaimAt n)` gives the full text of `claim` of public/Challenge.lean (by `Iff.rfl`-style unfolding).
 * `claimAt_of_le_one`  : a bound `sum <= 1` for every valid set at `n` gives `ClaimAt n`.
 * `claimAt_of_one_mem` : `1 ∈ A` forces `sum <= 1` (A = {1}); used by the joins that treat `1 ∈ A` separately.
-* `claimAt_split`      : three ranges (n <= N1, N1 < n <= N2, N2 < n) in the literal statement forms of the range theorems
-                         (`claim_to_..`: `forall n A, n <= N -> members -> lcm -> 1 < sum -> A = .. ∨ A = ..`) give `ClaimAt n` for all n.
-Measured (task t75): `lean` on this file, wall 2 s (Mathlib import included), peak RSS about 1.9 GB.
 -/
 
-/-- the old `ValidSet` (members in `[1, n]`, pairwise lcm `> n`). -/
 def ValidSet (n : ℕ) (A : Finset ℕ) : Prop :=
   (∀ a ∈ A, 1 ≤ a ∧ a ≤ n) ∧ (∀ a ∈ A, ∀ b ∈ A, a ≠ b → n < Nat.lcm a b)
 
@@ -51,7 +44,6 @@ theorem claimAt_of_one_mem {n : ℕ} {A : Finset ℕ} (hA : ValidSet n A) (h1 : 
         Finset.sum_le_sum_of_subset_of_nonneg hsub (fun i _ _ => by positivity)
     _ = 1 := by simp
 
-/-- three ranges, each in the literal statement form of the range theorems of the tree. -/
 theorem claimAt_split (N1 N2 : ℕ)
     (hLow : ∀ (n : ℕ) (A : Finset ℕ), n ≤ N1 → (∀ a ∈ A, 1 ≤ a ∧ a ≤ n) →
       (∀ a ∈ A, ∀ b ∈ A, a ≠ b → n < Nat.lcm a b) →

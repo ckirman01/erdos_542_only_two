@@ -1,11 +1,11 @@
-import parts.R5HybFrame
+module
+
+public import parts.R5HybFrame
+
+@[expose] public section
 
 /-!
-# R5HybB4 (task t92, package P6 part 2)   module `parts.r5p6b.R5HybB4`   imports parts.r5p6a.R5HybFrame
-Old file parts/hybB/B4.lean (the frame copy is dropped).  18 blocks `b4_blk0 .. b4_blk17` (one `decide +kernel` each, text of the old file with
-`R5Hyb.hybChain`), joined by the general lemma `R5Hyb.hyb_blocks_end` of R5HybFrame (the old ladder of `hyb_block` / `by_cases` steps is gone).
-Root theorem `hybB4_end`: statement of the old end theorem; windows t = 105456 .. 130313.
-MEASURED (2 vCPU / 6 GiB worker, `lean -o` against real oleans): see parts/r5p6b/R5P6bStatus.lean.
+# R5HybB4
 -/
 
 theorem b4_blk0 : R5Hyb.hybChain 105456 1117492811769496998848 [105470, 105512, 105565, 105710, 105850, 105868, 105876, 105894, 105912, 105931, 105995, 106080, 106172, 106299, 106320, 106338, 106362, 106372, 106408, 106518] 1117753207971658136716 = true := by decide +kernel

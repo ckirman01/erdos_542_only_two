@@ -1,23 +1,20 @@
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import parts.R5Rc
-import parts.R5T4bFrame
+module
+
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5Rc
+public import parts.R5T4bFrame
+
+@[expose] public section
 
 /-!
-# R5Sharp4bEps (task t80, package P5)   module `parts.r5p5.R5Sharp4bEps`
-imports Mathlib, parts.r5.R5Rc (`rcF`), parts.r5p5.R5T4bFrame (table 4b data, `W4b`).  Source: t4sharp/Sharp4bEps.lean (the copy of `rcF` and of the table 4b
-data, l.33-246, is dropped; the text from `Dq` on is unchanged).  Exports (root names): `Dq`, `cS`, `SumsTailStmt`, `LogSumStmt`, `SmallStmt`,
-`sharp4b`, `F1_ge_one`, `sharp4b'`, `eps_core`, `F1_eps`, `F1_eps_all` (premises `hS : SumsTailStmt`, `hL : LogSumStmt`, `hSmall : SmallStmt` stay hypotheses).
-`SumsTailStmt` is the statement of `sums_tail` (R5Sums4b), `LogSumStmt` of `log_sum_two` (R5Log4b), `SmallStmt` of `small_join` (R5SmallJoin).
-Original header (t72): F1_eps gives one rational eps for each n >= 10^7: 2824/10^7 <= eps <= 2825/10^7,
-rcF 6 420 W4b 1 (6n) <= 1 + eps + 1872/n, and for 1 <= a <= n with 40268000 <= 6n/a: 1 + eps - 3640*a/n <= rcF 6 420 W4b 1 (6n/a).
-MEASURED: wall 7.5 s, peak RSS 2,624,164 KB.
+# R5Sharp4bEps
 -/
 open Finset
 
@@ -25,15 +22,12 @@ open Finset
 def Dq (q P : ℕ) (W : ℕ → ℕ → ℚ) (d h k : ℕ) : ℚ :=
   W (Nat.gcd (d * k) P) h - (if q < h then W (Nat.gcd (d * k) P) (h - 1) else 0)
 
-/-- the mean over a period of the step weights of `W4b` (same definition as in Sharp4bSums.lean / Sharp4bLog.lean) -/
 def cS (h : ℕ) : ℚ := (∑ k ∈ Icc 1 420, Dq 6 420 W4b 1 h k) / 420
 
-/-- literally the statement of `sums_tail` of parts/t4sharp/Sharp4bSums.lean (checked there, exit=0) -/
 def SumsTailStmt : Prop := ∀ t : ℕ, 1200000 ≤ t →
     |((rcF 6 420 W4b 1 t : ℚ) : ℝ) + ∑ h ∈ Icc (6 : ℕ) 300000, ((cS h : ℚ) : ℝ) * Real.log h| ≤
       (1091179 / 100 : ℝ) / t + (18535152000 : ℝ) / (t : ℝ) ^ 2
 
-/-- literally the statement of `log_sum_two` of parts/t4sharp/Sharp4bLog.lean (checked there, exit=0) -/
 def LogSumStmt : Prop :=
     -(10002824145 / 10 ^ 10 : ℝ) ≤ ∑ h ∈ Icc (6 : ℕ) 300000, ((cS h : ℚ) : ℝ) * Real.log h ∧
     ∑ h ∈ Icc (6 : ℕ) 300000, ((cS h : ℚ) : ℝ) * Real.log h ≤ -(10002824120 / 10 ^ 10 : ℝ)

@@ -1,73 +1,43 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import parts.R5Rc
+module
 
-/- R5ChainStep (pilot t77, P1), module parts.r5.R5ChainStep: text of ChainStepFix.lean; rcw, rcF, rc_gcd_aux (l.253-268) moved to parts/r5/R5Rc.lean (imported). Exports at root: rc_chain_step_gt', rc_chain_step_t', rc_chain_step_tM', rc_chain_step_all (statements unchanged). -/
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import parts.R5Rc
+
+@[expose] public section
+
 
 /-!
+# R5ChainStep
 # Repaired chain step: `hchain` with `1 ∉ B`  (rc_chain_step_t', rc_chain_step_gt', rc_chain_step_tM')
-
-Everything is proved in Lean below; the file compiles alone (lemmas copied unchanged from
-parts/RelaxedChainStep.lean: `rcD0`, `rcMult`, `rc_multiples_le`, `rc_lemma1`, `rc_lemma2`, `rcw`, `rcF`,
-`rc_gcd_aux`, `rc_sum_eq_F`, `rc_mult_eq_F`; `rc_lemma5a` copied from RelaxedCover.lean).
-
-## 1. The old premise is false (checked here: `rc_hchain_old_false`)
-
-Old premise of `rc_chain_step`, `_gt`, `_t`, `_tM`:
-    hchain : ∀ B, (∀ a ∈ B, 1 ≤ a ∧ a ≤ n) → (∀ a ∈ B, ∀ b ∈ B, a ≠ b → n < lcm a b) →
-             (∃ s ∈ B, s ≤ T1) → ∑ a ∈ B, 1/a < 1.
-For `n ≥ 1`, `T1 ≥ 1` take `B = {1}`: valid (no two different members), `1 ≤ T1`, sum `= 1`, not `< 1`.
-So the old theorems are vacuous for every such (n, T1).  (`rc_hchain_old_false`.)
-
 ## 2. The repaired premise (the weakest repair that is right)
-
     hchain' : ∀ B, (∀ a ∈ B, 1 ≤ a ∧ a ≤ n) → (∀ a ∈ B, ∀ b ∈ B, a ≠ b → n < lcm a b) →
               1 ∉ B → (∃ s ∈ B, s ≤ T1) → ∑ a ∈ B, 1/a < 1.
-
 and the conclusion of the first half also gets `1 ∉ B` (otherwise it is false for the same reason):
-
   (I)  ∀ B valid for n, 1 ∉ B → (∃ s ∈ B, s ≤ T2) → ∑ 1/a < 1        -- hchain' for T2, feeds the next row
   (II) n ≤ T2*T2 → ∀ B valid for n, (1 ∉ B → ∑ 1/a < 1) ∧ ∑ 1/a ≤ 1
-
 (II) covers EVERY admissible A, with no extra hypothesis: if `1 ∈ A` then the lcm condition forces
 `A = {1}` (`rc_lemma5a`: any other member `a ≤ n` has `lcm a 1 = a ≤ n`), and `S = 1 ≤ 1`.
 If `1 ∉ A` the original argument gives `S < 1`.  So the claim `S ≤ 1` holds for every valid A with `n ≤ T2²`.
-
 Why the original proof survives: it argues by contradiction about one set `B` with `∑ 1/a ≥ 1`.
 Such a `B` with `1 ∈ B` is `{1}`, handled by `rc_lemma5a`; if `1 ∉ B` the premise `hchain'` gives
 all members `> T1` exactly as before (`rc_lemma6'`).  Nothing else changes (coverage H2/H3 for `T1 < a ≤ n`).
-
 ## 3. Why `hchain'` is satisfiable
-
 * `T1 = 0`: no member is `≤ 0`, so `hchain'` holds for every n (`rc_hchain_zero`).
 * `n = 1` (any T1): `1 ∉ B` and `B ⊆ [1,1]` force `B = ∅`, sum 0 (`rc_hchain_one`).
 * In general `hchain' (n, T1)` is the statement "valid sets without 1 having a member `≤ T1` have sum < 1",
   which is the true `claim` restricted to such sets; it is proved by the previous row (row1_all for T1 = 300)
   and then by this theorem for T1 -> T2 (row 2 gives T2 = 1000 for T1 = 300, row 3 T2 = 4200 for T1 = 1000).
   Nothing is circular: the chain starts from a row whose cost and coverage premises are proved scans.
-
-## 4. Later joins that use it (open-tasks.md of the last run; each states hchain with `1 ∉ B`)
-
-* old t75 (row1_all, n ≥ 50001, T1 = 300): its theorem IS `hchain'` for T1 = 300 at every n ≥ 50001
-  (`1 ∉ A`, a member ≤ 300 → sum < 1); it should be proved by `rc_chain_step_t'` from T1 = 10 (C = 99808/100000,
-  β = 979/1000), the first row starting from `hchain'` for T1 = 0 / small members, and `rc_lemma5b` (members
-  coprime to 420, ≠ 1, are ≥ 11).
-* old t58 (row2_full, 90001 ≤ n ≤ 10^6, T1 = 300, T2 = 1000, C = 99995/100000, β = 99/100): use
-  `rc_chain_step_tM'` (M = 19933) with hchain' for T1 = 300 from row1_all; conclusion (II) gives
-  `∑ ≤ 1` for all A and `< 1` without 1 (n ≤ 10^6 = T2²).  `1 ∈ A` needs no separate treatment any more.
-* old t88 / old t67 step A (every n ≥ 1000001): conclusion (I) with T2 = 1000 (needs coverage t > 19933).
-* old t67 step B (row 3, T1 = 1000, T2 = 4200, β = 951/1000, n ≤ 17640000 = 4200²): hchain' for T1 = 1000
-  is conclusion (I) of step A; conclusion (II) with T2 = 4200 is the result.
-Coverage hypotheses and `hgap`, `hF0`, `hF1`, `hFβ` are exactly those of RelaxedChainStep.lean: unchanged.
 -/
 
 def rcD0 (n P T : ℕ) (A : Finset ℕ) : Finset ℕ :=
@@ -185,7 +155,6 @@ theorem rc_lemma2 (n T P : ℕ) (A : Finset ℕ) (hA1 : ∀ a ∈ A, 1 ≤ a ∧
     omega
 
 
-/-- Lemma 5a (copy of RelaxedCover.lean): a valid set containing `1` is `{1}`, with sum `1`. -/
 theorem rc_lemma5a (n : ℕ) (A : Finset ℕ) (hA1 : ∀ a ∈ A, 1 ≤ a ∧ a ≤ n)
     (hA2 : ∀ a ∈ A, ∀ b ∈ A, a ≠ b → n < Nat.lcm a b) (h1 : 1 ∈ A) :
     A = {1} ∧ ∑ a ∈ A, (1 : ℚ) / a = 1 := by

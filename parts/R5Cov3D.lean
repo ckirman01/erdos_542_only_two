@@ -1,34 +1,32 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import parts.R5Rc
-import parts.R5ScanFrame
-import parts.R5TailCheck
-import parts.R5T3Frame
-import parts.R5T3Sharp
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5Rc
+public import parts.R5ScanFrame
+public import parts.R5TailCheck
+public import parts.R5T3Frame
+public import parts.R5T3Sharp
+
+@[expose] public section
 
 
 
 /-!
-# R5Cov3D (task t82, package P3 part 2), module `parts.r5p3b.R5Cov3D`   imports R5Rc, R5ScanFrame, R5TailCheck, R5T3Frame, R5T3Sharp (+ Mathlib)
-
-Table 3, every t ≥ 6, divisors 15 21 35 10: `cov3_dD : ∀ t, 6 ≤ t → 1 ≤ rcF 6 420 W3 D t` (root, statement text of the old theorems of parts/covt3r/Cov3D.lean).
-Per divisor: the scan of 6 ≤ t < N (`R5SF.scan`, K = 100000, S = 10^12 literal arguments, block values V of the old file) and the sharp tail t ≥ N through
-`R5T3.tail3` (= `R5TC.tail_gen`); data lists, blocks and the intermediate `scan3_dD` / `all_dD` stand in namespace `R5Cov3D`.  The frame (data, Wq, Cov, cov_start,
-cov_step, cov_final: `R5T3.*`) and the generic tail are NOT copied.
-Wall time / peak RSS: 103.0 s wall, 4.00 GB peak RSS
+# R5Cov3D
 -/
 
 namespace R5Cov3D

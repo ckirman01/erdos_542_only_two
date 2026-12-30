@@ -1,20 +1,21 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.Linarith
-import parts.R5ClaimDefs
-import parts.R5Small
-import parts.R5Range1
-import parts.R5Range2
-import parts.R5Range3
-import parts.R5Range4
-import parts.R5Range5
-import parts.R5Row1Full
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Linarith
+public import parts.R5ClaimDefs
+public import parts.R5Small
+public import parts.R5Range1
+public import parts.R5Range2
+public import parts.R5Range3
+public import parts.R5Range4
+public import parts.R5Range5
+public import parts.R5Row1Full
+
+@[expose] public section
 
 /-!
-# R5Claim90k (pilot t77, package P1), module `parts.r5.R5Claim90k`
-
-`claim` for every n <= 90000: the text of parts/ClaimTo90000.lean, with its 7 named premises (small_valid, range_ext .. range_ext5, row1_full)
-discharged by the imported modules (same statements, root names); `ValidSet` comes from parts.R5ClaimDefs.
+# R5Claim90k
 -/
 
 theorem claim_to_90000 :

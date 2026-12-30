@@ -1,14 +1,15 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.Linarith
-import parts.R5Claim90k
-import parts.R5Row2Full
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Linarith
+public import parts.R5Claim90k
+public import parts.R5Row2Full
+
+@[expose] public section
 
 /-!
-# R5Claim1M (task t102, package P2 part 3), module `parts.r5p2b.R5Claim1M`
-
-`claim` for every n <= 1000000 (old parts/ClaimTo1000000.lean).  The two named premises of the old text are the imported
-theorems `claim_to_90000` (R5Claim90k, n <= 90000) and `row2_full` (R5Row2Full, 90001 <= n <= 1000000).
+# R5Claim1M
 -/
 
 theorem claim_to_1000000 :

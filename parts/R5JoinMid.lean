@@ -1,10 +1,13 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import parts.R5T4bAssembly
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import parts.R5T4bAssembly
+
+@[expose] public section
 
 /-!
-# R5JoinMid (task t99): the middle range of `claim`, 17640001 ≤ n ≤ 2^96, no premise
-Imports R5T4bAssembly; `claim_mid` has the text of `R5JoinMid.claim_mid` of parts/R5Final.lean section 5 (premise `t4b_claim_range_17640001` now imported).
+# R5JoinMid
 -/
 
 /-- 17640001 ≤ n ≤ 2^96. -/

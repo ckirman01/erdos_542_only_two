@@ -1,56 +1,27 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import parts.R5Rc
-import parts.R5T3Frame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5Rc
+public import parts.R5T3Frame
+
+@[expose] public section
 
 /-!
-# R5T3BandFrame (task t81, package P3 part 1), module `parts.r5p3a.R5T3BandFrame`   imports R5Rc, R5T3Frame (+ Mathlib)
-
-FRAME of the band bound of row 3 (table 3), text of parts/bandt3/Start.lean l.198-787 (= the shared text of Start, B3, B6, B9, Final) WITHOUT its copy of the data
-(`rt3Table .. rt3W`, `W3`, `W3b`, `rcF`, `gcd420_mem`, `mem_divs`, `rangeVal_big`: they are `R5T3Frame` / `R5Rc`).  ALL names are in namespace `R5T3Band`:
-`rt3_row_small bandv bandv_lt W3b_eq W3b_nonneg rcF_nonneg jumps dl jsum .. cc SS .. E1 swap_sum GS G_eq GS_sub sumR sumR_cast ceil_ge floor_le .. posT negT evP evN PL NL
-posT_ge negT_le .. XW XW_pos XW_end Hs Hs_ok .. F17 window_gen window_sound Bw Bw_le scanL Seg Seg_trans scanL_sound blk_step termS start_sound`.
-Band files: R5T3Band0 (`band0_first_file`), R5T3Band1..3 (`band1_seg_file` .. `band3_seg_file`), join R5T3BandFinal (`row3_band`, `open R5T3Band` for the text `Seg`).
-Old description (parts/bandt3/Start.lean header):
-FRAME of the band bound for the cost of row 3 (table 3): for 6000006 <= t <= 18000000
-   rcF 6 420 W3b 1 t <= 659/100000 - 400/t,   W3b g s = if s <= 60 then 0 else W3 g s,  W3 g t = rt3W g t / 100000.
-W3b g s is nonzero only for g = 1 and 780 <= s < 25200 (the band `rt3Band`).  With the jumps Hs = jumps rt3Band 0
-(proved `Hs_ok`), 1e5 * rcF 6 420 W3b 1 t = sum over e in Hs of dl e * SS (t / e.1)   (`G_eq`, `F17`), SS x = sum of 1/j over
-j <= x, gcd j 420 = 1.  So a window (T, T+L] changes rcF by the sum of the jumps in it: `window_gen`.
-Units 1e17.  PL T T' / NL T T' = sum of the positive / negative event values (positive rounded up, negative rounded down).
-scanL l T V: for each window L, check V + PL <= Bw T (Bw T = floor(1e17 * (659/100000 - 400/T))), continue with V + PL - NL.
-  Seg T0 V0 T1 V1 := (1e17 * rcF T0 <= V0) -> (forall t, T0 < t <= T1 -> 1e17 * rcF t <= 1e17 * (659/100000 - 400/t))
-                      /\ 1e17 * rcF T1 <= V1.
-START: start_sound: 1e17 * rcF 6 420 W3b 1 6000000 <= sumR (termS 6000000) 7692 = 636331086350313 (direct sum of 7692 terms, rounded up).
-This file (Frame.lean) proves everything but the blocks; each block file copies this text (imports, data, lemmas) and adds blocks.
-Block files: theorem seg_i : Seg T_i V_i T_(i+1) V_(i+1) (blk_step ...), and the last theorem of a file chains them
-(`seg_file : Seg ...`; Start.lean: `first_file`, the same with the start value proved).  Final.lean states row3_band from them.
-SPLIT TABLE (12 blocks of 32 windows, covers t = 6000001 .. 18000000, no gap):
--- block  0: t in (6000000, 6506101]  windows 32  start V=636331086350313  end V=635170278158161  file parts/bandt3/Start.lean
--- block  1: t in (6506101, 7093284]  windows 32  start V=635170278158161  end V=636225216102427  file parts/bandt3/Start.lean
--- block  2: t in (7093284, 7702941]  windows 32  start V=636225216102427  end V=638378028595813  file parts/bandt3/Start.lean
--- block  3: t in (7702941, 8401363]  windows 32  start V=638378028595813  end V=638174168645634  file parts/bandt3/B3.lean
--- block  4: t in (8401363, 9176051]  windows 32  start V=638174168645634  end V=640694517617983  file parts/bandt3/B3.lean
--- block  5: t in (9176051, 10030624]  windows 32  start V=640694517617983  end V=637381838106449  file parts/bandt3/B3.lean
--- block  6: t in (10030624, 11012760]  windows 32  start V=637381838106449  end V=637318331592548  file parts/bandt3/B6.lean
--- block  7: t in (11012760, 12143164]  windows 32  start V=637318331592548  end V=636937258916423  file parts/bandt3/B6.lean
--- block  8: t in (12143164, 13368893]  windows 32  start V=636937258916423  end V=638378676656233  file parts/bandt3/B6.lean
--- block  9: t in (13368893, 14744057]  windows 32  start V=638378676656233  end V=637421062093432  file parts/bandt3/B9.lean
--- block 10: t in (14744057, 16306861]  windows 32  start V=637421062093432  end V=639544146439410  file parts/bandt3/B9.lean
--- block 11: t in (16306861, 18000000]  windows 32  start V=639544146439410  end V=638073768968546  file parts/bandt3/B9.lean
+# R5T3BandFrame
 -/
 
 namespace R5T3Band

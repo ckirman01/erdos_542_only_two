@@ -1,46 +1,47 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.NumberTheory.AbelSummation
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Meromorphic.Divisor
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.NumberTheory.LSeries.RiemannZeta
-import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
-import TauCeti.NumberTheory.Mertens
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
-import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
-import Mathlib.Analysis.Real.Pi.Bounds
-import parts.R5Mertens
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.NumberTheory.AbelSummation
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Meromorphic.Divisor
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
+public import TauCeti.NumberTheory.Mertens
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
+public import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import parts.R5Mertens
+
+@[expose] public section
 
 /-!
-# R5WinFrame (task t79, package P8 of the many-file tree; module `parts.r5p8.R5WinFrame`)
-Source: parts/abel3all/W20Abel3AllG.lean, restricted to the declarations that at least two of the old window files W20MidHD, W20AbelHD, W20Abel3AllG, W20Abel4HD, W20LowHD2, W20Low3HD2 define with the same text (rough, H, w2D, thetaL_lib, wj/wp/wb/wh window lemmas, ThetaSharp, R1W frame, ...).  Imports (R5): parts.r5p8.R5Mertens.  Exports: none (frame: defs and generic lemmas).
-Names of the other window modules: declarations shared by several old window files stand ONLY here / in R5WinFrame / R5WinSteps.
-MEASURED (lean -o, scratch tree): 51.87 s, 5503924 KB peak RSS, exit 0
+# R5WinFrame
 -/
 
 
@@ -53,21 +54,7 @@ namespace MertensPowers
 
 open MertensS (S)
 
-/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit
-
-SOURCE of `MertensLimit`: the module TauCeti.NumberTheory.Mertens named in the task was not
-found in the local copy of the libraries (grep for tendsto_prod_primesLE_one_sub_inv_mul_log: no hit).  The
-statement is copied instead from
-  PaperLib/NumberTheory/EulerProduct/MertensProduct.lean
-  line 681, `PaperLib.tendsto_prod_prime_one_sub_one_div_mul_log` (real x, floor, Icc 1 filter Prime)
-  (there `theorem ... : Tendsto (fun x : ℝ ↦ (∏ p ∈ (Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 - 1 / (p : ℝ))) *
-   Real.log x) atTop (𝓝 (Real.exp (-Real.eulerMascheroniConstant)))`).
-Its proof there is in the same file via mertensGenProd_* (lines 170-680) and imports
-PaperLib.NumberTheory.EulerProduct.MeisselMertens (and TauCeti...NegLogOneSub), a chain that is
-NOT small: MertensProduct.lean 727 lines + MeisselMertens.lean 763 lines, which import
-TauCeti.NumberTheory.LFunctions.Mertens, TauCeti.Analysis...LogIntegral, ...NegLogOneSub,
-...SumPrimePow, ...NumberField (TauCeti sources are not on the reading disk).
--/
+/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit -/
 
 end MertensPowers
 
@@ -77,13 +64,12 @@ end PP
 
 /-! ## Part 3 of the file: a numeric upper bound for γ, and `hbr` -/
 
-/-! ## Part 4 of the file: `hbr` of `parts/WayTwoClose.lean` -/
+/-! ## Part 4 of the file: `hbr` -/
 
-/-! ## The two premises as theorems of the library (from parts/LibFacts.lean, t2) -/
+/-! ## The two premises as theorems of the library -/
 
 namespace ThetaSharp
 
-/-- statement of `Complex.psi_div_x_sub_one_le` (PsiMasterBound.lean:610), as a Prop (helper for the theta step). -/
 def PsiMaster : Prop :=
   ∀ x η T1 : ℝ, Real.exp 10 ≤ x → 0 < η → η ≤ 1 / 50 → 671 < T1 →
     let L := Real.log x
@@ -838,7 +824,6 @@ theorem lg_inv_upper {x y A1 A2 : ℝ} (hx : 1 < x) (hxy : x ≤ y)
 
 end R1Log
 
--- ===== copied from parts/WayTwoWindowPrime.lean (t58) =====
 section W2Partition
 open Finset
 
@@ -936,7 +921,7 @@ theorem r1_Hprimes_upper {t z A1 A2 : ℝ} (hs0 : 0 < max t (z - Real.log 4))
 
 end R1Log
 
--- ===== NEW (task t17): the window bound with the variable lower pair, t0 = 20 =====
+-- ===== the window bound with the variable lower pair, t0 = 20 =====
 namespace R1W
 
 open WayTwoPrimeWindow R1Log
@@ -1307,7 +1292,6 @@ theorem w20_far_aux (hthL : ThetaL) {t r ra A2 c bu : ℝ} (hra : 107 / 100 ≤ 
 
 end R1W
 
--- ===== the step function of parts/WayTwoCompare.lean (text copied verbatim) =====
 /-- `nodes = [(b₀,v₀), …]`: `f x = v_i` on `[b_{i-1}, b_i)` (`b_{-1} = a`), then `C exp(-al (x - b_last))`. -/
 noncomputable def w2StepAux : List (ℚ × ℚ) → ℚ → ℚ → ℚ → ℝ → ℝ
   | [], a, C, al, x => (C : ℝ) * Real.exp (-(al : ℝ) * (x - (a : ℝ)))
@@ -1316,7 +1300,6 @@ noncomputable def w2StepAux : List (ℚ × ℚ) → ℚ → ℚ → ℚ → ℝ 
 /-- The step function with exponential tail, starting at `1`. -/
 noncomputable def w2Step (nodes : List (ℚ × ℚ)) (C al : ℚ) : ℝ → ℝ := w2StepAux nodes 1 C al
 
--- ===== NEW part 4: the rational checks and the assembly =====
 namespace R1W
 
 open WayTwoPrimeWindow R1Log
@@ -1458,7 +1441,7 @@ theorem farChk_ok (hthL : ThetaL) (hbr : Hbr) (hlev : LevelsOK) :
 
 end R1W
 
--- ===== NEW (t21): hD0 =====
+-- ===== hD0 =====
 namespace R1W
 
 /-- rational upper bound of `exp (-(20 (a-1)))` (`a ≥ 1`): `1 / Σ_{k ≤ 12} (20 (a-1))^k / k!`. -/
@@ -1653,7 +1636,6 @@ theorem w20_hD_d0 (C al : ℚ) :
       w2D (r * 20) 20 ≤ w2Step R1W.nodes20d C al r - 3 / 100 * Real.exp (-(20 * (r - 1)))) :=
   ⟨w20_hD_final C al, w20_hD0_final C al⟩
 
--- ===== copied from parts/t97/WayTwoWindowThree.lean (t6), then new =====
 namespace WayTwoPrimeWindow
 open Chebyshev
 theorem wp_sum_log_div_eq {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) :
@@ -2107,7 +2089,6 @@ theorem wp_delta_nonneg {A1 A2 y0 : ℝ}
 namespace WayTwoPrimeWindow
 open Chebyshev
 
--- copied from parts/WayTwoPrimeWindow.lean (t42)
 /-- (b), `y = k x`. -/
 theorem wp_inv_upper_k {x k A1 A2 : ℝ} (hx : 1 < x) (hk : 1 < k)
     (hθ : ∀ u : ℝ, x ≤ u → u ≤ k * x → A1 * u ≤ θ u ∧ θ u ≤ A2 * u) :
@@ -2761,7 +2742,7 @@ theorem mid_bound {t r a a' c bl bu A1 A2 A1p A2p A1i A2i sp si X Lq : ℝ}
     div_le_div_of_nonneg_right hsum hc.le
   linarith
 
--- ===== NEW (t22): numerics of the mid window, `2 ≤ r ≤ 3` =====
+-- ===== numerics of the mid window, `2 ≤ r ≤ 3` =====
 namespace R1W
 
 /-- theta levels incl. the 18.6 level (`ThetaSharp.thetaU_18_6`). -/
@@ -2932,7 +2913,7 @@ theorem w3_pw_self (x : ℝ) (g : ℕ → ℝ) : ∑ p ∈ pw x x, g p = 0 := by
   unfold pw
   simp
 
-/-! ## new (t24): monotone cell bound for the log argument of the third layer -/
+/-! ## new: monotone cell bound for the log argument of the third layer -/
 
 end
 end T24

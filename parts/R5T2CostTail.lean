@@ -1,25 +1,24 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Data.Nat.Cast.Order.Basic
-import parts.R5Rc
-import parts.R5TailCheck
-import parts.R5T2Frame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Data.Nat.Cast.Order.Basic
+public import parts.R5Rc
+public import parts.R5TailCheck
+public import parts.R5T2Frame
+
+@[expose] public section
 
 /-!
-# R5T2CostTail (task t83, package P2 part 1), module `parts.r5p2a.R5T2CostTail`   imports R5Rc, R5TailCheck, R5T2Frame (+ Mathlib)
-
-Row 2 cost tail: `row2_cost_tail (n : ℕ) (hn : 180001 ≤ n) : rcF 6 420 W2 1 (6 * n) ≤ 99995 / 100000` (root, old statement text, no hypotheses).
-Text: parts/t2costtail/Row2CostTail.lean.  NOT copied any more: the general sharp tail lemma and the log / Abel lemmas (old lines 1-775 = `R5TC.sharp_tail_rcF`,
-`R5TC.Dq`, `R5TC.log_ratio_bound` ... of R5TailCheck, text checked identical), the data and `W2`, `rt2RangeVal_big`, `mem_divs` (R5T2Frame).  Kept here, in namespace `R5T2Tail`:
-the loops `pass1 pass2 bridge` (old l.777-875, denominator 10000), the band facts (`bv_mono band_* bv_step hz2`), the integer numerators and the log chain `nodes ...`.
+# R5T2CostTail
 -/
 
 namespace R5T2Tail
@@ -27,7 +26,6 @@ namespace R5T2Tail
 open Finset R5T2
 open R5TC (Dq sharp_tail_rcF log_ratio_bound)
 
-/-! ### loops over one period, with soundness (copied from parts/SharpTailB.lean, denominator 10000) -/
 
 def pass1 (D : ℕ → ℤ) (C : ℤ) (n : ℕ) : ℤ × ℤ :=
   (List.range n).foldl (fun st j => (st.1 + (420 * D (j + 1) - C), st.2 + st.1)) (0, 0)
@@ -577,7 +575,7 @@ theorem num_final : (8373 / 10 : ℚ) / 1080006 + 33760000 / 1080006 ^ 2 - ((((-
   norm_num
 
 /-- THE RESULT: table 2, `d = 1`, `F_1(6 n) ≤ 99995/100000` for every `n ≥ 180001`
-(`W2 g t = rt2W g t / 10000` is table 2 of parts/RelaxedTable2.lean). -/
+(`W2 g t = rt2W g t / 10000` is table 2). -/
 theorem row2_cost_tail (n : ℕ) (hn : 180001 ≤ n) : rcF 6 420 W2 1 (6 * n) ≤ 99995 / 100000 := by
   have ht : 1080006 ≤ 6 * n := by omega
   have H := sharp_tail_rcF 6 420 6000 1 W2 (by norm_num) (by norm_num) (fun k s hs => hz2 k s hs)

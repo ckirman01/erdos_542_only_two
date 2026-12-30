@@ -1,35 +1,28 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.NumberTheory.Divisors
-import parts.R5Rc
-import parts.R5ScanFrame
-import parts.R5T2Frame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.NumberTheory.Divisors
+public import parts.R5Rc
+public import parts.R5ScanFrame
+public import parts.R5T2Frame
+
+@[expose] public section
 
 /-!
-# R5T2DivScan (task t84, package P2 part 2), module `parts.r5p2b.R5T2DivScan`
-imports: Mathlib, `parts.r5.R5Rc`, `parts.r5sf.R5ScanFrame`, `parts.r5p2a.R5T2Frame`.
-
-THE TABLE 2 COVERS cov2_d2 .. cov2_d420 in ONE module (replaces the planned R5FastScan2 + R5T2CovA..E; the shared divisor scan of t72).
-Roots (old statement text, premise-free): `cov2_dD : ∀ t, 6 ≤ t → t ≤ 19933 → 1 ≤ rcF 6 420 W2 D t` for D = 2 3 4 5 6 7 10 12 14 15 20 21 28 30 35 42 60 70
-84 105 140 210 420 (the 23 divisors d ∣ 420, d > 1; the statements of parts/covt2rest/Cov2A..E).
-METHOD (parts/divscan/DivScanPilot.lean, t72): the integer recursion `R5SF.stepV` for all 23 divisors in one `decide +kernel` per block of 500 steps
-(`R5SF.scanAll`: the hits `R5SF.filtT N ends` are computed once per N); 40 blocks (the last has 428 steps) reach t = 19933.  The frame is no longer copied:
-`R5SF.covAll_step`, `R5SF.covAll_start` (R5ScanFrame, K = 10000, S = 10^13) and `R5T2.Wq R5T2.ends R5T2.lo1 R5T2.cov_final` (R5T2Frame).  The lists L1 .. L40
-(23 values each, order of `dsAll`) are those of DivScanPilot (same data, same recursion).
-Everything of this module is in `namespace R5T2DivScan`; the 23 exports stand at root after `end R5T2DivScan`.
-MEASURED (scratch tree, `lean --root=/work/build/tree -o`, 2 vCPU / 6 GiB box, other workers running): 194.7 s wall, 4.07 GB peak RSS (first try 376 s, same file, loaded box); exit 0, no unproved goal.
+# R5T2DivScan
 -/
 
 namespace R5T2DivScan

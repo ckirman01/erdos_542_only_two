@@ -1,34 +1,28 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import parts.R5Rc
-import parts.R5ScanFrame
-import parts.R5T3Frame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5Rc
+public import parts.R5ScanFrame
+public import parts.R5T3Frame
+
+@[expose] public section
 
 /-!
-# R5Row3One (task t81, package P3 part 1), module `parts.r5p3a.R5Row3One`   imports R5Rc, R5ScanFrame, R5T3Frame (+ Mathlib)
-
-Table 3, d = 1: `row3_cov_one : ∀ t, 6 ≤ t → t < 25200 → 1 ≤ rcF 6 420 W3 1 t` (root, statement text unchanged).  Text of parts/covt3d1/Row3One.lean WITHOUT its copy of the data
-(`rt3Table .. rt3W`, `W3`, `rcF`, `gcd420_mem`, `mem_divs`, `table_small`, `rangeVal_big`, `rt3W_big`: they are `R5T3Frame` (`R5T3.*`) / `R5Rc`).
-This leaf has its OWN scan (the band of d = 1 needs step ends >= 780, 87 divisibility tests per step: `stepV`, `scan`, `scan_sound` below differ from `R5SF.*`),
-so it keeps them in namespace `R5Row3One`; it reuses of R5ScanFrame: `R5SF.Fn` / `R5SF.Phi` (K = 100000; `R5Row3One.Fn`, `Phi` are defs on top of them, with the old text
-as `Fn_eq` / `Phi_eq`), `Fn_nonneg`, `Fn_ext`, `R5SF.ceil_ge`, `R5SF.floor_le`.
-All other names (BIG IDX BAND Wp Wb Wf SegOk lastKey Wb_eq Wf_eq Wf_lo Wf_mid Wf_le Phi_zero Fn_succ sumR pT nT MM tS tB stepV term_gen scan scan_sound blk_0 .. blk_16 scan_all
-rcF_eq_Fn) are in namespace `R5Row3One`.
-Old header of Row3One (method, numbers): the minimum of 1e17 * F_1(t) over 6 ≤ t ≤ 25199 is 100000500000000000 (F_1 = 1.000005 at t = 14); F_1(25200) = 0.99786 < 1, so the
-range is sharp.  17 blocks of 1500 steps, one `decide +kernel` each.
+# R5Row3One
 -/
 
 namespace R5Row3One
@@ -177,7 +171,6 @@ theorem Wf_le (g s : ℕ) : Wf g s ≤ 1048575 := by
 the divisors `m` of `N = t + 1` of `Phi W d N m` (the jump of the step end `h = N / m`).  A step end is
 `6 ≤ h ≤ 60` (55 values, tests `h ∣ N`) or, in the band, `h ≥ 780`, i.e. `m ≤ 32` (32 tests `m ∣ N`, `780 ≤ N / m`),
 because `N < 33 * 780`.  Nothing else jumps (`Wf_lo`, `Wf_mid`). -/
-/-! ## `Fn`, `Phi`: the general frame with K = 100000, in the text of the old file -/
 
 def Fn (W : ℕ → ℕ → ℕ) (d t : ℕ) : ℚ := R5SF.Fn 100000 W d t
 

@@ -1,10 +1,11 @@
-import parts.R5WinFrameB
+module
+
+public import parts.R5WinFrameB
+
+@[expose] public section
 
 /-!
-# R5WinAbel4 (task t79, package P8 of the many-file tree; module `parts.r5p8.R5WinAbel4`)
-Source: parts/abel4/W20Abel4HD.lean.  Imports (R5): R5WinFrame.  Exports: w20l4_hD w20l4_hD0 (statement text = old).
-Names of the other window modules: declarations shared by several old window files stand ONLY here / in R5WinFrame / R5WinSteps.
-MEASURED (lean -o, scratch tree): 212.95 s, 5562072 KB peak RSS, exit 0
+# R5WinAbel4
 -/
 
 
@@ -17,21 +18,7 @@ namespace MertensPowers
 
 open MertensS (S)
 
-/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit
-
-SOURCE of `MertensLimit`: the module TauCeti.NumberTheory.Mertens named in the task was not
-found in the local copy of the libraries (grep for tendsto_prod_primesLE_one_sub_inv_mul_log: no hit).  The
-statement is copied instead from
-  PaperLib/NumberTheory/EulerProduct/MertensProduct.lean
-  line 681, `PaperLib.tendsto_prod_prime_one_sub_one_div_mul_log` (real x, floor, Icc 1 filter Prime)
-  (there `theorem ... : Tendsto (fun x : ℝ ↦ (∏ p ∈ (Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 - 1 / (p : ℝ))) *
-   Real.log x) atTop (𝓝 (Real.exp (-Real.eulerMascheroniConstant)))`).
-Its proof there is in the same file via mertensGenProd_* (lines 170-680) and imports
-PaperLib.NumberTheory.EulerProduct.MeisselMertens (and TauCeti...NegLogOneSub), a chain that is
-NOT small: MertensProduct.lean 727 lines + MeisselMertens.lean 763 lines, which import
-TauCeti.NumberTheory.LFunctions.Mertens, TauCeti.Analysis...LogIntegral, ...NegLogOneSub,
-...SumPrimePow, ...NumberField (TauCeti sources are not on the reading disk).
--/
+/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit -/
 
 end MertensPowers
 
@@ -41,32 +28,28 @@ end PP
 
 /-! ## Part 3 of the file: a numeric upper bound for γ, and `hbr` -/
 
-/-! ## Part 4 of the file: `hbr` of `parts/WayTwoClose.lean` -/
+/-! ## Part 4 of the file: `hbr` -/
 
-/-! ## The two premises as theorems of the library (from parts/LibFacts.lean, t2) -/
+/-! ## The two premises as theorems of the library -/
 
 open Finset Chebyshev
 open Finset Chebyshev
 
--- ===== copied from parts/WayTwoWindowPrime.lean (t58) =====
 
--- ===== NEW (task t17): the window bound with the variable lower pair, t0 = 20 =====
+-- ===== the window bound with the variable lower pair, t0 = 20 =====
 
--- ===== the step function of parts/WayTwoCompare.lean (text copied verbatim) =====
 
--- ===== NEW part 4: the rational checks and the assembly =====
 
--- ===== NEW (t21): hD0 =====
+-- ===== hD0 =====
 
 /-! ## The premises from the library -/
 
--- ===== copied from parts/t97/WayTwoWindowThree.lean (t6), then new =====
 
 /-! ## upper bound for log by the artanh series -/
 
--- ===== NEW (t22): numerics of the mid window, `2 ≤ r ≤ 3` =====
+-- ===== numerics of the mid window, `2 ≤ r ≤ 3` =====
 
--- ===== NEW (t22): final step function and theorems =====
+-- ===== final step function and theorems =====
 
 section T24
 open Finset WayTwoPrimeWindow
@@ -218,7 +201,7 @@ theorem w3_part12_3 {t z A1 A2 A1p A2p A1i A2i : ℝ} (ht : 3 ≤ t) (hz2 : 2 * 
       nlinarith) (fun u hu1 hu2 => htho u hu1)).1
   linarith
 
-/-! ## new (t24): monotone cell bound for the log argument of the third layer -/
+/-! ## new: monotone cell bound for the log argument of the third layer -/
 
 end
 end T24

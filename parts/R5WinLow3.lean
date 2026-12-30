@@ -1,10 +1,11 @@
-import parts.R5WinLow
+module
+
+public import parts.R5WinLow
+
+@[expose] public section
 
 /-!
-# R5WinLow3 (task t79, package P8 of the many-file tree; module `parts.r5p8.R5WinLow3`)
-Source: parts/w20low3/W20Low3HD2.lean.  Imports (R5): R5WinLow.  Exports: w20low3_hD2 (statement text = old).
-Names of the other window modules: declarations shared by several old window files stand ONLY here / in R5WinFrame / R5WinSteps.
-MEASURED (lean -o, scratch tree): 48.13 s, 5198008 KB peak RSS, exit 0
+# R5WinLow3
 -/
 
 
@@ -17,21 +18,7 @@ namespace MertensPowers
 
 open MertensS (S)
 
-/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit
-
-SOURCE of `MertensLimit`: the module TauCeti.NumberTheory.Mertens named in the task was not
-found in the local copy of the libraries (grep for tendsto_prod_primesLE_one_sub_inv_mul_log: no hit).  The
-statement is copied instead from
-  PaperLib/NumberTheory/EulerProduct/MertensProduct.lean
-  line 681, `PaperLib.tendsto_prod_prime_one_sub_one_div_mul_log` (real x, floor, Icc 1 filter Prime)
-  (there `theorem ... : Tendsto (fun x : ℝ ↦ (∏ p ∈ (Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 - 1 / (p : ℝ))) *
-   Real.log x) atTop (𝓝 (Real.exp (-Real.eulerMascheroniConstant)))`).
-Its proof there is in the same file via mertensGenProd_* (lines 170-680) and imports
-PaperLib.NumberTheory.EulerProduct.MeisselMertens (and TauCeti...NegLogOneSub), a chain that is
-NOT small: MertensProduct.lean 727 lines + MeisselMertens.lean 763 lines, which import
-TauCeti.NumberTheory.LFunctions.Mertens, TauCeti.Analysis...LogIntegral, ...NegLogOneSub,
-...SumPrimePow, ...NumberField (TauCeti sources are not on the reading disk).
--/
+/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit -/
 
 end MertensPowers
 
@@ -41,33 +28,27 @@ end PP
 
 /-! ## Part 3 of the file: a numeric upper bound for γ, and `hbr` -/
 
-/-! ## Part 4 of the file: `hbr` of `parts/WayTwoClose.lean` -/
+/-! ## Part 4 of the file: `hbr` -/
 
 /-! ## Part 5 of the file (new): a numeric lower bound for γ, `hrho_lo`, `hrho_hi` -/
 
-/-! ## The two premises as theorems of the library (from parts/LibFacts.lean, t2) -/
+/-! ## The two premises as theorems of the library -/
 
--- ===== text of parts/LibFacts.lean (t2), lines 28-272 =====
 section LibFactsCopy
 open Filter
 open scoped Topology
 
 namespace LibFacts
 
-/-! ## The hypotheses of run 3, as theorems -/
 
 end LibFacts
 end LibFactsCopy
 
--- ===== text of parts/WayTwoWindowPrime.lean (t58), lines 45-568; its w2rho def (identical text) is the one above =====
 
-/-! ## The join (new, t10) -/
+/-! ## The join -/
 
 open Finset
--- ===== from parts/t96/WindowLow2Full.lean (t96): Buchstab decomposition =====
--- ===== from t96: Abel summation with smooth weights, wl_prime_log =====
 
--- ===== from t96: lower layers =====
 section WayTwoWindowLow2b
 open Finset WayTwoPrimeWindow
 
@@ -77,7 +58,6 @@ noncomputable section
 -- ===== New in t25 =====
 open Classical
 
-/-! ## New in t25 (w20low): prime-only lower bound, three-term log bound, leaves -/
 
 end
 end WayTwoWindowLow2Num

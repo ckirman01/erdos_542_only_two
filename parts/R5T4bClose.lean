@@ -1,52 +1,48 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Algebra.Order.Monoid.Unbundled.MinMax
-import Mathlib.Order.Monotone.Basic
-import Mathlib.Data.Finset.Option
-import Mathlib.Algebra.BigOperators.Option
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Algebra.Order.Floor.Semifield
-import Mathlib.Analysis.SpecialFunctions.Log.Monotone
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Tactic.Ring
-import parts.R5Rc
-import parts.R5BandFrame
-import parts.R5T4bFrame
-import parts.R5Sharp4bEps
-import parts.R5WayTwo
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Algebra.Order.Monoid.Unbundled.MinMax
+public import Mathlib.Order.Monotone.Basic
+public import Mathlib.Data.Finset.Option
+public import Mathlib.Algebra.BigOperators.Option
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.Order.Floor.Semifield
+public import Mathlib.Analysis.SpecialFunctions.Log.Monotone
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Tactic.Ring
+public import parts.R5Rc
+public import parts.R5BandFrame
+public import parts.R5T4bFrame
+public import parts.R5Sharp4bEps
+public import parts.R5WayTwo
+
+@[expose] public section
 
 /-!
-# R5T4bClose (task t99): `t4b_close_small` (the closing instance of way two for table 4b, 2^24 <= n <= 2^96), premises as hypotheses
-
-Source: parts/t4close/T4bAssembly.lean, sections (4) `t4b_h2` checks, (6) the WayTwoStart text (`w2_U_ge` .. `w2_hU_num`, `WindowPrimes`) and (7)
-`t4b_rows_all`, `t4b_P7`, `t4b_close_small` (l.509-533, 728-1094); sections (1), (2) are R5WayTwo (`w2_ledger`, `w2_close_small`), section (3) is R5T4bFrame,
-section (5) is R5Sharp4bEps (`F1_eps_all`, `Dq`, `cS` ...).  Imports: R5WayTwo, R5T4bFrame (R5BandFrame, R5Rc), R5Sharp4bEps.
-Helpers are in `namespace R5T4bClose` (so that no other module of the tree can clash with them); the ONE root export is
-`t4b_close_small` (statement unchanged: premises hS hL hSmall hw and the 23 rows hc* stay hypotheses; R5T4bAssembly discharges them).
-`w2_prime_mem_free` / `w2Free` of the old section (6) are those of R5WayTwo.
+# R5T4bClose
 -/
 
 namespace R5T4bClose
 
--- ===== (4) copied from parts/t4b/T4bSurplus.lean lines 248-272: the small checks h2 =====
 theorem t4b_W1_aux : ∀ t, 12 ≤ t → t ≤ 47 → (22:ℚ)/1000 ≤ W4b 1 t := by
   decide +kernel
 
@@ -72,7 +68,6 @@ theorem t4b_h2 (n : ℕ) : ∀ m : ℕ, n < 8 * m → 2 * m ≤ n → Nat.Coprim
 
 
 
--- ===== (6) copied from parts/WayTwoStart.lean lines 67-284 (w2Free, w2_prime_mem_free are the copies of (1)) =====
 /-- (a) The prime window gives a lower bound for `U`. -/
 theorem w2_U_ge (n P : ℕ) (A : Finset ℕ) (h1 : 1 ∉ A)
     (hP7 : ∀ p : ℕ, p.Prime → p ∣ P → p ≤ 7) (hn : 64 ≤ n) (k : ℝ)
@@ -187,7 +182,7 @@ theorem w2_hU (n P : ℕ) (A : Finset ℕ) (s eps K : ℚ) (n0 N1 k : ℝ)
 
 /-! ## (e) The instance `k = 104/100` -/
 
-/-- Literally `ThetaBounds.sum_inv_primes_window` (parts/ThetaBounds.lean). -/
+/-- Literally `ThetaBounds.sum_inv_primes_window`. -/
 def WindowPrimes : Prop :=
   ∀ (n : ℕ) (u v : ℝ), 1 ≤ u → u ≤ v → 16100 ≤ (n : ℝ) / v →
     0.9 * Real.log (0.9 * v / (1.12 * u)) / Real.log n ≤

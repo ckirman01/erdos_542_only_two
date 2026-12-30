@@ -1,24 +1,23 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Data.Nat.GCD.Basic
-import parts.R5Rc
-import parts.R5TailCheck
-import parts.R5T2Frame
-import parts.R5ChainFrame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Data.Nat.GCD.Basic
+public import parts.R5Rc
+public import parts.R5TailCheck
+public import parts.R5T2Frame
+public import parts.R5ChainFrame
+
+@[expose] public section
 
 /-!
-# R5ChainCovB (task t98, package P4 part 1a), module `parts.r5p4a.R5ChainCovB`   imports R5Rc, R5TailCheck, R5T2Frame, R5ChainFrame (+ Mathlib)
-
-Table 2 chain, tail t ≥ 19934, divisors 70 42 35 30 28 21: root `cov2t_dD : ∀ t, 19934 ≤ t → 1 ≤ rcF 6 420 W2 D t` (text of parts/chaint3/Cov2TB.lean).
-Per divisor: the four certificate lists, five `R5TC.chkRange` and `R5TC.numOK` by `decide +kernel` (same numbers as the old file), closing call `R5TC.tail_gen`.
-Lists and intermediate `all_dD` stand in namespace `R5ChainCovB`; the generic checker is R5TC.*, anI / hz2 / Dq_eq are R5Chain.* (R5ChainFrame).
-Wall time / peak RSS: see R5P4aStatus.lean.
+# R5ChainCovB
 -/
 
 namespace R5ChainCovB

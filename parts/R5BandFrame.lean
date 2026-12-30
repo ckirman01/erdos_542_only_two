@@ -1,28 +1,26 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Data.Nat.Cast.Order.Field
-import parts.R5Rc
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Data.Nat.Cast.Order.Field
+public import parts.R5Rc
+
+@[expose] public section
 
 /-!
-# R5BandFrame (task t80, package P5)   module `parts.r5p5.R5BandFrame`   imports Mathlib, parts.r5.R5Rc
-Window-scan frame of the many-file tree (the part of t4winscan/P1.lean l.52-850 that does not depend on table 4b): `wRow`, `wBand`,
-`rcF_split`, `Cc`, `stepQ`, `band_split`, `band_window`, the fixed-point tables `T1`/`T2`/`CNTbig` with the pass `chk` (12 `decide +kernel`
-segments, `tab_facts`), `CL`/`CU`, the checker `winOk`/`winChain`/`chainEnd`, `win_sound`, `chain_sound`, `bandVal`, `mkSteps`,
-`stepQ_mkSteps`, `mkSteps_pos`.  `rcF` is the one of parts/r5/R5Rc.lean (the copy of the old file is dropped).  Root names.
-Source = t4winscan/P1.lean (P2, P3, P4 have the same text for these lines).
-MEASURED: wall 14.2 s, peak RSS 2,452,320 KB (2 vCPU / 6 GiB worker).
+# R5BandFrame
 -/
 
 def wRow (W : ℕ → ℕ → ℚ) (g s : ℕ) : ℚ := if s < 60 then W g s else 0
@@ -751,7 +749,7 @@ theorem chain_sound (W : ℕ → ℕ → ℚ) (steps : List (ℕ × ℤ)) (hpos 
 /-! ## From a band list `[(width, value)]` to the steps -/
 
 /-- weight (unit 1e-5) at `t` when the bands start at `pos`: `0` before `pos` and after the last band
-(same recursion as `t4BandVal` of parts/Table4.lean) -/
+(same recursion as `t4BandVal`) -/
 def bandVal : ℕ → List (ℕ × ℕ) → ℕ → ℕ
   | _, [], _ => 0
   | pos, (w, v) :: rest, t => if t < pos then 0 else if t < pos + w then v else bandVal (pos + w) rest t

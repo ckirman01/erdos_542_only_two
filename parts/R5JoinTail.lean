@@ -1,10 +1,13 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import parts.R5W2Tail
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import parts.R5W2Tail
+
+@[expose] public section
 
 /-!
-# R5JoinTail (task t100): the tail range of `claim`, n > 2^96, no premise
-Imports R5W2Tail; `claim_tail` has the text of `R5JoinTail.claim_tail` of parts/R5Final.lean section 5 (premise `claim_tail_free` now imported).
+# R5JoinTail
 -/
 
 /-- n > 2^96. -/

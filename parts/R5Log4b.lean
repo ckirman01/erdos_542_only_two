@@ -1,35 +1,28 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import parts.R5Rc
-import parts.R5BandFrame
-import parts.R5T4bFrame
-import parts.R5Sharp4bEps
-import parts.R5TailCheck
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import parts.R5Rc
+public import parts.R5BandFrame
+public import parts.R5T4bFrame
+public import parts.R5Sharp4bEps
+public import parts.R5TailCheck
+
+@[expose] public section
 
 /-!
-# R5Log4b (task t80, package P5)   module `parts.r5p5.R5Log4b`
-imports Mathlib, parts.r5.R5Rc (`rcF`), parts.r5p5.R5BandFrame, parts.r5p5.R5T4bFrame (table 4b data), parts.r5p5.R5Sharp4bEps (`Dq`, `cS`, `SumsTailStmt`, `LogSumStmt`), parts.r5tc.R5TailCheck (the two log series lemmas).
-Source: t4sharp/Sharp4bLog.lean (t68).  Dropped: the copies of `rcF`, of the table 4b data (and `example`), of `Dq` and `cS` (now imported).  All helpers
-stand in `namespace R5Log4b` (`bridge`-like helper names are also in other modules: names stay private);
-the export `log_sum_two` is at ROOT with the old statement text: `log_sum_two : LogSumStmt` (same text).
-DEDUP (task t88).  Removed (text equal to `R5TC.*` of parts/r5tc/R5TailCheck.lean): odd_series, log_ratio_bound; both now come from R5TC by
-`open R5TC (..)`.  This file held no copy of Dstep / rcF_steps / per_reduce / sharp_tail_rcF (the t80 note was wrong about that); `Dq` stays
-the root one of R5Sharp4bEps (same text as R5TC.Dq; that module is not changed).
-MEASURED (2 vCPU worker sharing its host, so wall time is noisy; old = t80 text, new = this file, same session):
-  quiet run:            old 25.1 s, 4,455,564 KB        new 28.4 s, 4,449,476 KB
-  3 alternating rounds: old 52.9 / 39.3 / 53.2 s        new 46.2 / 46.9 / 22.2 s;   RSS 4.45 GB both.
-(t80 had measured 26.1 s, 4,454,772 KB.)  Not slower by more than 20 %, far under 5.5 GB.
+# R5Log4b
 -/
 open Finset
 open R5TC (odd_series log_ratio_bound)
@@ -37,7 +30,6 @@ open R5TC (odd_series log_ratio_bound)
 namespace R5Log4b
 
 
-/-! ## Part B: table 4b: the weights `t4bW` (data above, copied verbatim from parts/t4b/Table4b.lean) -/
 
 /-- the last band ends at `t = 300000` -/
 theorem t4b_bands_end : t4bBandEnd = 300000 := by decide +kernel
@@ -314,7 +306,7 @@ theorem cS_band (h : ℕ) (h1 : 61 ≤ h) : cS h = (dn h : ℚ) / 1000000 * (8 /
 
 
 
-/-! ### rational bounds for `log h` (10 odd-series terms per step, as in parts/t2costtail/Row2CostTail.lean) -/
+/-! ### rational bounds for `log h` (10 odd-series terms per step) -/
 
 def lrl (a b : ℕ) : ℚ := 2 * ∑ i ∈ range 10, (((b : ℚ) - a) / (b + a)) ^ (2 * i + 1) / (2 * i + 1)
 def lre (a b : ℕ) : ℚ := 2 * (((b : ℚ) - a) / (b + a)) ^ 21 / (1 - ((b : ℚ) - a) / (b + a))

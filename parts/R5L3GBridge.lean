@@ -1,62 +1,64 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Meromorphic.Divisor
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Data.Real.Archimedean
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.NumberTheory.AbelSummation
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.NumberTheory.LSeries.RiemannZeta
-import Mathlib.NumberTheory.PrimeCounting
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Push
-import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
-import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
-import TauCeti.NumberTheory.Mertens
-import parts.R5L3Join
-import parts.R5L3Tail
-import parts.R5L3Geo
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Meromorphic.Divisor
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Data.Real.Archimedean
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.NumberTheory.AbelSummation
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.NumberTheory.PrimeCounting
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Push
+public import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
+public import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
+public import TauCeti.NumberTheory.Mertens
+public import parts.R5L3Join
+public import parts.R5L3Tail
+public import parts.R5L3Geo
+
+@[expose] public section
 
 /-!
-# R5L3GBridge (task t97, package P9)   module `parts.r5p9.R5L3GBridge`
-namespace BridgeP (verbatim L3GBridge): `L3Row40Prem`, `L3TailRow40`, `geo_bridge_40`, `geo_tail_40` (L3Final l.8156-8406).
+# R5L3GBridge
 -/
 
-/-! ## copy of parts/l3gbridge/L3GBridge.lean (t59, verbatim, in namespace `BridgeP`): row-40 premises and `geo_bridge_40`, `geo_tail_40` -/
 namespace BridgeP
 section L3GBridgeCopy
 open Finset
@@ -104,14 +106,13 @@ def lT (i : ℕ) : ℕ :=
 def l3wU (i j : ℕ) : ℝ := ((L3T.fld (uT i) j : ℕ) : ℝ) / 10 ^ 12
 def l3wL (i j : ℕ) : ℝ := -(((L3T.fld (lT i) j : ℕ) : ℝ) / 10 ^ 12)
 
-/-- PREMISE 1: literal statement of `l3_inv_rows6_40 40 _ _` (parts/l3join/L3Join.lean). -/
+/-- PREMISE 1: literal statement of `l3_inv_rows6_40 40 _ _`. -/
 def L3Row40Prem : Prop := ∀ j : ℕ, j ≤ 480 → L3Inv l3wL l3wU 40 j
 
-/-- PREMISE 2: literal statement of `l3t_tail _ _ _ _ _ 40 _ _` (parts/l3tail/L3Tail.lean), `i = 40`. -/
+/-- PREMISE 2: literal statement of `l3t_tail _ _ _ _ _ 40 _ _`, `i = 40`. -/
 def L3TailRow40 : Prop := ∀ M y : ℝ, (l3N (40 - 1) : ℝ) ≤ M → M ≤ (l3N 40 : ℝ) → 240 < y →
   |Dg M (Real.exp y)| ≤ qr 40 * Real.exp (-((y - 240) / 16))
 
-/-! ### the geometric side (verbatim L3Geo) -/
 
 def gq : ℝ := 51 / 50
 def gτ (i : ℕ) : ℝ := 20 * gq ^ (i - 40)
@@ -142,7 +143,6 @@ def tL0 (n : ℕ) : ℝ := -((gl lrow n : ℝ) / 10 ^ 10)
 /-- `GeoBridge` of L3Geo (with `tabL 40 = tL0`, `tabU 40 = tU0`). -/
 def GeoBridge0 : Prop := ∀ n : ℕ, 1 ≤ n → n ≤ NC + 1 → GInv (fun _ n => tL0 n) (fun _ n => tU0 n) 40 n
 
-/-- `GeoTail` of L3Geo, verbatim. -/
 def GeoTail : Prop := ∀ i : ℕ, 40 ≤ i → ∀ M y : ℝ, (gN (i - 1) : ℝ) ≤ M → M ≤ (gN i : ℝ) →
   gτ i * gq ^ NC < y → |Dg M (Real.exp y)| ≤ 1 / 10 ^ 6 * Real.exp (-(y / gτ i - gq ^ NC))
 

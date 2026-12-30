@@ -1,39 +1,37 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import parts.R5Rc
-import parts.R5ChainStep
-import parts.R5T4bFrame
-import parts.R5Sharp4bEps
-import parts.R5WayTwo
-import parts.R5T4bClose
-import parts.R5Budget20c
-import parts.R5WinFrame
-import parts.R5WinSteps
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import parts.R5Rc
+public import parts.R5ChainStep
+public import parts.R5T4bFrame
+public import parts.R5Sharp4bEps
+public import parts.R5WayTwo
+public import parts.R5T4bClose
+public import parts.R5Budget20c
+public import parts.R5WinFrame
+public import parts.R5WinSteps
+
+@[expose] public section
 
 /-!
-# R5W2Close2 (task t100): the closing step of way two for n >= 2^96 (namespace W2Close2), premises as hypotheses
-Source: parts/w2close2/W2Close2.lean Part 6 (l.2747-3047).  Parts 1-5 of the old file are NOT copied: Part 1 = R5WayTwo (w2Free, w2_close, ...), Part 2 = R5T4bFrame,
-R5Sharp4bEps, R5T4bClose (t4b_h2, t4b_P7, t4b_rows_all, w2_hstart, w2_hKU; namespace R5T4bClose), Part 3 = R5Budget20c, Part 4 (window step functions fAll fAbel w20X w20low3X) =
-R5WinFrame / R5WinSteps, Part 5 (Claim96Stmt, claim_all) is dropped (the join of the tree is R5JoinLow/Mid/Tail).
-Differences to the old text: (a) the agreement lemmas 6.1 link R5WinSteps/R5WinFrame (root `fAll` ..., `R1W.*`) to `Budget20c.*`; (b) `R5WayTwo.w2_close` is stated with
-`R5WayTwo.w2D / w2rho / H` while the window premises use the root `w2D / w2rho` of R5WinFrame / R5Mertens: `w2D_eq`, `w2rho_eq` are `rfl` bridges;
-(c) no `claim_all`.  Statements of PMid, PAbel, PAbel3, PAbel4, PLow, PLow3, PHbr, PStartU, HTailOpen, big_close, big_le_one are the old text.
+# R5W2Close2
 -/
 
 open R5T4bClose
@@ -83,59 +81,53 @@ theorem w20low3X_eq : w20low3X = Budget20c.w20low3X := rfl
 
 /-! ### 6.2 the premises, each literally the statement of a proved theorem (with `w2D` of the frame) -/
 
-/-- `w20_mid_hD_d0` (parts/w20mid/W20MidHD.lean). -/
+/-- `w20_mid_hD_d0`. -/
 def PMid : Prop :=
   (∀ t : ℝ, 20 ≤ t → ∀ r : ℝ, 1 ≤ r → r ≤ 3 → w2D (r * t) t ≤ fAll r) ∧
   (∀ r : ℝ, 1 ≤ r → r ≤ 3 →
       w2D (r * 20) 20 ≤ fAll r - 3 / 100 * Real.exp (-(20 * (r - 1))))
 
-/-- `w20abel_hD` and `w20abel_hD0` (parts/abeltheta/W20AbelHD.lean). -/
+/-- `w20abel_hD` and `w20abel_hD0`. -/
 def PAbel : Prop :=
   (∀ t : ℝ, 20 ≤ t → ∀ r : ℝ, 2 ≤ r → r ≤ 3 → w2D (r * t) t ≤ fAbel r) ∧
   (∀ r : ℝ, 2 ≤ r → r ≤ 3 →
     w2D (r * 20) 20 ≤ fAbel r - 3 / 100 * Real.exp (-(20 * (r - 1))))
 
-/-- `abel3all_hD` and `abel3all_hD0` (parts/abel3all/W20Abel3AllG.lean). -/
+/-- `abel3all_hD` and `abel3all_hD0`. -/
 def PAbel3 : Prop :=
   (∀ t : ℝ, 20 < t → ∀ r : ℝ, 3 ≤ r → r ≤ 4 →
     w2D (r * t) t ≤ 1019 / 10000) ∧
   (∀ r : ℝ, 3 ≤ r → r ≤ 4 →
     w2D (r * 20) 20 ≤ 1019 / 10000 - 3 / 100 * Real.exp (-(20 * (r - 1))))
 
-/-- `w20l4_hD` and `w20l4_hD0` (parts/abel4/W20Abel4HD.lean). -/
+/-- `w20l4_hD` and `w20l4_hD0`. -/
 def PAbel4 : Prop :=
   (∀ t : ℝ, 20 < t → ∀ r : ℝ, 4 ≤ r → r ≤ 21 / 5 →
     w2D (r * t) t ≤ 104 / 1000) ∧
   (∀ r : ℝ, 4 ≤ r → r ≤ 21 / 5 →
     w2D (r * 20) 20 ≤ 104 / 1000 - 3 / 100 * Real.exp (-(20 * (r - 1))))
 
-/-- `w20low_hD2` (parts/w20low/W20LowHD2.lean; there `{t r : ℝ}` are implicit binders). -/
+/-- `w20low_hD2`. -/
 def PLow : Prop :=
   ∀ t r : ℝ, 20 ≤ t → 1 ≤ r → r ≤ 21 / 5 → -w20X r ≤ w2D (r * t + Real.log 4) t
 
-/-- `w20low3_hD2` (parts/w20low3/W20Low3HD2.lean; implicit binders there). -/
+/-- `w20low3_hD2`. -/
 def PLow3 : Prop :=
   ∀ t r : ℝ, 20 ≤ t → 3 ≤ r → r ≤ 21 / 5 → -w20low3X r ≤ w2D (r * t + Real.log 4) t
 
-/-- `LibBridge.hbr` (parts/w20mid/W20MidHD.lean, also in the other window files). -/
 def PHbr : Prop :=
   ∀ t : ℝ, (20 : ℝ) ≤ t → (77616 / 100000 : ℝ) / t ≤ Real.log 4 * w2rho t
 
-/-- `StartSharp.start_sharp_U` (parts/startsharp/StartSharp.lean; its `w2Free` has the text of the one above). -/
+/-- `StartSharp.start_sharp_U`. -/
 def PStartU : Prop :=
   ∀ (n P : ℕ) (A : Finset ℕ), 1 ∉ A →
     (∀ p : ℕ, p.Prime → p ∣ P → p ≤ 7) → 2 ^ 96 ≤ n →
     ((134 : ℝ) / 100) / Real.log n ≤ ∑ m ∈ w2Free n P A, (1 : ℝ) / m
 
-/-- THE ONE OPEN PREMISE (not a proved theorem): the sieve for `r > 21/5 = 4.2` at some level `ft`:
+/-- PREMISE here, proved in `R5L3Final`: the sieve for `r > 21/5 = 4.2` at some level `ft`:
 an antitone, nonnegative, integrable function on `(4.2, ∞)`, at most `.104` (the level of the last proved window
 at `r = 4.2`), with `∫_{(4.2,∞)} ft ≤ .0598`, such that
- (up) `D(r t, t) ≤ ft r` for all `t > 20`, `r > 4.2`; at `t = 20` with the margin `3/100 e^{-20 (r-1)}`;
- (low) `D(r t + log 4, t) ≥ -3.64 ft r` for `t ≥ 20`, `r > 4.2` (the lower window).
-(`D = w2D`: `H_t(z)/(log 4 ρ_t) - 1`.)  Numbers: the ledger of Budget20c: body `∫_[1,4.2] f ≤ .6019`, so `I ≤ .6617`
-needs tail integral `≤ .0598` (break-even `.0672` for `I` below `L(20) = .66912`; `.0381` is what `start_sharp_hstart`
-of StartSharp, i.e. `PStartU` with `C0 = 3.64`, allows).  t46 (parts/sieveL3table) measured `I_tail = .0292`, `f(4.2) ≈ .060`
-for rows 20..40 of the table only; the sieve for all `t > 20` and the closure is OPEN (notes t46, t52). -/
+ (up) `D(r t, t) ≤ ft r` for all `t > 20`, `r > 4.2`; at `t = 20` with the margin `3/100 e^{-20 (r-1)}`; -/
 def HTailOpen : Prop :=
   ∃ ft : ℝ → ℝ, AntitoneOn ft (Set.Ioi (21 / 5)) ∧ (∀ r, 21 / 5 < r → 0 ≤ ft r) ∧
     (∀ r, 21 / 5 < r → ft r ≤ 104 / 1000) ∧ MeasureTheory.IntegrableOn ft (Set.Ioi (21 / 5)) ∧

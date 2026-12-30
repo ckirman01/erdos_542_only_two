@@ -1,39 +1,37 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Algebra.Order.Monoid.Unbundled.MinMax
-import Mathlib.Order.Monotone.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Finset.Option
-import Mathlib.Algebra.BigOperators.Option
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Data.Real.Archimedean
-import parts.R5Rc
-import parts.R5ChainStep
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Algebra.Order.Monoid.Unbundled.MinMax
+public import Mathlib.Order.Monotone.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.Finset.Option
+public import Mathlib.Algebra.BigOperators.Option
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Data.Real.Archimedean
+public import parts.R5Rc
+public import parts.R5ChainStep
+
+@[expose] public section
 
 /-!
-# R5WayTwo (task t99): the way-two ledger, partition, induction and the closing theorems `w2_close_small`, `w2_close`
-
-Text of parts/w2final/W2Final.lean l.133-1142 (= parts/WayTwoClose.lean without its header; Part 1 of W2Final), with these changes:
-* `rcw`, `rcF`, `rc_gcd_aux` come from R5Rc; `rcMult`, `rc_sum_eq_F`, `rc_mult_eq_F` from R5ChainStep (identical text; their copies are dropped).
-* `rough`, `H`, `w2rho`, `w2D` are defined in `namespace R5WayTwo` (text unchanged), NOT at root: R5Mertens / R5WinFrame own the root
-  `w2rho`, `rough`, `H`, `w2D` (they are PaperLib modules; R5WayTwo is Mathlib only).  `w2_partition`, `w2_partition_exp`, `w2_close` are stated with
-  `R5WayTwo.H / rough / w2D / w2rho`; whoever instantiates them with the root copies of R5WinFrame closes the gap by `show` / defeq (same text).
+# R5WayTwo
 * Root names defined here: fc_multiples_le w2Free w2_prime_mem_free w2_ledger w2_partition w2_partition_exp W2Sweep w2_sweep_peel w2_sweep_nonneg w2_abel
   w2_induct w2_rightsum_le_integral w2_rcF_nonneg w2_close_small w2_close.
 -/
@@ -177,7 +175,6 @@ theorem w2_ledger (q P n : ℕ) (hq : 1 ≤ q) (W : ℕ → ℕ → ℚ) (hW : �
     rw [← mul_add, s4]
   linarith
 
--- ===== copied from parts/WayTwoPartition.lean (t27) =====
 section W2Partition
 open Finset
 
@@ -365,7 +362,6 @@ end
 end W2Partition
 
 
--- ===== copied from parts/WayTwoInduct.lean (t28) =====
 
 
 
@@ -645,7 +641,7 @@ theorem w2_rightsum_le_integral (f : ℝ → ℝ) (hf : AntitoneOn f (Set.Ici 1)
         · exact Filter.Eventually.of_forall (fun x hx => Set.Ioc_subset_Ioi_self hx)
 
 
--- ===== new in t29: the closing theorems =====
+-- ===== the closing theorems =====
 
 theorem w2_rcF_nonneg (q P : ℕ) (W : ℕ → ℕ → ℚ) (hW : ∀ d t, 0 ≤ W d t) (d t : ℕ) :
     0 ≤ rcF q P W d t := by
@@ -993,5 +989,4 @@ theorem w2_close
     exact h'
 
 
-/-! # Part 2: table 4b and the ledger of the small range (copied from parts/t4close/T4bClose.lean) -/
 

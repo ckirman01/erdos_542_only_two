@@ -1,60 +1,62 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Meromorphic.Divisor
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Data.Real.Archimedean
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.NumberTheory.AbelSummation
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.NumberTheory.LSeries.RiemannZeta
-import Mathlib.NumberTheory.PrimeCounting
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Push
-import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
-import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
-import TauCeti.NumberTheory.Mertens
-import parts.R5L3GTail
-import parts.R5L3Tail
-import parts.R5Budget20c
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Meromorphic.Divisor
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Data.Real.Archimedean
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.NumberTheory.AbelSummation
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.NumberTheory.PrimeCounting
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Push
+public import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
+public import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
+public import TauCeti.NumberTheory.Mertens
+public import parts.R5L3GTail
+public import parts.R5L3Tail
+public import parts.R5Budget20c
+
+@[expose] public section
 
 /-!
-# R5HTail (task t97, package P9)   module `parts.r5p9.R5HTail`
-HTail part (htail_bundle_inv, sharpened integral, floor lemma, HTAsm, HTAsm2; L3Final l.8467-9059 without the `Budget20c.HTail` copy l.8957-8963, which
-is in R5Budget20c) and the premise-free `l3_tail_final` (FinalJoin: GeoRatio, GeoDiag, row-40 premises proved by R5L3GeoRatio, R5L3GeoDiag, R5L3Join, R5L3Tail).
+# R5HTail
 -/
 
 section HTailPart
@@ -205,25 +207,12 @@ lemma gft_ge (r : ℝ) (n : ℕ) (hn1 : 72 ≤ n) (hn2 : n ≤ NC + 1) (hr : r �
 end
 end L3GeoHTail2
 
-/-!
-# HTail (task t62): `htail_bundle` -- the r > 21/5 tail bundle for the geometric envelope `gft` (Budget20c.HTail w2D gft)
-
-Standalone (Mathlib only).  Everything up to `end L3GeoHTail2` is parts/l3geo/L3Geo.lean copied VERBATIM (defs `w2D w2rho s42rho Dg gft gTail gd Vn Vr Iq gq`, the tables,
-`GeoRatio GeoDiag GeoBridge GeoTail GeoTailCell`, `geo_inv`, the envelope lemmas); the new part (t62) follows `end L3GeoHTail2`:
-* `gft_integral` (copy of parts/l3gint/L3GInt.lean with the literal SHARPENED to 598/10000: step integral Iq <= .0518 + tail .008),
-* `H_floor`, `Dg_floor` (copy of L3Read), `exists_level` (row i >= 40 with t_{i-1} <= t <= t_i), `cell_core` (cell lookup: z = r t + s, s in [0,3/2], gives either a table cell
-  72 <= n <= NC+1 with r <= q^(n+1) and the table bounds of row i, or a tail height w > q^(NC+1) with the GeoTail bound),
-* `up_conj` (up bound with gTail/2 to spare: covers the t > 20 conjunct and the t = 20 conjunct with margin 3/100 e^{-20(r-1)} <= gTail/2), `low_conj` (lower window, factor 91/25, kernel check `lowChk`),
-* `htail_bundle_inv`, `htail_bundle`: ALL THREE conjuncts of `Budget20c.HTail w2D gft` are proved, plus antitone, 0 <= gft <= .104, integrable, integral <= 598/10000.
-PREMISES of `htail_bundle`: GeoRatio, GeoDiag, GeoBridge, GeoTailCell (as in the spec) AND `GeoTail` (needed for the cells n > NC+1, i.e. r > q^(NC+1) ~ 30.7: GeoTailCell only covers the single cell NC+1).
-`htail_bundle_inv (hinv : ∀ i ≥ 40, ∀ n, 1 ≤ n → n ≤ NC+1 → GInv tabL tabU i n) (hTl : GeoTail)` is the version for parts/l3gbridge/L3GTail.lean's `geo_inv_full`/`geoTail_full`.
-Lean pitfall found: a binder whose type is `gq ^ NC < _` (or any `<` on reals with the literal-valued power) breaks the linter constructorNameAsVariable (max recursion) and the unifier;
-`≤` and equalities `c = gq ^ NC` are fine, so the numerics use an abstract `c`.
--/
+/-! # HTail: `htail_bundle` -- the r > 21/5 tail bundle for the geometric envelope `gft` (Budget20c.HTail w2D gft)
+* `up_conj` (up bound with gTail/2 to spare: covers the t > 20 conjunct and the t = 20 conjunct with margin 3/100 e^{-20(r-1)} <= gTail/2), `low_conj` (lower window, factor 91/25, kernel check `lowChk`), -/
 
 open Finset MeasureTheory
 
-/-! ## sharpened integral (t62) -/
+/-! ## sharpened integral -/
 section HTInt
 noncomputable section
 open GeoT
@@ -653,10 +642,8 @@ theorem l3_htail_from_row40 (hG : GeoRatio) (hD : GeoDiag) (hJ : BridgeP.L3Row40
 section FinalJoin
 noncomputable section
 
-/-- `GeoRatio` (root text) from `RatioP.geo_ratio_holds` (same statement, own copy of `s42rho`). -/
 theorem geo_ratio_final : GeoRatio := fun x y hx hxy => RatioP.geo_ratio_holds x y hx hxy
 
-/-- `GeoDiag` (root text) from `DiagP.geo_diag_holds` (same statement, own copies of `gq gτ gN H Dg`). -/
 theorem geo_diag_final : GeoDiag :=
   fun i hi M y h1 h2 h3 h4 => DiagP.geo_diag_holds i hi M y h1 h2 h3 h4
 

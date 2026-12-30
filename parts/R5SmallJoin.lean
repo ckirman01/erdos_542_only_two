@@ -1,112 +1,108 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import parts.R5Rc
-import parts.R5BandFrame
-import parts.R5T4bFrame
-import parts.R5Sharp4bEps
-import parts.R5LowTail
-import parts.R5WinScanP1
-import parts.R5WinScanP2
-import parts.R5WinScanP3
-import parts.R5WinScanP4
-import parts.R5HybA1
-import parts.R5HybA2
-import parts.R5HybA3
-import parts.R5HybA4
-import parts.R5HybB1
-import parts.R5HybB2
-import parts.R5HybB3
-import parts.R5HybB4
-import parts.R5HybB5
-import parts.R5HybB6
-import parts.R5HybC1
-import parts.R5HybC2
-import parts.R5HybC3
-import parts.R5HybC4
-import parts.R5HybC5
-import parts.R5HybD01
-import parts.R5HybD02
-import parts.R5HybD03
-import parts.R5HybD04
-import parts.R5HybD05
-import parts.R5HybD06
-import parts.R5HybD07
-import parts.R5HybD08
-import parts.R5HybD09
-import parts.R5HybD10
-import parts.R5HybD11
-import parts.R5HybD12
-import parts.R5HybD13
-import parts.R5HybD14
-import parts.R5HybD15
-import parts.R5HybD16
-import parts.R5HybD17
-import parts.R5HybD18
-import parts.R5HybD19
-import parts.R5HybD20
-import parts.R5HybD21
-import parts.R5HybD22
-import parts.R5HybD23
-import parts.R5HybD24
-import parts.R5HybD25
-import parts.R5HybD26
-import parts.R5HybD27
-import parts.R5HybD28
-import parts.R5HybD29
-import parts.R5HybD30
-import parts.R5HybD31
-import parts.R5HybD32
-import parts.R5HybD33
-import parts.R5HybD34
-import parts.R5HybD35
-import parts.R5HybD36
-import parts.R5HybD37
-import parts.R5HybD38
-import parts.R5HybD39
-import parts.R5HybD40
-import parts.R5HybD41
-import parts.R5HybD42
-import parts.R5HybD43
-import parts.R5HybD44
-import parts.R5HybD45
-import parts.R5HybD46
-import parts.R5HybD47
-import parts.R5HybD48
-import parts.R5HybD49
-import parts.R5HybD50
-import parts.R5HybD51
-import parts.R5HybD52
-import parts.R5HybD53
-import parts.R5HybD54
-import parts.R5HybD55
-import parts.R5HybD56
-import parts.R5HybD57
-import parts.R5HybD58
-import parts.R5HybD59
-import parts.R5HybD60
-import parts.R5HybD61
-import parts.R5HybD62
-import parts.R5HybD63
-import parts.R5HybD64
-import parts.R5HybD65
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import parts.R5Rc
+public import parts.R5BandFrame
+public import parts.R5T4bFrame
+public import parts.R5Sharp4bEps
+public import parts.R5LowTail
+public import parts.R5WinScanP1
+public import parts.R5WinScanP2
+public import parts.R5WinScanP3
+public import parts.R5WinScanP4
+public import parts.R5HybA1
+public import parts.R5HybA2
+public import parts.R5HybA3
+public import parts.R5HybA4
+public import parts.R5HybB1
+public import parts.R5HybB2
+public import parts.R5HybB3
+public import parts.R5HybB4
+public import parts.R5HybB5
+public import parts.R5HybB6
+public import parts.R5HybC1
+public import parts.R5HybC2
+public import parts.R5HybC3
+public import parts.R5HybC4
+public import parts.R5HybC5
+public import parts.R5HybD01
+public import parts.R5HybD02
+public import parts.R5HybD03
+public import parts.R5HybD04
+public import parts.R5HybD05
+public import parts.R5HybD06
+public import parts.R5HybD07
+public import parts.R5HybD08
+public import parts.R5HybD09
+public import parts.R5HybD10
+public import parts.R5HybD11
+public import parts.R5HybD12
+public import parts.R5HybD13
+public import parts.R5HybD14
+public import parts.R5HybD15
+public import parts.R5HybD16
+public import parts.R5HybD17
+public import parts.R5HybD18
+public import parts.R5HybD19
+public import parts.R5HybD20
+public import parts.R5HybD21
+public import parts.R5HybD22
+public import parts.R5HybD23
+public import parts.R5HybD24
+public import parts.R5HybD25
+public import parts.R5HybD26
+public import parts.R5HybD27
+public import parts.R5HybD28
+public import parts.R5HybD29
+public import parts.R5HybD30
+public import parts.R5HybD31
+public import parts.R5HybD32
+public import parts.R5HybD33
+public import parts.R5HybD34
+public import parts.R5HybD35
+public import parts.R5HybD36
+public import parts.R5HybD37
+public import parts.R5HybD38
+public import parts.R5HybD39
+public import parts.R5HybD40
+public import parts.R5HybD41
+public import parts.R5HybD42
+public import parts.R5HybD43
+public import parts.R5HybD44
+public import parts.R5HybD45
+public import parts.R5HybD46
+public import parts.R5HybD47
+public import parts.R5HybD48
+public import parts.R5HybD49
+public import parts.R5HybD50
+public import parts.R5HybD51
+public import parts.R5HybD52
+public import parts.R5HybD53
+public import parts.R5HybD54
+public import parts.R5HybD55
+public import parts.R5HybD56
+public import parts.R5HybD57
+public import parts.R5HybD58
+public import parts.R5HybD59
+public import parts.R5HybD60
+public import parts.R5HybD61
+public import parts.R5HybD62
+public import parts.R5HybD63
+public import parts.R5HybD64
+public import parts.R5HybD65
+
+@[expose] public section
 
 /-!
-# R5SmallJoin (task t99): `SmallStmt` (= `small_join_all`) from the root theorems of the hyb scan modules (no premise left)
-
-Text of parts/t4small/SmallJoin.lean from its l.331 on (pieces, join0/join, joinA..joinD, `small_join` with 87 premises),
-moved into `namespace R5SmallJoin`; the definitions of rcF, wRow, SC, the data block, W4b and SmallStmt are NOT copied: they come from
-R5Rc, R5BandFrame, R5T4bFrame, R5Sharp4bEps.  The root theorem `small_join_all : SmallStmt` instantiates the 87 premises:
-  hybA1_end .. hybA4_end (R5HybA1..4), hybB1_end .. hybB6_end (R5HybB1..6), hybC1_end .. hybC5_end (R5HybC1..5),
-  hybD1_main .. hybD67_main (R5HybD01 .. R5HybD65; D65 holds D65..D67), win4b_p1 .. win4b_p4 (R5WinScanP1..4, premise `hrow` ignored),
-  hrow4b (R5LowTail).
-Premise types agree with the root theorems up to `∀ (_h0 : X), Y` vs `(h0 : X) : Y` (defeq, checked by this file compiling).
+# R5SmallJoin
 -/
 
 namespace R5SmallJoin

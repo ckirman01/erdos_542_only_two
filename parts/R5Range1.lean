@@ -1,43 +1,29 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Data.Nat.Cast.Field
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Data.Nat.ModEq
-import Mathlib.Data.Nat.Bitwise
-import Mathlib.Algebra.Ring.GeomSum
-import parts.R5ClaimDefs
+module
 
-/- R5Range1 (pilot t77, package P1), module parts.r5.R5Range1.  Text of the old file parts/RangeExt.lean; the `ValidSet` block is replaced by `import parts.R5ClaimDefs` (root `ValidSet`); helpers live in `namespace R5Range1`, the exports below stand at root with the old statement text. -/
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Nat.Cast.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Data.Nat.ModEq
+public import Mathlib.Data.Nat.Bitwise
+public import Mathlib.Algebra.Ring.GeomSum
+public import parts.R5ClaimDefs
+
+@[expose] public section
+
 namespace R5Range1
 
-/-
-`range_ext`: for `6018 ≤ n ≤ 7529` every valid set has sum at most 1 (statement at the end).
-A FINITE RANGE ALONE CANNOT FINISH `claim`: all large `n` still need another argument.
-
-Certificates (generator: an LP in /work/build with scipy HiGHS, not committed; every certificate
-was checked exactly in integers before writing).  Weights on `j ∈ (n0/2, n0]`, with `U = 6 V`:
-`y j = V * (b j + d j) / j + 1`, where `b j = 12` if `j` is even and `3 j > 2 n0`, else `6`, and
-`d j ∈ {0,1,2,3}` is stored in 2 bits of `T`.  `j ∈ (n0, n1]` get `U / j + 1`.  The range `[n0, n1]`
-is good when `a * ∑_{a ∣ j} y j ≥ U` for `2 ≤ a ≤ n0/2` and the total is below `U`.
-One certificate covers about 1 % of `n` (LP optimum about 0.984, rounding about 0.004).
-
-COSTS (measured, 2 vCPU worker): 30 bytes per unit of `n` (about n0/4 hex digits per
-certificate); 0.027 s of check per unit of `n` near `n = 7000`; 40 s for the whole file (N1 = 7529, peak memory 3.6 GB).
-Seconds per unit of `n` stay roughly constant (cost per certificate grows like `n0`, so does its
-width).  By time the 6 minute limit would be near N1 = 15000 and by size 900 KB near 35000, but
-MEMORY binds first: the check of 31 certificates (N1 = 8502) was killed (exit 137, 4 GB machine),
-26 certificates (N1 = 8038) passed.  One file therefore stops near N1 = 8000.
-
+/- `range_ext`: for `6018 ≤ n ≤ 7529` every valid set has sum at most 1 (statement at the end).
+The other ranges of `n` are in other files.
 Faster variant, NOT done: most time is kernel overhead per element in `re_sumR`, `re_packR` and
 `re_allA`.  Soundness only needs each digit `y j ≥ U / j`, so the packed weights could be built from
 a few big-number operations (chords of `V / j` on blocks, `+ (E &&& mask)` for the digits, which
 needs no proof about the masks), and `C` in `re_allA` could drop from `n0/4` with the dir part
-tuned.  The fold checks (`re_allA`, about 3 ms per root at `n0 = 30000`) would then dominate.
--/
+tuned.  The fold checks (`re_allA`, about 3 ms per root at `n0 = 30000`) would then dominate. -/
 
 
 def re_force {α : Type} (n : ℕ) (k : ℕ → α) : α :=

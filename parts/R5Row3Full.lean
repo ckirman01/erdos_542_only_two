@@ -1,45 +1,42 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import parts.R5Rc
-import parts.R5ChainStep
-import parts.R5T3Frame
-import parts.R5Row3Tail
-import parts.R5T3BandFinal
-import parts.R5Row3CostTail
-import parts.R5Row3One
-import parts.R5Cov3Scan2
-import parts.R5Cov3Scan3
-import parts.R5Cov3Scan5
-import parts.R5Cov3Scan7
-import parts.R5Cov3Tail2
-import parts.R5Cov3Tail3
-import parts.R5Cov3Tail5
-import parts.R5Cov3Tail7
-import parts.R5Cov3A
-import parts.R5Cov3B
-import parts.R5Cov3C
-import parts.R5Cov3D
-import parts.R5Cov3E
-import parts.R5Row2Chain
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import parts.R5Rc
+public import parts.R5ChainStep
+public import parts.R5T3Frame
+public import parts.R5Row3Tail
+public import parts.R5T3BandFinal
+public import parts.R5Row3CostTail
+public import parts.R5Row3One
+public import parts.R5Cov3Scan2
+public import parts.R5Cov3Scan3
+public import parts.R5Cov3Scan5
+public import parts.R5Cov3Scan7
+public import parts.R5Cov3Tail2
+public import parts.R5Cov3Tail3
+public import parts.R5Cov3Tail5
+public import parts.R5Cov3Tail7
+public import parts.R5Cov3A
+public import parts.R5Cov3B
+public import parts.R5Cov3C
+public import parts.R5Cov3D
+public import parts.R5Cov3E
+public import parts.R5Row2Chain
+
+@[expose] public section
 
 /-!
-# R5Row3Full (task t103, P4 part 1b): `row3_full_le`, 1000001 ≤ n ≤ 17640000, premise-free.
-
-Source: parts/Row3Full.lean.  The structure `Row3Prem` (33 fields) is gone: every field is an imported root theorem of the P3 leaves
- split, small_upper, F1_lower (R5Row3Tail: row3_split, row3_small_upper, row3_F1_lower); band0..band3 (R5T3BandFinal: row3_band_free, which
- packs band0_first_file, band1..3_seg_file, the old `row3_band` with its premises); cost_tail (R5Row3CostTail: row3_cost_tail); cov_one (R5Row3One:
- row3_cov_one); cov_scan_d2/3/5, cov_d7 (R5Cov3Scan2/3/5/7: cov3_scan_d2, _d3, _d5, cov3_d7); cov_tail_d2/3/5/7 (R5Cov3Tail*); cov_d4 .. cov_d420
- (R5Cov3A..E: cov3_dD); chain1000 = `row2_chain` (R5Row2Chain).  Copies of table 3 (R5T3Frame), rcF (R5Rc), the chain step (R5ChainStep), Seg/Seg_trans
- (R5T3Band) are gone.  Root export: `row3_full_le` (statement text of the old theorem, no `P`).  Helpers in namespace R5Row3Full.
+# R5Row3Full
 -/
 
 namespace R5Row3Full

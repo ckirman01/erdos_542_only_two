@@ -1,33 +1,29 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Data.Nat.Cast.Order.Field
-import parts.R5Rc
-import parts.R5BandFrame
-import parts.R5T4bFrame
-import parts.R5LowTail
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Data.Nat.Cast.Order.Field
+public import parts.R5Rc
+public import parts.R5BandFrame
+public import parts.R5T4bFrame
+public import parts.R5LowTail
+
+@[expose] public section
 
 /-!
-# R5WinScanP4 (task t80, package P5)   module `parts.r5p5.R5WinScanP4`
-imports Mathlib, parts.r5.R5Rc, parts.r5p5.R5BandFrame (window checker), parts.r5p5.R5T4bFrame (table 4b), parts.r5p5.R5LowTail (`hrow4b`).
-Source: t4winscan/P4.lean (t71): the window scan F_1(t) >= 1 for table 4b, 21841374 <= t < 40300001, chains of at most 20 windows per
-`decide +kernel` (`p4_ch0 ..`).  The frame text of the old file (l.1-2140) is dropped (R5BandFrame, R5T4bFrame); `cov_chain`, the chains and
-the conditional theorem `win4b_p4_cond` (old `win4b_p4` with its premise `hrow`) stand in `namespace R5WinScanP4`.
-EXPORT (root): `theorem win4b_p4 : ∀ t : ℕ, 21841374 ≤ t → t < 40300001 → 1 ≤ rcF 6 420 W4b 1 t`
-= the old statement without the premise `hrow`, which is discharged by `hrow4b` of R5LowTail (`10 ^ 7` normalised to `10000000` by `norm_num`).
-Checker data: (lN, e1N, e2N, D, N0) = (9927319, 3194000000, 6000000000000, 10^7, 1950000).
-MEASURED: wall 130.0 s, peak RSS 3,898,680 KB.
+# R5WinScanP4
 -/
 
 namespace R5WinScanP4
@@ -159,7 +155,6 @@ theorem win4b_p4_cond
 
 end R5WinScanP4
 
-/-- the window scan for table 4b, `21841374 <= t < 40300001` (old statement of `win4b_p4` without the premise `hrow`) -/
 theorem win4b_p4 :
     ∀ t : ℕ, 21841374 ≤ t → t < 40300001 → 1 ≤ rcF 6 420 W4b 1 t := by
   refine R5WinScanP4.win4b_p4_cond ?_

@@ -1,27 +1,22 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.Linarith
-import parts.R5Rc
-import parts.R5T4bFrame
-import parts.R5Sharp4bEps
-import parts.R5Sums4b
-import parts.R5Log4b
-import parts.R5PrimeWin
-import parts.R5SmallJoin
-import parts.R5T4bClose
-import parts.R5Row4bA
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Linarith
+public import parts.R5Rc
+public import parts.R5T4bFrame
+public import parts.R5Sharp4bEps
+public import parts.R5Sums4b
+public import parts.R5Log4b
+public import parts.R5PrimeWin
+public import parts.R5SmallJoin
+public import parts.R5T4bClose
+public import parts.R5Row4bA
+
+@[expose] public section
 
 /-!
-# R5T4bAssembly (task t99): `claim` for 17,640,001 <= n <= 2^96 with NO premise except the range of n
-
-Text of parts/t4close/T4bAssembly.lean l.1096-1196 (`t4b_claim_range`, `t4b_claim_range_17640001`); the 27 premises of the old theorem are discharged
-by the root theorems of the block modules:
-  hS  = `sums_tail`            (R5Sums4b)         hL  = `log_sum_two`    (R5Log4b)
-  hSmall = `small_join_all`     (R5SmallJoin: 82 hyb blocks, 4 window scans, `hrow4b`)
-  hw  = `sum_inv_primes_window` (R5PrimeWin)
-  hc5 .. hc20 = `cov4b_d5 .. cov4b_d20` (the 23 rows of R5Row4bA..F; R5Row4bA imports the chain B..F)
-and `t4b_close_small` of R5T4bClose.  Root theorems: `t4b_claim_range_17640001` (the statement of the old one without its premises) and
-`t4b_claim_range` (2^24 <= n <= 2^96).
+# R5T4bAssembly
 -/
 
 open Finset in

@@ -1,11 +1,12 @@
-import parts.R5WinSteps
-import parts.R5WinFrameB
+module
+
+public import parts.R5WinSteps
+public import parts.R5WinFrameB
+
+@[expose] public section
 
 /-!
-# R5WinAbel (task t79, package P8 of the many-file tree; module `parts.r5p8.R5WinAbel`)
-Source: parts/abeltheta/W20AbelHD.lean.  Imports (R5): R5WinSteps.  Exports: w20abel_hD w20abel_hD0 (statement text = old).
-Names of the other window modules: declarations shared by several old window files stand ONLY here / in R5WinFrame / R5WinSteps.
-MEASURED (lean -o, scratch tree): 103.31 s, 5569144 KB peak RSS, exit 0
+# R5WinAbel
 -/
 
 
@@ -18,21 +19,7 @@ namespace MertensPowers
 
 open MertensS (S)
 
-/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit
-
-SOURCE of `MertensLimit`: the module TauCeti.NumberTheory.Mertens named in the task was not
-found in the local copy of the libraries (grep for tendsto_prod_primesLE_one_sub_inv_mul_log: no hit).  The
-statement is copied instead from
-  PaperLib/NumberTheory/EulerProduct/MertensProduct.lean
-  line 681, `PaperLib.tendsto_prod_prime_one_sub_one_div_mul_log` (real x, floor, Icc 1 filter Prime)
-  (there `theorem ... : Tendsto (fun x : ℝ ↦ (∏ p ∈ (Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 - 1 / (p : ℝ))) *
-   Real.log x) atTop (𝓝 (Real.exp (-Real.eulerMascheroniConstant)))`).
-Its proof there is in the same file via mertensGenProd_* (lines 170-680) and imports
-PaperLib.NumberTheory.EulerProduct.MeisselMertens (and TauCeti...NegLogOneSub), a chain that is
-NOT small: MertensProduct.lean 727 lines + MeisselMertens.lean 763 lines, which import
-TauCeti.NumberTheory.LFunctions.Mertens, TauCeti.Analysis...LogIntegral, ...NegLogOneSub,
-...SumPrimePow, ...NumberField (TauCeti sources are not on the reading disk).
--/
+/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit -/
 
 end MertensPowers
 
@@ -42,43 +29,30 @@ end PP
 
 /-! ## Part 3 of the file: a numeric upper bound for γ, and `hbr` -/
 
-/-! ## Part 4 of the file: `hbr` of `parts/WayTwoClose.lean` -/
+/-! ## Part 4 of the file: `hbr` -/
 
-/-! ## The two premises as theorems of the library (from parts/LibFacts.lean, t2) -/
+/-! ## The two premises as theorems of the library -/
 
 open Finset Chebyshev
 open Finset Chebyshev
 
--- ===== copied from parts/WayTwoWindowPrime.lean (t58) =====
 
--- ===== NEW (task t17): the window bound with the variable lower pair, t0 = 20 =====
+-- ===== the window bound with the variable lower pair, t0 = 20 =====
 
--- ===== the step function of parts/WayTwoCompare.lean (text copied verbatim) =====
 
--- ===== NEW part 4: the rational checks and the assembly =====
 
--- ===== NEW (t21): hD0 =====
+-- ===== hD0 =====
 
 /-! ## The premises from the library -/
 
--- ===== copied from parts/t97/WayTwoWindowThree.lean (t6), then new =====
 
 /-! ## upper bound for log by the artanh series -/
 
--- ===== NEW (t22): numerics of the mid window, `2 ≤ r ≤ 3` =====
+-- ===== numerics of the mid window, `2 ≤ r ≤ 3` =====
 
--- ===== NEW (t22): final step function and theorems =====
+-- ===== final step function and theorems =====
 
--- ===== NEW (t35): the ABEL-THETA tier "I1 only": prime layer in the LOG form =====
-/-!
-# t35 (W20AbelHD): `hD`, `hD0` on `[2,3]`, `t0 = 20`, with the prime layer in the log form (`R1Log.lg_inv_upper`)
-FINAL THEOREMS (below the old t22 text, which is kept so that the file compiles alone):
-`w20abel_hD`, `w20abel_hD0`, `fAbel_le_fAll`.  Method = W20MidHD with ONE change (tier "I1 only" of t33): the first layer
-(primes `p` with `e^z < 4p`, `p > e^t`) is bounded by `lg_inv_upper` instead of `wp_Hprimes_sub`:
-`A2p (log z - log (z-b)) + (A2p - A1p)/(z-b)`  (`whBup3L`, `wh_H_upper3L`), and in `mid_sumL` the product `t * log(z/(z-b))`
-is bounded through `neg_log_le5` in `u = b/z <= y = bu/(20 a)`: `t * (-log (1-u)) <= (bu/a) (1 + y/2 + y^2/3 + y^3/4 + y^4/(1-y))`
-(`L1 bu a`).  The rest (inner pair, outer pair, `lam_le`, `logUBq`) is unchanged.  `midValA` replaces `midVal`.
--/
+-- ===== the ABEL-THETA tier "I1 only": prime layer in the LOG form =====
 
 section WayTwoWindowHighL
 open Finset WayTwoPrimeWindow
@@ -498,7 +472,7 @@ theorem midChkA_ok (hthL : ThetaL) (hbr : Hbr) (hlev : LevelsOK2) (C : ℚ) :
 
 end R1W
 
--- ===== NEW (t35): the final step function `fAbel` and the theorems =====
+-- ===== the final step function `fAbel` and the theorems =====
 
 theorem mid_chkA_true' : R1W.midChkA R1W.vLastA R1W.midNodesA 2 = true := by decide +kernel
 theorem midA_last : R1W.lastM R1W.midNodesA 2 = 3 := by decide +kernel

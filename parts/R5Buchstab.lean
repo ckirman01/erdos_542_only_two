@@ -1,61 +1,60 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Meromorphic.Divisor
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Data.Real.Archimedean
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.NumberTheory.AbelSummation
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.NumberTheory.LSeries.RiemannZeta
-import Mathlib.NumberTheory.PrimeCounting
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Push
-import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
-import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
-import TauCeti.NumberTheory.Mertens
-import parts.R5WinFrame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Meromorphic.Divisor
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Data.Real.Archimedean
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.NumberTheory.AbelSummation
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.NumberTheory.PrimeCounting
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Push
+public import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
+public import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
+public import TauCeti.NumberTheory.Mertens
+public import parts.R5WinFrame
+
+@[expose] public section
 
 /-!
-# R5Buchstab (task t97, package P9)   module `parts.r5p9.R5Buchstab`
-Section WayTwoBuchstab (L3Final l.1277-2270 = JoinP copy, a superset of the root copy l.6400-6972 and of the Buchstab part of the old
-L3Tail/L3Wire files), as ROOT names, once.  Dropped because `parts.r5p8.R5WinFrame` / `R5Mertens` define them with the same text: `rough`, `H`,
-`wb_half`, `wb_rough_iff`, `wb_minFac`, `wb_decomp`, `w2rho`, `w2D`.  Kept: `s42rho`, `Dg`, `s42_*`, `l3_arith_*`, `l3_core`, `l3N`, `L3Inv`, `l3_sub`,
-`l3_cell_up/low`, `l3A`, `l3HS`, `l3_base`, `l3_pi20`.  The later copies (namespaces RatioP, DiagP, BridgeP) keep their own namespaced
-`s42rho`, `Dg`, `l3N`, ... (they shadow these inside their namespace; defeq by unfolding).
+# R5Buchstab
 -/
 
 section WayTwoBuchstab
@@ -158,7 +157,6 @@ theorem s42_layer (T N x : ℝ) (hT : 0 ≤ T) (hTN : T ≤ N) (hx : 0 ≤ x) :
 
 
 
--- ===== new in t16 (BuchstabD): L1, the D-form of one exact Buchstab layer =====
 
 theorem s42rho_pos (n : ℕ) : 0 < s42rho n := by
   unfold s42rho
@@ -347,7 +345,7 @@ theorem s42rho_anti (k N : ℕ) (h : k ≤ N) : s42rho N ≤ s42rho k := by
     · exact ih
 
 
--- ===== new in t36: the cell step of the L3 DP =====
+-- ===== the cell step of the L3 DP =====
 
 /-- real-arithmetic core, upper side:  `ρ_N D ≤ ρ_a U + (ρ_a - ρ_N) W`, `ρ_a ≤ R ρ_N`, `W ≥ 0`
 and `Ub ≥ 0`, `Ub ≥ R (U + W) - W`  give  `D ≤ Ub`. -/
@@ -618,7 +616,7 @@ open Finset
 noncomputable section
 open Classical
 
--- ===== new in t36: the harmonic block =====
+-- ===== the harmonic block =====
 
 /-- `A M = ∑_{n ≤ M} 1/n`. -/
 def l3A : ℕ → ℝ

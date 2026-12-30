@@ -1,40 +1,28 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import parts.R5Rc
-import parts.R5BandFrame
-import parts.R5T4bFrame
-import parts.R5Sharp4bEps
-import parts.R5TailCheck
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import parts.R5Rc
+public import parts.R5BandFrame
+public import parts.R5T4bFrame
+public import parts.R5Sharp4bEps
+public import parts.R5TailCheck
+
+@[expose] public section
 
 /-!
-# R5Sums4b (task t80, package P5)   module `parts.r5p5.R5Sums4b`
-imports Mathlib, parts.r5.R5Rc (`rcF`), parts.r5p5.R5BandFrame, parts.r5p5.R5T4bFrame (table 4b data), parts.r5p5.R5Sharp4bEps (`Dq`, `cS`,
-`SumsTailStmt`, `LogSumStmt`), parts.r5tc.R5TailCheck (the sharp tail, `R5TC.sharp_tail_rcF`).
-Source: t4sharp/Sharp4bSums.lean (t68).  Dropped: the copies of `rcF`, of the table 4b data (and `example`), of `Dq` and `cS` (now imported).  All helpers
-stand in `namespace R5Sums4b`; the export `sums_tail` is at ROOT with the old statement text: `sums_tail : SumsTailStmt` (same text, with explicit t, ht).
-
-DEDUP (task t89): the local copy of the sharp tail (21 declarations, text equal to `R5TC.*`: odd_series log_ratio_bound abelA eta_bound tele cube_sum
-harm_half block_A block_B Icc_one_eq_Ioc sharp_sum Dstep Dstep_tele W_steps Dstep_sum_zero rcF_steps per_mod per_reduce Dstep_eq Dstep_per
-sharp_tail_rcF) is removed.  `Dq` here is still the root one of R5Sharp4bEps; it has the same body as `R5TC.Dq`, so `all_h` feeds `R5TC.sharp_tail_rcF`
-with no bridge lemma.  Do NOT `open R5TC` as a whole: `R5Sums4b.Tn` (below) is not `R5TC.Tn`.  `pass1`, `pass2`, `bridge`, `sumL` stay here (not in R5TC).
-The other constants of the module keep their types; `#print axioms sums_tail`: propext, Classical.choice, Quot.sound.
-MEASURED (plain `lean -o`, real oleans, 2 vCPU worker, exit 0, no sorry; old and new file run alternately).  Wall time depends on the load of
-the host, so compare only runs of the same window:
-  quiet window   old 44.3 / 48.9 / 52.2 s     new 35.5 / 45.6 / 42.1 s
-  loaded window  old 131.0 / 115.8 s          new 89.9 / 58.9 s
-  peak RSS       old 3.53 - 3.55 GB (3,549,392 KB max)     new 3.37 - 3.39 GB (3,388,596 KB max)
-  R5TailCheck must be built first (10.4 s, 3,018,832 KB).
+# R5Sums4b
 -/
 open Finset
 
@@ -140,7 +128,6 @@ theorem bridge (D : ℕ → ℤ) (d : ℕ → ℚ) (hd : ∀ k, d k = (D k : ℚ
     rw [← Int.cast_sum, ← Int.cast_abs]
     exact_mod_cast hR x hx
 
-/-! ## Part B: table 4b: the weights `t4bW` (data above, copied verbatim from parts/t4b/Table4b.lean) -/
 
 /-- the last band ends at `t = 300000` -/
 theorem t4b_bands_end : t4bBandEnd = 300000 := by decide +kernel

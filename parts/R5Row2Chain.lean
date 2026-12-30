@@ -1,33 +1,34 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import parts.R5Rc
-import parts.R5ChainStep
-import parts.R5T2Frame
-import parts.R5T2CostTail
-import parts.R5T2CovD1
-import parts.R5T2DivScan
-import parts.R5Row1All
-import parts.R5ChainFrame
-import parts.R5ChainCovA
-import parts.R5ChainCovB
-import parts.R5ChainCovC
-import parts.R5ChainCovD
-import parts.R5ChainCovD1
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import parts.R5Rc
+public import parts.R5ChainStep
+public import parts.R5T2Frame
+public import parts.R5T2CostTail
+public import parts.R5T2CovD1
+public import parts.R5T2DivScan
+public import parts.R5Row1All
+public import parts.R5ChainFrame
+public import parts.R5ChainCovA
+public import parts.R5ChainCovB
+public import parts.R5ChainCovC
+public import parts.R5ChainCovD
+public import parts.R5ChainCovD1
+
+@[expose] public section
 
 /-!
-# R5Row2Chain (task t103, P4 part 1b): `row2_chain`, n ≥ 1000001, premise-free.
-
-Source: parts/chaint3/Chain.lean (theorem `row2_chain`; the copies of the chain step, rcF and table 2 are gone: they are
-R5ChainStep, R5Rc, R5T2Frame).  Statement text = the old conclusion with the 48 named premises dropped; each premise is an imported root theorem:
+# R5Row2Chain
  * row2_cost_tail (R5T2CostTail); cov2_d1_F1, cov2_d1_Fbeta (R5T2CovD1); cov2_d2 .. cov2_d420 (R5T2DivScan);
  * cov2t_d2 .. cov2t_d420 (R5ChainCovA..D), cov2t_d1 (R5ChainCovD1); row1_all (R5Row1All).
 Root export: `row2_chain`.  Names `R5Row2Chain.*` are local helpers.

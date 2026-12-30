@@ -1,10 +1,11 @@
-import parts.R5WinFrame
+module
+
+public import parts.R5WinFrame
+
+@[expose] public section
 
 /-!
-# R5WinStart (task t79, package P8 of the many-file tree; module `parts.r5p8.R5WinStart`)
-Source: parts/startsharp/StartSharp.lean (ThetaSharp part is in R5WinFrame).  Imports (R5): R5WinFrame.  Exports: StartSharp.start_sharp_U (= PStartU; `StartSharp.w2Free` has the text of the root w2Free of W2Close2), StartSharp.start_sharp, StartSharp.start_sharp_hstart.
-Names of the other window modules: declarations shared by several old window files stand ONLY here / in R5WinFrame / R5WinSteps.
-MEASURED (lean -o, scratch tree): 7.98 s, 4706284 KB peak RSS, exit 0
+# R5WinStart
 -/
 
 
@@ -164,7 +165,6 @@ theorem start_sharp (n : ℕ) (hn : 2 ^ 96 ≤ n) :
     sum_nonneg fun _ _ => by positivity
   nlinarith [mul_le_mul_of_nonneg_right hzn hS]
 
-/-! ## Consequences, in the forms of `WayTwoStart.lean` (lemmas copied from there) -/
 
 /-- The free points: `m ∈ [1,n]`, `n < 8m`, `2m ≤ n`, coprime to `P`, a multiple of no member except itself. -/
 def w2Free (n P : ℕ) (A : Finset ℕ) : Finset ℕ :=

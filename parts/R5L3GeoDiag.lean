@@ -1,88 +1,75 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Meromorphic.Divisor
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Data.Real.Archimedean
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.NumberTheory.AbelSummation
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.NumberTheory.LSeries.RiemannZeta
-import Mathlib.NumberTheory.PrimeCounting
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Push
-import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
-import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
-import TauCeti.NumberTheory.Mertens
-import parts.R5Mertens
-import parts.R5Buchstab
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Meromorphic.Divisor
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Data.Real.Archimedean
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.NumberTheory.AbelSummation
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.NumberTheory.PrimeCounting
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Push
+public import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
+public import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
+public import TauCeti.NumberTheory.Mertens
+public import parts.R5Mertens
+public import parts.R5Buchstab
+
+@[expose] public section
 
 /-!
-# R5L3GeoDiag (task t97, package P9)   module `parts.r5p9.R5L3GeoDiag`
-namespace DiagP: `WayTwoRho.hrho_lo/hi` (gamma bounds), `DiagP.LibBridge.hrho_lo/hi`, L3DiagNew, L3GeoDiagNew, `geo_diag_holds : GeoDiag`
-(parts/l3geo/L3GeoDiag.lean; L3Final l.4349-6398 without the copies of LocalAF, MertensS, MertensPowers, WayTwoMertensBridge, `LibBridge.e2/mertens`
-which are the root namespaces of R5Mertens).
+# R5L3GeoDiag
 -/
 
 namespace DiagP
 
-/-!
-# L3Diag (task t54): diagonal cells (i,i), rows i >= 41 (t >= 20)
-
-Standalone: text of parts/libbridge/RhoProved.lean (library Mertens lower bound `LibBridge.hrho_lo`, `LocalAF.window_bound`), then the new section `L3DiagNew` at the end.
-PROVED (exit=0, no gap, dependencies propext/Classical.choice/Quot.sound):
-* `l3diag_arith (i) (41 <= i) : sum_{p in (N_{i-1}, N_i], prime} 1/p <= log 4 * s42rho (l3N i)`  -- the `hS`,`hSb` hypotheses of `l3w_diag` (L3Wire.lean) at row i, with S = log 4 * rho_{N_i}
-  (`l3diag_arith_S` gives the existential form).  Then `l3w_diag i hi S hS hSb M y ...` yields `Dg M (exp y) <= 0` for the diagonal cell, exactly as for rows 7..40.
+/-! # L3Diag: diagonal cells (i,i), rows i >= 41 (t >= 20)
 * `diag_block (t h) (20 <= t) (0 <= h <= 2/3) : sum_{e^t < p <= e^(t+h)} 1/p <= log 4 * s42rho floor(e^(t+h))`  (any real level; `l3diag_nodes a b`: 20 <= a <= b, b-a <= 2/3).
   Constants: block sum <= (h + 97/1400 + 26/21900)/t <= .74/t  (library E2Bound window, `diag_block_gen`), against log 4 rho_{t+h} >= .77616/(t+h) (hrho_lo); margin: needs (.74)(t+h) <= .77616 t,
   true for t >= 12.6 at h = 2/3, so t >= 20 has slack.
 * `diag_block_kappa`: any h >= 0: S <= kappa * log 4 * rho, kappa = (h + 97/1400 + 26/21900)(t+h)/(.77616 t).
 EXACT DEFICIT for geometric grids t_i = 20 q^(i-40): the gap h = (q-1) t_{i-1} grows, and kappa <= 1 forces h <= ~.7 for every t (main term (h+.0693)(1+h/t) <= .776); so with q=1.02 the diagonal
 bound `Dg <= 0` is proved only while t_{i-1} <= 33 (h <= 2/3).  Beyond it the diagonal cell is NOT <= 0 by this method (and is genuinely false in the cell: block (x/4, x] primes sum ~ log 4/t > b rho ~ .78/t),
-so a geometric grid needs a positive diagonal bound U(i,i) = kappa - 1 from `diag_block_kappa`, or a node sequence with gap <= 2/3 (arithmetic grid: gap 1/2, fine for ALL i >= 41).
--/
+so a geometric grid needs a positive diagonal bound U(i,i) = kappa - 1 from `diag_block_kappa`, or a node sequence with gap <= 2/3 (arithmetic grid: gap 1/2, fine for ALL i >= 41). -/
 
-/-!
-# RhoProved (t3): `hrho_lo`, `hrho_hi` of parts/WayTwoRho.lean (= WayTwoWindowPrime premises) with no hypotheses
-
-Text of that file with (1) the stand-in copies of the library definitions removed (zetaEntireCompletion etc.;
-`vonMangoldtLogConst` is now the library's), (2) the local namespace PaperLib.ArithmeticFunction renamed LocalAF (no clash
-with the imported library), (3) E2Bound / MertensLimit supplied by `LibBridge.e2`, `LibBridge.mertens` (text of
-parts/LibFacts.lean).  Result: `LibBridge.hrho_lo`, `LibBridge.hrho_hi`, dependencies only propext, Classical.choice, Quot.sound.
--/
+/-! # RhoProved: `hrho_lo`, `hrho_hi` (= WayTwoWindowPrime premises) with no hypotheses -/
 
 /-! ## Part 5 of the file (new): a numeric lower bound for γ, `hrho_lo`, `hrho_hi` -/
 
@@ -180,8 +167,6 @@ theorem gamma_ge : (5771 / 10000 : ℝ) ≤ Real.eulerMascheroniConstant := by
   norm_num at h
   linarith
 
-/-- `hrho_lo`: the text of `hbr` of `parts/WayTwoClose.lean` (`t0 = 20`, `c = .77616`),
-equally the premise `hrho_lo` of `wp_window_upper*` of `parts/WayTwoWindowPrime.lean`. -/
 theorem hrho_lo (h2 : LocalAF.E2Bound) (hl : MertensPowers.MertensLimit) :
     ∀ t : ℝ, (20 : ℝ) ≤ t → (77616 / 100000 : ℝ) / t ≤ Real.log 4 * w2rho t :=
   WayTwoMertensBridge.hbr_of_mertens h2 hl
@@ -290,21 +275,17 @@ end LibBridge
 end Proved
 
 
-/-! ## NEW in t54: the diagonal cells (i,i), rows i ≥ 41 -/
 
 section L3DiagNew
 open Finset
 
-/-- text of `s42rho` of L3Wire.lean / L3RowsTail.lean. -/
 noncomputable def s42rho (n : ℕ) : ℝ :=
   ∏ p ∈ (Finset.range (n + 1)).filter Nat.Prime, (1 - 1 / (p : ℝ))
 
-/-- text of `l3N` of L3Wire.lean / L3RowsTail.lean. -/
 noncomputable def l3N (i : ℕ) : ℕ := ⌊Real.exp ((i : ℝ) / 2)⌋₊
 
 theorem w2rho_eq_s42rho (t : ℝ) : w2rho t = s42rho ⌊Real.exp t⌋₊ := rfl
 
-/-- `∑_{x<p≤y} 1/p ≤ (∑_{x<n≤y} Λ n / n) / log x`, `1 < x` (text of L3RowsTail.lean). -/
 theorem prime_sum_le_window {x y : ℝ} (hx : 1 < x) :
     ∑ p ∈ Ioc ⌊x⌋₊ ⌊y⌋₊ with p.Prime, (1 : ℝ) / p ≤
       (∑ n ∈ Ioc ⌊x⌋₊ ⌊y⌋₊, ArithmeticFunction.vonMangoldt n / (n : ℝ)) / Real.log x := by
@@ -369,8 +350,6 @@ theorem diag_block (t h : ℝ) (ht : 20 ≤ t) (h0 : 0 ≤ h) (h1 : h ≤ 2 / 3)
   rw [div_le_div_iff₀ ht0 hth]
   nlinarith
 
-/-- **ARITHMETIC GRID** (`t_i = i/2`, `N_i = l3N i`): the block sum of row `i ≥ 41` is `≤ log 4 · ρ_{N_i}`.
-This is the `hS`/`hSb` input of `l3w_diag` of L3Wire.lean (with `S = log 4 * s42rho (l3N i)` itself). -/
 theorem l3diag_arith (i : ℕ) (hi : 41 ≤ i) :
     ∑ p ∈ (Finset.Ioc (l3N (i - 1)) (l3N i)).filter Nat.Prime, (1 : ℝ) / p ≤
       Real.log 4 * s42rho (l3N i) := by
@@ -435,13 +414,6 @@ end L3DiagNew
 
 
 
-/-!
-# L3GeoDiag (task t55): discharges the named premise `GeoDiag` of parts/l3geo/L3Geo.lean
-The text above is parts/l3diag/L3Diag.lean (t54, verbatim).  The last section `L3GeoDiagNew` copies the definitions `rough`, `H`, `Dg`, `gq`, `gτ`, `gN` and the lemmas `s42rho_pos`,
-`s42rho_anti`, `l3_H_zero` of L3Geo.lean (verbatim) and proves `geo_diag_holds : GeoDiag` (statement verbatim from L3Geo.lean): on a diagonal cell `y ≤ t_i`, `M ∈ [N_{i-1}, N_i]`, `i ≥ 41`:
-`Dg M (e^y) ≤ 3/2`.  Proof: a rough `m ≤ e^y` with `e^y < 4m` is a prime `p > e^{t_{i-1}} ≥ e^20` (a composite one is `≥ (N_{i-1}+1)^2 > e^{t_i}`, `q ≤ 2`) with `p > e^{y - log 4}`, so
-`H ≤ ∑_{e^{t0} < p ≤ e^y} 1/p`, `t0 = max 20 (y - log 4)`, block width `h = y - t0 ≤ log 4`; `diag_block_kappa` gives `≤ κ log 4 ρ_{⌊e^y⌋}`, `κ = (h + 97/1400 + 26/21900) y/(.77616 t0) ≤ 2.01 ≤ 5/2`, and `ρ_{⌊e^y⌋} ≤ ρ_{⌊M⌋}`.
--/
 
 section L3GeoDiagNew
 open Finset
@@ -556,7 +528,6 @@ lemma g_log4' : Real.log 4 < 1.3863 := by
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num
   rw [h]; have := Real.log_two_lt_d9; linarith
 
-/-- NAMED PREMISE of L3Geo.lean (statement verbatim), here PROVED as `geo_diag_holds`. -/
 def GeoDiag : Prop := ∀ i : ℕ, 41 ≤ i → ∀ M y : ℝ, (gN (i - 1) : ℝ) ≤ M → M ≤ (gN i : ℝ) →
   gτ i / gq < y → y ≤ gτ i → Dg M (Real.exp y) ≤ 3 / 2
 

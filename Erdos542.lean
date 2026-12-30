@@ -1,10 +1,14 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Rat.BigOperators
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.NormNum
-import parts.R5FinalGlue
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Rat.BigOperators
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.NormNum
+public import parts.R5FinalGlue
+
+@[expose] public section
 
 namespace Erdos542
 
@@ -24,4 +28,3 @@ theorem erdos_542.variants.only_two :
 
 end Erdos542
 
-#print axioms Erdos542.erdos_542.variants.only_two

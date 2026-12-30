@@ -1,110 +1,69 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Meromorphic.Divisor
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Data.Real.Archimedean
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.NumberTheory.AbelSummation
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.NumberTheory.LSeries.RiemannZeta
-import Mathlib.NumberTheory.PrimeCounting
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Push
-import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
-import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
-import TauCeti.NumberTheory.Mertens
-import parts.R5LocalAF
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Meromorphic.Divisor
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Data.Real.Archimedean
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.NumberTheory.AbelSummation
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.NumberTheory.PrimeCounting
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Push
+public import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
+public import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
+public import TauCeti.NumberTheory.Mertens
+public import parts.R5LocalAF
+
+@[expose] public section
 
 /-!
-# R5L3GeoRatio (task t97, package P9)   module `parts.r5p9.R5L3GeoRatio`
-namespace RatioP: `geo_ratio_holds : GeoRatio` (parts/l3geo/L3GeoRatio.lean; L3Final l.3534-4347 without the LocalAF copy).
+# R5L3GeoRatio
 -/
 
 namespace RatioP
 
-/-!
-# L3GeoRatio (task t55): discharges the named premise `GeoRatio` of parts/l3geo/L3Geo.lean
-This file is parts/l3rows/L3RowsTail.lean (t52, copied verbatim: its `l3t_geo_ratio` is the ratio bound for any real window `10^5 ≤ x ≤ y`; needs PaperLib/TauCeti)
-plus the last section `L3GeoRatioFinal`, where `GeoRatio` (the same text as in L3Geo.lean, same `s42rho`) is proved: `geo_ratio_holds : GeoRatio`.
--/
-/-!
-# L3RowsTail (task t52): rows i > 40 (t > 20) of the L3 table -- the ratio bound R(i) for EVERY i ≥ 41, and what an invariant for all rows needs
-
-Standalone (Mathlib + PaperLib + TauCeti imports as L3Ratio.lean).  Text order: imports and section E1 of parts/sieveL3table/L3Ratio.lean (t46, VERBATIM; library `E2Bound`
-via `PaperLib.ArithmeticFunction.abs_vonMangoldtErrorTwo_le`), `tn`, `Nn`, `exp_half_lo`, `prime_sum_le_window`, `exp_quarter_lo`, `exp_twelve_ge`, `win_block`
-(VERBATIM, t46), `s42rho ... l3r_exp`, `l3r_Nn_eq` (VERBATIM) -- then the new part, marked `new in t52`.  No kernel computation, no PrimeBlocks table.
-
-## PROVED (leanlib_check exit=0, no gap; the printed dependency list: propext, Classical.choice, Quot.sound for every theorem below)
-* `l3_ratio_tail (i) (41 ≤ i) : s42rho (l3N (i-1)) ≤ (1 + 119/(100*i)) * s42rho (l3N i)`.  CHOSEN R(i) = 1 + 1.19/i for all i ≥ 41, i.e. `hR` of `l3_cell_up/low` (L3Cell.lean) for every
-  row i ≥ 41 (same `s42rho`, `l3N` text).  Proof: `win_block (i-7)` (block (e^{(i-1)/2}, e^{i/2}], sum 1/p ≤ (1/2 + 97/1400 + 26/1.284^(i-1))/((i-1)/2)),
-  `l3r_gen` with n = N_{i-1} ≥ 10^6 (`l3t_N_ge`), `exp x ≤ 1 + x + x²/2 + 2x³/9` (`l3r_exp`), then the real inequality `l3t_arith` (x ≤ 1.1411/(i-1), i-1 ≥ 40).
-[line with measured numbers left out]
+/-! # L3RowsTail: rows i > 40 (t > 20) of the L3 table -- the ratio bound R(i) for EVERY i ≥ 41, and what an invariant for all rows needs
 * `l3t_geo_ratio (x y) (10^5 ≤ x ≤ y) : ρ_{⌊x⌋} ≤ exp((1+1/⌊x⌋) (log(y/x) + 97/1400 + 26/√x)/log x) ρ_{⌊y⌋}`: the ratio bound for ANY real window (needed if the node
   sequence is not the half-integer lattice, see Part B).
-* `L3Row40Premise Lt Ut := ∀ j ≤ 480, L3Inv Lt Ut 40 j` (the premise: `l3w_main` of parts/l3wire/L3Wire.lean at i = 40, text of `rough/H/Dg/L3Inv` copied verbatim),
-  `L3TailRatio` (= the statement of `l3_ratio_tail` as a Prop), `l3_tail_ratio_holds : L3TailRatio`.
-NOT proved here: any invariant/induction step for the TABLE of rows > 40, the cells j > 480, the diagonal cells (i,i) for i > 40 (they need `∑_{block} 1/p ≤ b ρ_{N_i}`: the chain
-ρ_{N_i} ≥ ρ_{N_40}/∏R fails for large i since ∏_{k≤i} R_k ~ (i/40)^1.19 while ρ ~ 1/i; use the library Mertens bound `hbr_of_mertens`/`hrho_lo` of windowjoin there).
-
-## A. Float numbers for the arithmetic table (h = 1/2) continued with R_i = 1 + c/i (python, /work/build/fwd.py, not committed; row 40 = the proved table parsed from L3Rows34.lean,
-[line with measured numbers left out]
-  (a limit profile in r exists; the rows converge slowly, non-monotonically for r < 3.5).
-[line with measured numbers left out]
 ## B. Why no UNIFORM invariant was found for the arithmetic table, and what works (float)
-  The step is U_i(j) = R_i (U_{i-1}(j) + W) - W,  W = max Lm_i(j-i, j-i+1)  (R_i - 1 = c/i).  In r = j/i it reads  u(r) ≥ (1+c/i) u(r i/(i-1)) + (c/i) λ(r-1).
-  (1) no step function u works: where u(r i/(i-1)) = u(r) the condition is (c/i)(u+λ) ≤ 0;  (2) a scaled copy `g_i U_40(⌈40 j/i⌉)` of the row-40 envelope fails for the same reason
-  (U_40(k') = U_40(k) for most columns once i > 170) and the needed growth g_i/g_{i-1} ≥ 1 + (c/i) λ(r-1)/u(r) is unbounded in r (λ(r-1)/u(r) ~ 1e3..1e8 for r > 6);
-[line with measured numbers left out]
-  no margin left, and the check is over infinitely many (i, r) (not a finite kernel check).  The arithmetic grid is NOT autonomous in i; that is the obstruction.
-  WHAT WORKS IN FLOATS (not in Lean): GEOMETRIC level nodes t_i = 20 q^{i-40}, N_i = ⌊e^{t_i}⌋ and geometric height cells y ∈ (y_0 q^{m-1}, y_0 q^m] (so r_n = q^n, the row-(i-1) cell
-  of y is the cell n+1 of row i: the DP is AUTONOMOUS, F_ε, up to the one parameter ε_i = (R_i - 1) - (q - 1) = (97/1400 + 26/√x)/t_{i-1} + ... which decreases like 1/t).  Blocks (e^{t_{i-1}}, e^{t_i}]
-  are bounded by `l3t_geo_ratio` (x = e^{t_{i-1}} ≥ e^20 ≥ 10^5):  R_i - 1 = exp((1+1e-6)((q-1) t_{i-1} + 97/1400 + 26 e^{-t_{i-1}/2})/t_{i-1}) - 1.  The map F_ε is monotone in the table and in ε.
-  Float run (python /work/build/geo*.py; row 40 of the proved table mapped to the geometric cells by taking the max over the overlapping arithmetic cells; exact cells n < 0; window n ≥ n_thr):
-[line with measured numbers left out]
-  INVARIANT FOR ALL LATER ROWS (descent / closure principle): if T_L is the table of row L and S ≥ T_L satisfies F_{ε_{L+1}}(S) ≤ S (cellwise), then every later row is ≤ S
-  (induction: T_i = F_{ε_i}(T_{i-1}) ≤ F_{ε_{L+1}}(S) ≤ S, monotonicity in the table and in ε).  S = the upward closure S_{k+1} = max(S_k, F(S_k)) of T_L converges in 120-190 iterations
-[line with measured numbers left out]
-  S differs from T_L only for r > 9 (absolute increase ≤ 7e-8).  So the whole tail t > 20 needs: explicit rows 41..L (a few dozen tables of ~170 cells), ONE check F(S) ≤ S, one `l3t_geo_ratio` instance
-  with ε_{L+1} (all later ε smaller), plus the analytic decay row for r > 30 (the boundary value `U(n+1) = 0` beyond the table is an assumption of the float run; with the repeated last value instead
-  the closure diverges: the cells beyond the cap need their own decay bound, same open item as j > 480).
-  Cost in Lean: a geometric version of `l3_sub/l3_cell_up/l3_cell_low` (node sequence t_i real, cell index arithmetic with ⌈log r / log q⌉; the L3Cell proofs are generic in M but `L3Inv`/`l3N`
-  use the lattice i/2), and a bridge row 40 (arithmetic) -> level cell [N_40, N_41] geometric.  Not started.
-## Resources: leanlib_check of this file: 2 min 55 s wall (3.7 min on a loaded box), peak RSS 4.76 GB, exit=0 (E1 section and the library imports dominate; no kernel decide).
--/
+  The step is U_i(j) = R_i (U_{i-1}(j) + W) - W,  W = max Lm_i(j-i, j-i+1)  (R_i - 1 = c/i).  In r = j/i it reads  u(r) ≥ (1+c/i) u(r i/(i-1)) + (c/i) λ(r-1). -/
 
 
 open Finset
@@ -201,7 +160,6 @@ open Finset
 noncomputable section
 open Classical
 
-/-- verbatim `s42rho` of parts/sieve42/BuchstabD.lean and parts/sieve42L3/L3Cell.lean. -/
 def s42rho (n : ℕ) : ℝ :=
   ∏ p ∈ (Finset.range (n + 1)).filter Nat.Prime, (1 - 1 / (p : ℝ))
 
@@ -223,7 +181,6 @@ theorem s42rho_pos (n : ℕ) : 0 < s42rho n := by
   rw [sub_pos, div_lt_one hp0]
   linarith
 
-/-- the levels `N_i = ⌊e^{i/2}⌋` of L3Cell.lean (verbatim). -/
 def l3N (i : ℕ) : ℕ := ⌊Real.exp ((i : ℝ) / 2)⌋₊
 
 /-- `ρ_b = ρ_a ∏_{a < p ≤ b} (1 - 1/p)`. -/
@@ -317,7 +274,7 @@ theorem l3r_Nn_eq (k : ℕ) : Nn k = l3N (k + 6) := by
 
 
 
--- ===== new in t52: the ratio bound for ALL rows i ≥ 41 =====
+-- ===== the ratio bound for ALL rows i ≥ 41 =====
 
 /-- the arithmetic of the ratio: `x ≤ 1.1411/m`, `m = i - 1 ≥ 40` gives `1 + x + x²/2 + 2x³/9 ≤ 1 + 1.19/(m+1)`. -/
 theorem l3t_arith (m x : ℝ) (hm : 40 ≤ m) (hx0 : 0 ≤ x) (hx : x ≤ 11411 / (10000 * m)) :
@@ -439,8 +396,6 @@ theorem l3t_geo_ratio (x y : ℝ) (hx : 100000 ≤ x) (hxy : x ≤ y) :
   exact l3r_gen ⌊x⌋₊ ⌊y⌋₊ ⌊x⌋₊ hmono (by omega) le_rfl _ hS
 
 
--- ===== the named premise: the proved table of rows ≤ 40 (L3Wire.lean: `l3w_main`) =====
--- (copied VERBATIM from parts/l3wire/L3Wire.lean = L3Cell.lean: `rough`, `H`, `Dg`, `L3Inv`)
 
 def rough (T : ℝ) (m : ℕ) : Prop := ∀ p : ℕ, p.Prime → p ∣ m → T < (p : ℝ)
 
@@ -453,8 +408,6 @@ def L3Inv (Lt Ut : ℕ → ℕ → ℝ) (i j : ℕ) : Prop :=
   ∀ M y : ℝ, (l3N (i - 1) : ℝ) ≤ M → M ≤ (l3N i : ℝ) → ((j : ℝ) - 1) / 2 < y → y ≤ (j : ℝ) / 2 →
     Lt i j ≤ Dg M (Real.exp y) ∧ Dg M (Real.exp y) ≤ Ut i j
 
-/-- PREMISE (= `l3w_main` at `i = 40` of parts/l3wire/L3Wire.lean, for its tables `l3wL`, `l3wU`; a Prop here, so that this file stays standalone):
-the row-40 table (t = 20) is a valid bound for every column `j ≤ 480`. -/
 def L3Row40Premise (Lt Ut : ℕ → ℕ → ℝ) : Prop := ∀ j : ℕ, j ≤ 480 → L3Inv Lt Ut 40 j
 
 /-- the ratio premise `hR` of `l3_cell_up/low` for all rows `i ≥ 41` (what this file proves: `l3_ratio_tail`). -/
@@ -471,7 +424,6 @@ section L3GeoRatioFinal
 noncomputable section
 open Classical
 
-/-- (verbatim from parts/l3geo/L3Geo.lean) the ratio bound for any real window `10^5 ≤ x ≤ y`. -/
 def GeoRatio : Prop := ∀ x y : ℝ, 100000 ≤ x → x ≤ y →
   s42rho ⌊x⌋₊ ≤ Real.exp ((1 + 1 / (⌊x⌋₊ : ℝ)) *
         ((Real.log (y / x) + 97 / 1400 + 26 / Real.sqrt x) / Real.log x)) * s42rho ⌊y⌋₊

@@ -1,30 +1,26 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import parts.R5ChainStep
-import parts.R5Row2Cost
-import parts.R5T2CovD1
-import parts.R5T2DivScan
-import parts.R5Row1All
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import parts.R5ChainStep
+public import parts.R5Row2Cost
+public import parts.R5T2CovD1
+public import parts.R5T2DivScan
+public import parts.R5Row1All
+
+@[expose] public section
 
 /-!
-# R5Row2Full (task t102, package P2 part 3), module `parts.r5p2b.R5Row2Full`
-
-Text of the old parts/Row2Full.lean (old t58): every `n` with `90001 ≤ n ≤ 1000000`.
-  row2_full    : every valid `A` has `∑ 1/a ≤ 1`.
-  row2_full_lt : every valid `A` with `1 ∉ A` has `∑ 1/a < 1`.
-The 26 premises of the old text are the imported theorems (root names, same statements):
-  row2_cost_all (R5Row2Cost), cov2_d1_F1 cov2_d1_Fbeta (R5T2CovD1), cov2_d2 .. cov2_d420 (R5T2DivScan),
-  row1_all (R5Row1All; chain step `rc_chain_step_tM'` of R5ChainStep, q = 6, P = 420, T1 = 300, T2 = 1000, M = 19933,
-  C = 99995/100000, β = 99/100).  Table 2 (`W2`) is the data of R5T2Frame.
+# R5Row2Full
 -/
 
 namespace R5Row2Full

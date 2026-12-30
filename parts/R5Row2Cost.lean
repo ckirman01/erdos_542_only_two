@@ -1,27 +1,26 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.Linarith
-import parts.R5Rc
-import parts.R5T2Frame
-import parts.R5T2CostFrame
-import parts.R5T2Cost0
-import parts.R5T2Cost1
-import parts.R5T2Cost2
-import parts.R5T2Cost3
-import parts.R5T2Cost4
-import parts.R5T2Cost5
-import parts.R5T2Cost6
-import parts.R5T2Cost7
-import parts.R5T2Cost8
-import parts.R5T2CostTail
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Linarith
+public import parts.R5Rc
+public import parts.R5T2Frame
+public import parts.R5T2CostFrame
+public import parts.R5T2Cost0
+public import parts.R5T2Cost1
+public import parts.R5T2Cost2
+public import parts.R5T2Cost3
+public import parts.R5T2Cost4
+public import parts.R5T2Cost5
+public import parts.R5T2Cost6
+public import parts.R5T2Cost7
+public import parts.R5T2Cost8
+public import parts.R5T2CostTail
+
+@[expose] public section
 
 /-!
-# R5Row2Cost (task t83, package P2 part 1), module `parts.r5p2a.R5Row2Cost`
-
-TABLE 2 COST for every n >= 90001 (t = 6n), premise-free:  `row2_cost_all : ∀ n, 90001 ≤ n → rcF 6 420 W2 1 (6 * n) ≤ 99995 / 100000`.
-Joins the start value (R5T2Cost0.cost0_start_bound), the nine segments (cost0_seg_file .. cost8_seg_file, t in (540000, 1080000]: n = 90001..180000) and the
-tail `row2_cost_tail` (n >= 180001, R5T2CostTail).  Text of the old parts/Row2Cost.lean (named premises seg1..seg9, row2_cost_tail now discharged by the imports).
-`row2_cost_scan` (the scan range alone, old name) is kept.
+# R5Row2Cost
 -/
 
 open R5T2Cost in

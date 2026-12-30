@@ -1,10 +1,11 @@
-import parts.R5WinFrameB
+module
+
+public import parts.R5WinFrameB
+
+@[expose] public section
 
 /-!
-# R5WinAbel3 (task t79, package P8 of the many-file tree; module `parts.r5p8.R5WinAbel3`)
-Source: parts/abel3all/W20Abel3AllG.lean (level 1019/10000).  Imports (R5): R5WinFrame.  Exports: abel3all_hD abel3all_hD0 (statement text = old).
-Names of the other window modules: declarations shared by several old window files stand ONLY here / in R5WinFrame / R5WinSteps.
-MEASURED (lean -o, scratch tree): 76.09 s, 5507960 KB peak RSS, exit 0
+# R5WinAbel3
 -/
 
 
@@ -17,21 +18,7 @@ namespace MertensPowers
 
 open MertensS (S)
 
-/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit
-
-SOURCE of `MertensLimit`: the module TauCeti.NumberTheory.Mertens named in the task was not
-found in the local copy of the libraries (grep for tendsto_prod_primesLE_one_sub_inv_mul_log: no hit).  The
-statement is copied instead from
-  PaperLib/NumberTheory/EulerProduct/MertensProduct.lean
-  line 681, `PaperLib.tendsto_prod_prime_one_sub_one_div_mul_log` (real x, floor, Icc 1 filter Prime)
-  (there `theorem ... : Tendsto (fun x : ℝ ↦ (∏ p ∈ (Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 - 1 / (p : ℝ))) *
-   Real.log x) atTop (𝓝 (Real.exp (-Real.eulerMascheroniConstant)))`).
-Its proof there is in the same file via mertensGenProd_* (lines 170-680) and imports
-PaperLib.NumberTheory.EulerProduct.MeisselMertens (and TauCeti...NegLogOneSub), a chain that is
-NOT small: MertensProduct.lean 727 lines + MeisselMertens.lean 763 lines, which import
-TauCeti.NumberTheory.LFunctions.Mertens, TauCeti.Analysis...LogIntegral, ...NegLogOneSub,
-...SumPrimePow, ...NumberField (TauCeti sources are not on the reading disk).
--/
+/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit -/
 
 end MertensPowers
 
@@ -41,44 +28,40 @@ end PP
 
 /-! ## Part 3 of the file: a numeric upper bound for γ, and `hbr` -/
 
-/-! ## Part 4 of the file: `hbr` of `parts/WayTwoClose.lean` -/
+/-! ## Part 4 of the file: `hbr` -/
 
-/-! ## The two premises as theorems of the library (from parts/LibFacts.lean, t2) -/
+/-! ## The two premises as theorems of the library -/
 
 open Finset Chebyshev
 open Finset Chebyshev
 
--- ===== copied from parts/WayTwoWindowPrime.lean (t58) =====
 
--- ===== NEW (task t17): the window bound with the variable lower pair, t0 = 20 =====
+-- ===== the window bound with the variable lower pair, t0 = 20 =====
 
--- ===== the step function of parts/WayTwoCompare.lean (text copied verbatim) =====
 
--- ===== NEW part 4: the rational checks and the assembly =====
 
--- ===== NEW (t21): hD0 =====
+-- ===== hD0 =====
 
 /-! ## The premises from the library -/
 
--- ===== copied from parts/t97/WayTwoWindowThree.lean (t6), then new =====
 
 /-! ## upper bound for log by the artanh series -/
 
--- ===== NEW (t22): numerics of the mid window, `2 ≤ r ≤ 3` =====
+-- ===== numerics of the mid window, `2 ≤ r ≤ 3` =====
 
 section T24
 open Finset WayTwoPrimeWindow
 noncomputable section
 open Classical
 
-/-! ## new (t24): monotone cell bound for the log argument of the third layer -/
+/-! ## new: monotone cell bound for the log argument of the third layer -/
 
 end
 end T24
 
 section NEWT41
 
--- ===== NEW (t41): layer 1 in the LOG form on (3,4] =====
+-- ===== layer 1 in the LOG form on (3,4] =====
 
 section T41a
 open Finset WayTwoPrimeWindow
@@ -788,7 +771,6 @@ def sbBNodes : List (ℚ × ℚ × ℚ × ℚ × ℕ) :=
   sbBconv sbBRaw12
 
 -- `sbBNodes` is `((l0 ++ l1) ++ l2) ...`, the join gives `l0 ++ (l1 ++ ...)`. `List.append_assoc` makes the two texts equal first;
--- else nanoda finds the equality by computing (more than 9.8 GB, run 7, 2026-12-29).
 theorem sbB_chk_true : highChkSA sbBG sbBNodes sbBA = true := by
   have e : ((9600 : ℚ) / 3200) = sbBA := by norm_num [sbBA]
   have := highChkSA_join sbBG _ _ _ _ sbBchk0 sbBlast0 (highChkSA_join sbBG _ _ _ _ sbBchk1 sbBlast1 (highChkSA_join sbBG _ _ _ _ sbBchk2 sbBlast2 (highChkSA_join sbBG _ _ _ _ sbBchk3 sbBlast3 (highChkSA_join sbBG _ _ _ _ sbBchk4 sbBlast4 (highChkSA_join sbBG _ _ _ _ sbBchk5 sbBlast5 (highChkSA_join sbBG _ _ _ _ sbBchk6 sbBlast6 (highChkSA_join sbBG _ _ _ _ sbBchk7 sbBlast7 (highChkSA_join sbBG _ _ _ _ sbBchk8 sbBlast8 (highChkSA_join sbBG _ _ _ _ sbBchk9 sbBlast9 (highChkSA_join sbBG _ _ _ _ sbBchk10 sbBlast10 (highChkSA_join sbBG _ _ _ _ sbBchk11 sbBlast11 sbBchk12)))))))))))

@@ -1,42 +1,22 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Data.Nat.Cast.Field
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Data.Nat.ModEq
-import Mathlib.Data.Nat.Bitwise
-import Mathlib.Algebra.Ring.GeomSum
-import parts.R5ClaimDefs
+module
 
-/- R5Range4 (pilot t77, package P1), module parts.r5.R5Range4.  Text of the old file parts/RangeExt4.lean; the `ValidSet` block is replaced by `import parts.R5ClaimDefs` (root `ValidSet`); helpers live in `namespace R5Range4`, the exports below stand at root with the old statement text. -/
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Nat.Cast.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Data.Nat.ModEq
+public import Mathlib.Data.Nat.Bitwise
+public import Mathlib.Algebra.Ring.GeomSum
+public import parts.R5ClaimDefs
+
+@[expose] public section
+
 namespace R5Range4
-/-
-`range_ext4`: for `19954 ≤ n ≤ 31401` every valid set has sum of `1/a` at most 1 (end of file).
-PROVED RANGE: n = 19954 .. 31401 (inclusive), 32 certificates.  With `range_ext3` of
-RangeExt3.lean (15107 .. 19953) and `range_ext2` (7530 .. 15106) this gives every n in
-7530 .. 31401 (and `range_ext`: from 6018).
-Theorem names: `range_ext4` (final), `r4_all4` (the `r4_Good` form), `r4_grp<k>` (groups of at
-most 10 certificates), `r4_x<n0>` (one certificate for `n0 ≤ n ≤ n1`, a `def`).
-A finite range does not settle `claim`: every n above 31401 stays open.
-
-CHECK COST (lean_check.sh, 2 vCPU VM): about 151 s wall, peak resident memory 3.70 GB (4 GB VM).
-
-METHOD (the framework of RangeExt3.lean, prefix `r3_` renamed to `r4_`).  A certificate for
-`[n0, n1]` is a number `T` with one 8-bit digit `d_j` for each `j ∈ (h, n0]`, `h = n0 / 2`.  With
-`V = 900 n0 / 192` and `U = 192 V`, the weight is `y_j = V (192 + d_j) / j + 1` (so `y_j > U / j`);
-for `j ∈ (n0, n1]` it is `U / j + 1`.  `r4_certOK` tests: each `a` in `[2, h]` has
-`a * ∑_(a ∣ j ∈ (h, n0]) y_j ≥ U`, and `∑_(h < j ≤ n1) y_j < U`.  The weights are 32-bit digits of
-one number `W` (`r4_packT`, halving `T`).  `a ≤ C` (`C = n0 / 24`, and the total, `a = 1`) are
-tested by folding `W` modulo `2 ^ (32 a) - 1`; `a ∈ (C, h]` are summed directly (`r4_dir`).  No
-digit overflows because `(n0 - h) (447 V / h + 2) < 2 ^ 32`.  Certificates are `def`s of type
-`PLift _` so that each is kernel-checked when declared.
-
-GENERATOR (python3 with numpy and scipy, not committed).  Start at n0 = 19954; after a
-certificate for `[n0, n1]` continue with `n0 := n1 + 1`.  For each n0:
-1. LP in variables `z_j`, `j ∈ (h, n0]`, `1 ≤ z_j ≤ 1 + 255/192`: minimise `∑ z_j / j` subject
+/- 1. LP in variables `z_j`, `j ∈ (h, n0]`, `1 ≤ z_j ≤ 1 + 255/192`: minimise `∑ z_j / j` subject
    to `∑_(a ∣ j) z_j * a / j ≥ 1` for every `a ∈ [2, h]` (`linprog`, method "highs-ipm").
 2. `d_j = clip (ceil ((z_j - 1) * 192 - 0.5), 0, 255)`; compute the integer weights `y_j`.
 3. Repair: for `a = h` down to 2, while `∑ y_j < ceil (U / a)`, raise by one the digit of the
@@ -44,8 +24,7 @@ certificate for `[n0, n1]` continue with `n0 := n1 + 1`.  For each n0:
 4. Trim: for `j` ascending, lower `d_j` to the smallest value that keeps every constraint of the
    divisors of `j`.
 5. `n1` = largest with `∑ y_j + ∑_(n0 < j ≤ n1) (U / j + 1) < U`.  `T = ∑ d_j * 256 ^ (j-h-1)`.
-6. Check the inequalities above with exact integers before writing the `def`.
--/
+6. Check the inequalities above with exact integers before writing the `def`. -/
 
 
 def r4_force {α : Type} (n : ℕ) (k : ℕ → α) : α :=

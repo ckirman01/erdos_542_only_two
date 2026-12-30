@@ -1,33 +1,24 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Data.Nat.GCD.Basic
-import parts.R5Rc
-import parts.R5TailCheck
-import parts.R5T1Frame
-import parts.R5SharpTailA
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Data.Nat.GCD.Basic
+public import parts.R5Rc
+public import parts.R5TailCheck
+public import parts.R5T1Frame
+public import parts.R5SharpTailA
+
+@[expose] public section
 
 /-!
-# R5SharpTailB (task t84, package P2 part 2), module `parts.r5p2b.R5SharpTailB`
-imports: Mathlib, `parts.r5.R5Rc` (rcF), `parts.r5tc.R5TailCheck` (R5TC.Dq, odd_series, log_ratio_bound), `parts.r5.R5T1Frame` (table 1: tableRanges rangeVal rowOf W Wq,
-root names), `parts.r5p2b.R5SharpTailA` (sharp_tail_rcF).
-
-Text of parts/SharpTailB.lean (t4): sharp tail of table 1, d = 1, the two numeric bounds.  Exports at root (old statements, the premise `sharp_tail_rcF` DROPPED:
-it is proved by R5SharpTailA):
-  theorem F1_upper (t : ℕ) (ht : 540006 ≤ t) : rcF 6 420 Wq 1 t ≤ 99808 / 100000
-  theorem F1_lower (t : ℕ) (ht : 40000 ≤ t) : 979 / 1000 ≤ rcF 6 420 Wq 1 t
-NOT copied: `odd_series log_ratio_bound` (R5TC), the data `tableRanges rangeVal rowOf W Wq` (R5T1Frame; the old text is character for character the same, checked),
-`rcF` (R5Rc), `Dq` (R5TC).  Everything else (pass1 pass2 bridge Dn Cn Tn Bn Rn e1t e2t the ten kernel block checks, cc lgl lge Smin Smax num_up num_lo, log bounds,
-rows_end Wq_zero, BB RR mm bridge_h E1_le E2_le table1_abs) is in `namespace R5SharpTailB`.
-METHOD (old header): integer numerators of the 55 step weights, one pass over the period 420 gives Tn, Bn, Rn; the kernel checks E1 ≤ 535, E2 ≤ 882000 in 5 blocks of 11
-values of h; log h by the odd series of `log_ratio_bound` with 6 terms; num_up: L + 535/540006 + 882000/540006² ≤ 99808/100000, num_lo: 979/1000 ≤ L - 535/40000 - 882000/40000².
-MEASURED (scratch tree, `lean --root=/work/build/tree -o`, 2 vCPU / 6 GiB box): 56 s wall, 4.34 GB peak RSS, exit 0, no unproved goal (old SharpTailB 61 s, 4.4 GB).
+# R5SharpTailB
 -/
 
 open Finset
@@ -374,10 +365,7 @@ theorem E2_le : (∑ h ∈ Icc 6 60, ((h : ℕ) : ℚ) ^ 2 * (3 * |cc h| / 8 + 2
   push_cast at h2
   linarith
 
-/-! ### the two-sided estimate for table 1 and the two targets
-
-`sharp_tail_rcF` is `R5SharpTailA.sharp_tail_rcF` (the old file took it as a premise); only `rcF` and `Dq` are used.
--/
+/-! ### the two-sided estimate for table 1 and the two targets -/
 
 theorem table1_abs
     (t : ℕ) (ht : 240 ≤ t) :
@@ -431,10 +419,8 @@ theorem F1_lower
 
 end R5SharpTailB
 
-/-- upper bound of `F_1` of table 1 (old `F1_upper` of parts/SharpTailB.lean, premise `sharp_tail_rcF` now proved by R5SharpTailA) -/
 theorem F1_upper (t : ℕ) (ht : 540006 ≤ t) : rcF 6 420 Wq 1 t ≤ 99808 / 100000 :=
   R5SharpTailB.F1_upper t ht
 
-/-- lower bound of `F_1` of table 1 (old `F1_lower`) -/
 theorem F1_lower (t : ℕ) (ht : 40000 ≤ t) : 979 / 1000 ≤ rcF 6 420 Wq 1 t :=
   R5SharpTailB.F1_lower t ht

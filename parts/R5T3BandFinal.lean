@@ -1,35 +1,32 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import parts.R5Rc
-import parts.R5T3Frame
-import parts.R5T3BandFrame
-import parts.R5T3Band0
-import parts.R5T3Band1
-import parts.R5T3Band2
-import parts.R5T3Band3
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5Rc
+public import parts.R5T3Frame
+public import parts.R5T3BandFrame
+public import parts.R5T3Band0
+public import parts.R5T3Band1
+public import parts.R5T3Band2
+public import parts.R5T3Band3
+
+@[expose] public section
 
 /-!
-# R5T3BandFinal (task t81, package P3 part 1), module `parts.r5p3a.R5T3BandFinal`   imports R5T3BandFrame, R5T3Band0 .. R5T3Band3
-
-`row3_band` : the old theorem of parts/bandt3/Final.lean, statement text unchanged (premises h0..h3 are the statements of `band0_first_file`, `band1_seg_file`,
-`band2_seg_file`, `band3_seg_file`; `Seg` is `R5T3Band.Seg`, see `open R5T3Band in`).
-`row3_band_free` : the same conclusion without premises, the four band modules applied:
-  ∀ t, 6000006 ≤ t → t ≤ 18000000 → rcF 6 420 W3b 1 t ≤ 659 / 100000 - 400 / (t : ℚ).
-Band table (12 blocks of 32 windows, t = 6000001 .. 18000000): block file ranges: Band0 (6000000, 7702941], Band1 (7702941, 10030624], Band2 (10030624, 13368893],
-Band3 (13368893, 18000000].
+# R5T3BandFinal
 -/
 
 open R5T3Band in

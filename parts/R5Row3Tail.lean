@@ -1,39 +1,31 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Data.Nat.GCD.Basic
-import parts.R5Rc
-import parts.R5TailCheck
-import parts.R5T3Frame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Data.Nat.GCD.Basic
+public import parts.R5Rc
+public import parts.R5TailCheck
+public import parts.R5T3Frame
+
+@[expose] public section
 
 /-!
-# R5Row3Tail (task t81, package P3 part 1), module `parts.r5p3a.R5Row3Tail`   imports R5Rc, R5TailCheck, R5T3Frame (+ Mathlib)
-
-Text of parts/Row3Tail.lean without its copies: the sharp tail (odd_series .. sharp_tail_rcF, `Dq`) is `R5TC.*` of R5TailCheck, the data / `W3` / `W3s` / `W3b` come from
-R5T3Frame, `rcF` from R5Rc.  EXPORTS (root names, statement text unchanged): `row3_split`, `row3_band_nonneg`, `row3_small_upper`, `row3_small_lower`, `row3_F1_lower`.
-Everything else is in namespace `R5Row3Tail` (pass1 pass2 bridge r3Wn Dn sumL Cn Tn Bn Rn e1t e2t cc BB RR mm lrl lre incLo incHi LoQ HiQ loh hih Smin Smax row3_abs ...).
-Old header of Row3Tail:
-# Row3Tail (t19): table 3, d = 1: two-sided bound for the small part of F_1, and F_1 >= 951/1000.
-
-Compiles alone (Mathlib only).  PROVED, with `W3 g t = rt3W g t / 100000` (data of parts/RelaxedTable3.lean),
-`W3s` = W3 cut to t <= 60, `W3b` = the rest, `rcF` as in parts/RelaxedCover.lean:
+# R5Row3Tail
+# Row3Tail: table 3, d = 1: two-sided bound for the small part of F_1, and F_1 >= 951/1000.
+Compiles alone (Mathlib only).  PROVED, with `W3 g t = rt3W g t / 100000` (data),
+`W3s` = W3 cut to t <= 60, `W3b` = the rest, `rcF`:
  * `row3_split`        : rcF 6 420 W3 1 t = rcF 6 420 W3s 1 t + rcF 6 420 W3b 1 t
  * `row3_band_nonneg`  : 0 <= rcF 6 420 W3b 1 t
  * `row3_small_upper`  : 25200 <= t -> rcF 6 420 W3s 1 t <= 99336/100000 + 400/t
  * `row3_small_lower`  : 25200 <= t -> 99335/100000 - 400/t <= rcF 6 420 W3s 1 t
  * `row3_F1_lower`     : 25200 <= t -> 951/1000 <= rcF 6 420 W3 1 t
-
-METHOD.  `sharp_tail_rcF` (copied from parts/SharpTailA.lean) with q = 6, P = 420, Hm = 60, d = 1, table W3s:
-55 step ends h = 6..60.  Loops `pass1`, `pass2`, `bridge` as in parts/SharpTailB.lean; log bounds as in
-parts/t2costtail/Row2CostTail.lean.  Numbers: L = 0.9933572407, E1 = 365.33, E2 = 630310; used E1 <= 366,
-E2 <= 631000 (so E1/t + E2/t^2 <= 400/t).  Kernel sums run in blocks of 11 values of h.
-NOT here: the tail bound for the whole table (423 step ends).
 -/
 
 open Finset
@@ -59,7 +51,7 @@ theorem row3_band_nonneg (t : ℕ) : 0 ≤ rcF 6 420 W3b 1 t := by
 
 namespace R5Row3Tail
 
-/-! ### loops over one period, with soundness (as in parts/SharpTailB.lean) -/
+/-! ### loops over one period, with soundness (as) -/
 
 def pass1 (D : ℕ → ℤ) (C : ℤ) (n : ℕ) : ℤ × ℤ :=
   (List.range n).foldl (fun st j => (st.1 + (420 * D (j + 1) - C), st.2 + st.1)) (0, 0)
@@ -282,7 +274,7 @@ theorem E2_le : (∑ h ∈ Icc 6 60, ((h : ℕ) : ℚ) ^ 2 * (3 * |cc h| / 8 + 2
   push_cast at h2
   linarith
 
-/-! ### rational bounds for `log h` (8 odd-series terms per step, as in parts/t2costtail/Row2CostTail.lean) -/
+/-! ### rational bounds for `log h` (8 odd-series terms per step) -/
 
 def lrl (a b : ℕ) : ℚ := 2 * ∑ i ∈ range 8, (((b : ℚ) - a) / (b + a)) ^ (2 * i + 1) / (2 * i + 1)
 def lre (a b : ℕ) : ℚ := 2 * (((b : ℚ) - a) / (b + a)) ^ 17 / (1 - ((b : ℚ) - a) / (b + a))

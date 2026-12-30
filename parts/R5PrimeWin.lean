@@ -1,24 +1,20 @@
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.AbelSummation
-import Mathlib.Analysis.SpecialFunctions.Stirling
-import Mathlib.Analysis.SpecialFunctions.Log.Monotone
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Real.Pi.Bounds
+module
+
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.AbelSummation
+public import Mathlib.Analysis.SpecialFunctions.Stirling
+public import Mathlib.Analysis.SpecialFunctions.Log.Monotone
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Real.Pi.Bounds
+
+@[expose] public section
 
 /-!
-# R5PrimeWin (task t80, package P5)   module `parts.r5p5.R5PrimeWin`   Mathlib only (no parts import)
-Source: parts/ThetaBounds.lean (t55), text unchanged (namespace `ThetaBounds`: Chebyshev bounds for θ and primes in windows, 620 l).
-EXPORT (root): `sum_inv_primes_window`, with the text of the premise `hw` of T4bAssembly (explicit binders; `ThetaBounds.sum_inv_primes_window`
-has implicit ones): a one-line wrapper at the end of the file.
-MEASURED: wall 10.2 s, peak RSS 3,437,268 KB.
-Original header of ThetaBounds.lean follows.
+# R5PrimeWin
 -/
-/-!
-# Chebyshev bounds for θ, and primes in intervals (task t55).  Self-contained.
-
+/-! # Chebyshev bounds for θ, and primes in intervals.  Self-contained.
 The method is Chebyshev's combination `⌊x⌋!⌊x/30⌋! / (⌊x/2⌋!⌊x/3⌋!⌊x/5⌋!)`; the layout of
 steps follows `QL/Num/Prime/Between.lean` (Anthropic, Apache 2.0), written again here.
-
 ## Proved (namespace `ThetaBounds`), `A = log 2/2 + log 3/3 + log 5/5 - log 30/30 ∈ [0.92129, 0.921293]`
 Chebyshev functions:
 * `cheb_bounds`     y ≥ 30    : |cheb y - A y| ≤ (5/2) log y
@@ -35,12 +31,10 @@ Primes (sums are `∑ q ∈ Ioc ⌊·⌋₊ ⌊·⌋₊ with q.Prime, 1/q` in �
     `sum_inv_primes_window`  1 ≤ u ≤ v, n/v ≥ 16100 :
         0.9 log (0.9 v / (1.12 u)) / log n ≤ ∑_{n/v<q≤n/u} 1/q
     `sum_inv_primes_half`    n ≥ 32200 : 0.42 / log n ≤ ∑_{n/2<q≤n} 1/q      (c₂ = 0.42)
-
 ## Only measured or classical, NOT proved here
 The truth is θ x ~ x, so θ x - θ (x/2) ~ x/2 (proved: 0.34), and
 `∑_{n/2<q≤n} 1/q ~ log 2 / log n = 0.693…/ log n` (proved: 0.42).
-The window bound has `0.9 log(0.804 v/u)`; the truth is `log (v/u)`.  It says nothing if v/u ≤ 1.245.
--/
+The window bound has `0.9 log(0.804 v/u)`; the truth is `log (v/u)`.  It says nothing if v/u ≤ 1.245. -/
 
 open Finset Real MeasureTheory Chebyshev
 open ArithmeticFunction (vonMangoldt)
@@ -627,7 +621,6 @@ theorem sum_inv_primes_half {n : ℕ} (hn : 32200 ≤ n) :
 
 end ThetaBounds
 
-/-- the prime-sum window (text of the premise `hw` of `t4b_claim_range`) -/
 theorem sum_inv_primes_window : ∀ (n : ℕ) (u v : ℝ), 1 ≤ u → u ≤ v → 16100 ≤ (n : ℝ) / v →
     0.9 * Real.log (0.9 * v / (1.12 * u)) / Real.log n ≤
       ∑ q ∈ Finset.Ioc ⌊(n : ℝ) / v⌋₊ ⌊(n : ℝ) / u⌋₊ with q.Prime, (1 : ℝ) / q :=

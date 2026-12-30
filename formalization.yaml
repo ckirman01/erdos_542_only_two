@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős problem 542: the only two lcm-free sets with reciprocal sum greater than 1"
+  description: >-
+    Let A be a set of integers in {1, ..., n} such that any two distinct members have least common
+    multiple greater than n. If the sum of 1/a over A is greater than 1, then A is {2, 3, 5} or
+    {3, 4, 5, 7, 11}. This is a conjecture of Erdős, Schinzel and Szekeres, listed with Erdős problem 542.
+    The theorem holds for every n and has no other hypothesis.
+  authors:
+    - "Cem Kırman"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Cem Kırman"
+
+classification:
+  arxiv: ["math.NT", "math.CO"]
+  msc2020: ["11B75", "11N25", "11N36"]
+
+sources:
+  - title: "Reciprocal sums under a least common multiple constraint: Two refinements of Erdős Problem 542"
+    authors:
+      - "Huan He"
+      - "Yinghui Yang"
+    id: "https://doi.org/10.5281/zenodo.25392123"
+    type: "paper"
+    relationship: "adapts"
+    note: >-
+      Preprint of 18 December 2026, not peer reviewed. It claims the same result with computer help. The
+      Lean proof follows its plan, and the numbers in the tables come from it. The Lean files prove
+      everything they use about these numbers. Some steps for large n are different.
+    author_endorsement: "not-contacted"
+  - title: "Erdős problem 542"
+    contributors:
+      - name: "Paul Erdős"
+        role: "problem-proposer"
+    id: "https://www.erdosproblems.com/542"
+    type: "other"
+    relationship: "background"
+    note: "The page of the problem. The conjecture is due to Erdős, Schinzel and Szekeres."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/542.lean"
+    relationship: "other"
+    note: "The definition IsLcmFree and the statement of the theorem are those of this file, where the statement has no proof."
+  - id: "https://github.com/lefttosolve2/open-math-agents"
+    relationship: "independent"
+    note: "Accepted a full Lean proof of the same statement on 26 December 2026, before this one was complete. It was not used and not checked here."
+  - id: "https://github.com/rolottr/erdos-542-lcm-reciprocal-sum"
+    relationship: "independent"
+    note: "Proves partial cases (min A ≤ 6, and n ≤ 200) of this statement and other results of problem 542. It was not used."
+
+status:
+  scope: >-
+    The full conjecture for every n. Three ranges are proved apart and joined: n up to 17640000, then up
+    to 2^96, then all greater n. The other questions of problem 542 are not part of this project.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.6", "Claude Sonnet 5.6", "Claude Opus 5.5"]
+      framework: "A private multi-agent system: a planner gives tasks to workers, and Lean checks each result"
+      tool_setup: >-
+        AI agents wrote all the Lean code. Planner: Claude Opus 5.6. Workers and judge: Claude Sonnet 5.6.
+        An assistant (Claude Opus 5.6, at times Opus 5.5) prepared the runs and sent hints and tables.
+      cost:
+        wall_time: "4 days and 3 hours, 23 to 28 December 2026, with agents at work for 75 hours"
+        spend_usd: "subscription-based"
+        hardware: "one local machine"
+  spend_usd: "subscription-based"
+  notes: "Cem Kırman chose the problem, and started and directed the work. AI agents found the Lean proofs and wrote the documentation."
+
+fidelity:
+  divergences: "None known in the statement. The proof does not follow the preprint in every step."
+
+review:
+  status: "unchecked"
+  notes: "Lean kernels checked the proof. No expert has reviewed the mathematics or the text."
+
+alignment:
+  namespace: "Erdos542"
+  statements:
+    - source: "The conjecture of Erdős, Schinzel and Szekeres (Erdős problem 542)"
+      lean: "Erdos542.erdos_542.variants.only_two"
+      module: "Erdos542"
+      status: "proved"
+      note: "Same definition and statement as in formal-conjectures. The sum is over the real numbers."
+
+acknowledgements: "Mathlib, Tau Ceti, and PaperLib (google-deepmind/formal-papers), which has the bounds for prime numbers."

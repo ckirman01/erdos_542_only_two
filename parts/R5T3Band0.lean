@@ -1,27 +1,28 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import parts.R5Rc
-import parts.R5T3Frame
-import parts.R5T3BandFrame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5Rc
+public import parts.R5T3Frame
+public import parts.R5T3BandFrame
+
+@[expose] public section
 
 /-!
-# R5T3Band0 (task t81, package P3 part 1), module `parts.r5p3a.R5T3Band0`   imports R5Rc, R5T3Frame, R5T3BandFrame
-
-start_val, start_bound, blocks 0-2 (t in (6000000, 7702941]), `band0_first_file` (old `first_file`: the segment theorem with the start value proved).  Text of parts/bandt3/Start.lean l.789-820 (its frame copy is `R5T3BandFrame`, namespace `R5T3Band`).  Internal names are in namespace `R5T3Band0`;
-the export `band0_first_file` is a root theorem (`open R5T3Band` gives the text `Seg ..`).
+# R5T3Band0
 -/
 
 namespace R5T3Band0

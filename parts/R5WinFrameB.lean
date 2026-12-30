@@ -1,10 +1,11 @@
-import parts.R5WinFrame
+module
+
+public import parts.R5WinFrame
+
+@[expose] public section
 
 /-!
-# R5WinFrameB (task t79, package P8 of the many-file tree; module `parts.r5p8.R5WinFrameB`)
-Source: parts/abel3all/W20Abel3AllG.lean, the declarations shared only by W20Abel3AllG / W20Abel4HD (layer 3 of (3,4], Abel3.sbp_*, w3_*) and by W20Abel3AllG / W20AbelHD (log-form first layer: L1, whBup3L, midValA).  Imports (R5): R5WinFrame.  Exports: none (frame).
-Names of the other window modules: declarations shared by several old window files stand ONLY here / in R5WinFrame / R5WinSteps.
-MEASURED (lean -o, scratch tree): 31.06 s, 5019372 KB peak RSS, exit 0
+# R5WinFrameB
 -/
 
 
@@ -17,21 +18,7 @@ namespace MertensPowers
 
 open MertensS (S)
 
-/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit
-
-SOURCE of `MertensLimit`: the module TauCeti.NumberTheory.Mertens named in the task was not
-found in the local copy of the libraries (grep for tendsto_prod_primesLE_one_sub_inv_mul_log: no hit).  The
-statement is copied instead from
-  PaperLib/NumberTheory/EulerProduct/MertensProduct.lean
-  line 681, `PaperLib.tendsto_prod_prime_one_sub_one_div_mul_log` (real x, floor, Icc 1 filter Prime)
-  (there `theorem ... : Tendsto (fun x : ℝ ↦ (∏ p ∈ (Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 - 1 / (p : ℝ))) *
-   Real.log x) atTop (𝓝 (Real.exp (-Real.eulerMascheroniConstant)))`).
-Its proof there is in the same file via mertensGenProd_* (lines 170-680) and imports
-PaperLib.NumberTheory.EulerProduct.MeisselMertens (and TauCeti...NegLogOneSub), a chain that is
-NOT small: MertensProduct.lean 727 lines + MeisselMertens.lean 763 lines, which import
-TauCeti.NumberTheory.LFunctions.Mertens, TauCeti.Analysis...LogIntegral, ...NegLogOneSub,
-...SumPrimePow, ...NumberField (TauCeti sources are not on the reading disk).
--/
+/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit -/
 
 end MertensPowers
 
@@ -41,30 +28,26 @@ end PP
 
 /-! ## Part 3 of the file: a numeric upper bound for γ, and `hbr` -/
 
-/-! ## Part 4 of the file: `hbr` of `parts/WayTwoClose.lean` -/
+/-! ## Part 4 of the file: `hbr` -/
 
-/-! ## The two premises as theorems of the library (from parts/LibFacts.lean, t2) -/
+/-! ## The two premises as theorems of the library -/
 
 open Finset Chebyshev
 open Finset Chebyshev
 
--- ===== copied from parts/WayTwoWindowPrime.lean (t58) =====
 
--- ===== NEW (task t17): the window bound with the variable lower pair, t0 = 20 =====
+-- ===== the window bound with the variable lower pair, t0 = 20 =====
 
--- ===== the step function of parts/WayTwoCompare.lean (text copied verbatim) =====
 
--- ===== NEW part 4: the rational checks and the assembly =====
 
--- ===== NEW (t21): hD0 =====
+-- ===== hD0 =====
 
 /-! ## The premises from the library -/
 
--- ===== copied from parts/t97/WayTwoWindowThree.lean (t6), then new =====
 
 /-! ## upper bound for log by the artanh series -/
 
--- ===== NEW (t22): numerics of the mid window, `2 ≤ r ≤ 3` =====
+-- ===== numerics of the mid window, `2 ≤ r ≤ 3` =====
 
 section T24
 open Finset WayTwoPrimeWindow
@@ -445,7 +428,7 @@ theorem w3Mfun3_nonneg {A1 A2 c0 z lo hi : ℝ} (hb : 0 < Real.log 4) (hlo : 0 <
   have h6 : 0 ≤ Real.exp (-lo) * (c0 / (z - Real.log 4 - 2 * hi)) := by positivity
   have := mul_nonneg this hl
   linarith
-/-! ## new (t24): monotone cell bound for the log argument of the third layer -/
+/-! ## new: monotone cell bound for the log argument of the third layer -/
 
 theorem q_t20 {ρ L m Mu r b t : ℝ} (ht : 20 ≤ t) (hb0 : 0 < b) (hρ : 0 < ρ) (hL0 : 0 < L)
     (hd20 : 0 < ρ * 20 - 2 * b) (hm0 : 0 ≤ r + Mu - 4 * L) (hρd : ρ = r - Mu) (hmd : m = r - 2 * L) :
@@ -704,9 +687,6 @@ theorem sbp_aux (S Bd : ℕ → ℝ) (n : ℕ) :
       Finset.sum_range_succ (fun i => (Bd i - Bd (i + 1)) * ∑ j ∈ range (i + 1), S j) n, e1]
     ring
 
-/-- the layer-3 summation by parts of this task, abstract form: `S i ≥ 0` the cell sums, `m i ≤ Bd i` the cell bounds,
-`Bd` nonincreasing with `Bd N = 0` (take `Bd i = max_{j ≥ i} m_j`), `τ i` an upper bound of the cumulative sum `∑_{j ≤ i} S j`.
-ONE theta penalty (inside `τ`) instead of one per cell. -/
 theorem sbp_bound (S m Bd τ : ℕ → ℝ) (N : ℕ) (hS : ∀ i, 0 ≤ S i) (hmB : ∀ i < N, m i ≤ Bd i)
     (hBd : ∀ i < N, Bd (i + 1) ≤ Bd i) (hBN : Bd N = 0)
     (hτ : ∀ i < N, ∑ j ∈ range (i + 1), S j ≤ τ i) :
@@ -1028,7 +1008,7 @@ end T34b
 
 section NEWT41
 
--- ===== NEW (t41): layer 1 in the LOG form on (3,4] =====
+-- ===== layer 1 in the LOG form on (3,4] =====
 /-- the log-form first layer, bounded in `t`: `L1 bu a = (bu/a) (1 + y/2 + y^2/3 + y^3/4 + y^4/(1-y))`, `y = bu/(20 a)`. -/
 noncomputable def L1 (bu a : ℝ) : ℝ :=
   (bu / a) * (1 + bu / (20 * a) / 2 + (bu / (20 * a)) ^ 2 / 3 + (bu / (20 * a)) ^ 3 / 4 +

@@ -1,10 +1,11 @@
-import parts.R5WinSteps
+module
+
+public import parts.R5WinSteps
+
+@[expose] public section
 
 /-!
-# R5WinLow (task t79, package P8 of the many-file tree; module `parts.r5p8.R5WinLow`)
-Source: parts/w20low/W20LowHD2.lean.  Imports (R5): R5WinSteps.  Exports: w20low_hD2 (statement text = old).
-Names of the other window modules: declarations shared by several old window files stand ONLY here / in R5WinFrame / R5WinSteps.
-MEASURED (lean -o, scratch tree): 41.42 s, 5042908 KB peak RSS, exit 0
+# R5WinLow
 -/
 
 
@@ -17,21 +18,7 @@ namespace MertensPowers
 
 open MertensS (S)
 
-/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit
-
-SOURCE of `MertensLimit`: the module TauCeti.NumberTheory.Mertens named in the task was not
-found in the local copy of the libraries (grep for tendsto_prod_primesLE_one_sub_inv_mul_log: no hit).  The
-statement is copied instead from
-  PaperLib/NumberTheory/EulerProduct/MertensProduct.lean
-  line 681, `PaperLib.tendsto_prod_prime_one_sub_one_div_mul_log` (real x, floor, Icc 1 filter Prime)
-  (there `theorem ... : Tendsto (fun x : ℝ ↦ (∏ p ∈ (Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 - 1 / (p : ℝ))) *
-   Real.log x) atTop (𝓝 (Real.exp (-Real.eulerMascheroniConstant)))`).
-Its proof there is in the same file via mertensGenProd_* (lines 170-680) and imports
-PaperLib.NumberTheory.EulerProduct.MeisselMertens (and TauCeti...NegLogOneSub), a chain that is
-NOT small: MertensProduct.lean 727 lines + MeisselMertens.lean 763 lines, which import
-TauCeti.NumberTheory.LFunctions.Mertens, TauCeti.Analysis...LogIntegral, ...NegLogOneSub,
-...SumPrimePow, ...NumberField (TauCeti sources are not on the reading disk).
--/
+/-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit -/
 
 end MertensPowers
 
@@ -41,7 +28,7 @@ end PP
 
 /-! ## Part 3 of the file: a numeric upper bound for γ, and `hbr` -/
 
-/-! ## Part 4 of the file: `hbr` of `parts/WayTwoClose.lean` -/
+/-! ## Part 4 of the file: `hbr` -/
 
 /-! ## Part 5 of the file (new): a numeric lower bound for γ, `hrho_lo`, `hrho_hi` -/
 
@@ -139,8 +126,6 @@ theorem gamma_ge : (5771 / 10000 : ℝ) ≤ Real.eulerMascheroniConstant := by
   norm_num at h
   linarith
 
-/-- `hrho_lo`: the text of `hbr` of `parts/WayTwoClose.lean` (`t0 = 20`, `c = .77616`),
-equally the premise `hrho_lo` of `wp_window_upper*` of `parts/WayTwoWindowPrime.lean`. -/
 theorem hrho_lo (h2 : LocalAF.E2Bound) (hl : MertensPowers.MertensLimit) :
     ∀ t : ℝ, (20 : ℝ) ≤ t → (77616 / 100000 : ℝ) / t ≤ Real.log 4 * w2rho t :=
   WayTwoMertensBridge.hbr_of_mertens h2 hl
@@ -235,7 +220,7 @@ end WayTwoRho
 
 end Rho
 
-/-! ## The two premises as theorems of the library (from parts/LibFacts.lean, t2) -/
+/-! ## The two premises as theorems of the library -/
 
 section Proved
 open Filter
@@ -254,14 +239,12 @@ theorem hrho_hi : ∀ t : ℝ, (20 : ℝ) ≤ t → Real.log 4 * w2rho t ≤ (78
 end LibBridge
 end Proved
 
--- ===== text of parts/LibFacts.lean (t2), lines 28-272 =====
 section LibFactsCopy
 open Filter
 open scoped Topology
 
 namespace LibFacts
 
-/-- statement of `Complex.psi_div_x_sub_one_le` (PsiMasterBound.lean:610), as a Prop (helper for the theta step). -/
 def PsiMaster : Prop :=
   ∀ x η T1 : ℝ, Real.exp 10 ≤ x → 0 < η → η ≤ 1 / 50 → 671 < T1 →
     let L := Real.log x
@@ -454,10 +437,7 @@ theorem theta_le_psi_bound {x c : ℝ} (hx : 0 < x) (h : Chebyshev.psi x / x - 1
     linarith
   exact (Chebyshev.theta_le_psi x).trans h1
 
-/-! ## The hypotheses of run 3, as theorems -/
 
-/-- `E2Bound` of run 3 (MertensE1.lean l. 269, WayTwoMertensBridge.lean l. 260), literally the statement of
-`PaperLib.ArithmeticFunction.abs_vonMangoldtErrorTwo_le`. -/
 def E2Bound : Prop :=
   ∀ {y : ℝ}, 10 ≤ y →
     |PaperLib.ArithmeticFunction.vonMangoldtErrorTwo PaperLib.ArithmeticFunction.vonMangoldtLogConst y| ≤
@@ -466,7 +446,6 @@ def E2Bound : Prop :=
 theorem e2Bound : E2Bound := fun {_} hy =>
   PaperLib.ArithmeticFunction.abs_vonMangoldtErrorTwo_le hy
 
-/-- `MertensLimit` of run 3 (MertensPowers.lean l. 332, WayTwoMertensBridge.lean l. 1152). -/
 def MertensLimit : Prop :=
   Tendsto (fun x : ℝ ↦
       (∏ p ∈ (Finset.Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 - 1 / (p : ℝ))) * Real.log x)
@@ -484,11 +463,9 @@ theorem mertensLimit : MertensLimit := by
   rw [this]
   simp [one_div]
 
-/-- hL of the second way (WayTwoPrimeWindow.lean l. 372). -/
 theorem thetaL : ∀ x : ℝ, 750000 ≤ x → x * (1 - 1 / (2 * Real.log x)) ≤ Chebyshev.theta x :=
   fun _ hx => ExplicitPrimeAbundancy.theta_ge_rosser_schoenfeld hx
 
-/-- hU of the second way (WayTwoPrimeWindow.lean l. 373). -/
 theorem thetaU : ∀ x : ℝ, Real.exp (93 / 5) ≤ x → Chebyshev.theta x ≤ 10272 / 10000 * x := by
   intro x hx
   have hx0 : 0 < x := lt_of_lt_of_le (Real.exp_pos _) hx
@@ -498,11 +475,9 @@ theorem thetaU : ∀ x : ℝ, Real.exp (93 / 5) ≤ x → Chebyshev.theta x ≤ 
 end LibFacts
 end LibFactsCopy
 
--- ===== text of parts/WayTwoWindowPrime.lean (t58), lines 45-568; its w2rho def (identical text) is the one above =====
 section WindowPrimeCopy
 open Finset
 
--- ===== definitions copied verbatim from parts/WayTwoClose.lean =====
 
 /-- (2) upper bound for `H` on the prime layer `t ≤ z ≤ 2t`; `s = max t (z - log 4)`. -/
 theorem wp_H_upper {t z A1 A2 y0 : ℝ} (ht : 0 < t) (htz : t ≤ z) (hz2 : z ≤ 2 * t)
@@ -693,7 +668,7 @@ theorem wp_window_lower {t r A1 A2 y0 c' : ℝ} (ht : 0 < t) (hr1 : 1 ≤ r)
   linarith
 end WindowPrimeCopy
 
-/-! ## The join (new, t10) -/
+/-! ## The join -/
 
 section WindowJoin
 open Real
@@ -766,13 +741,11 @@ theorem wj_window_lower {t r : ℝ} (ht : 20 ≤ t) (hr1 : 1 ≤ r)
 
 end WindowJoin
 open Finset
--- ===== from parts/t96/WindowLow2Full.lean (t96): Buchstab decomposition =====
--- ===== from t96: Abel summation with smooth weights, wl_prime_log =====
 
 namespace WayTwoPrimeWindow
 open Chebyshev
 
-/-- NEW (t96): the prime window in LOG form.  For `0 < a ≤ m` and theta bounds on `[exp a, exp m]`:
+/-- the prime window in LOG form.  For `0 < a ≤ m` and theta bounds on `[exp a, exp m]`:
 `A1 log(m/a) - (A2 - A1)/a ≤ ∑_{exp a < p ≤ exp m} 1/p`  (Abel summation with weight `1/(u log u)`). -/
 theorem wl_prime_log {a m A1 A2 : ℝ} (ha : 0 < a) (ham : a ≤ m)
     (hθ : ∀ u : ℝ, Real.exp a ≤ u → u ≤ Real.exp m → A1 * u ≤ θ u ∧ θ u ≤ A2 * u) :
@@ -996,7 +969,6 @@ theorem wl_H_lower {t z A1 A2 y0 A1P A2P yP : ℝ} (ht : 3 ≤ t) (hz2 : 2 * t +
 
 end
 end WayTwoWindowLow2
--- ===== from t96: lower layers =====
 section WayTwoWindowLow2b
 open Finset WayTwoPrimeWindow
 
@@ -1024,8 +996,6 @@ theorem wl_D_lower {t z A1 A2 y0 A1P A2P yP c' : ℝ} (ht : 3 ≤ t) (hz2 : 2 * 
   unfold w2D
   linarith
 
-/-- `hD2` of `w2_close` (verbatim conclusion) for `2 < r ≤ rmax`, from the numeric premise `hf` on the closed form
-`wlBlo` (a plain real inequality in `t, r`) and the theta premises. -/
 theorem wl_hD2 {A1P A2P yP A1 A2 y0 c' t0 C0 rmax : ℝ} (f : ℝ → ℝ) (ht0 : 3 ≤ t0)
     (hc0 : 0 ≤ A1 * Real.log 4 - (A2 - A1)) (hy0 : y0 ≤ Real.exp t0)
     (hth : ∀ y : ℝ, y0 ≤ y → A1 * y ≤ Chebyshev.theta y ∧ Chebyshev.theta y ≤ A2 * y)
@@ -1087,7 +1057,6 @@ theorem wl_A {t r b bl A1P : ℝ} (ht : 20 ≤ t) (hr : 0 < r) (hbl0 : 0 < bl) (
 -- ===== New in t25 =====
 open Classical
 
-/-! ## New in t25 (w20low): prime-only lower bound, three-term log bound, leaves -/
 
 /-- three-term Mercator lower bound for `log`. -/
 def w20Ser (y : ℝ) : ℝ :=

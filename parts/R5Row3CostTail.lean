@@ -1,33 +1,26 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import parts.R5Rc
-import parts.R5TailCheck
-import parts.R5T3Frame
-import parts.R5T3Sharp
-import parts.R5Row3Tail
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import parts.R5Rc
+public import parts.R5TailCheck
+public import parts.R5T3Frame
+public import parts.R5T3Sharp
+public import parts.R5Row3Tail
+
+@[expose] public section
 
 /-!
-# R5Row3CostTail (task t82, package P3 part 2), module `parts.r5p3b.R5Row3CostTail`
-imports R5Rc, R5TailCheck, R5T3Frame, R5T3Sharp, R5Row3Tail (+ Mathlib)
-
-Table 3, d = 1: `row3_cost_tail : ∀ t : ℕ, 18000000 ≤ t → rcF 6 420 W3 1 t ≤ 99995 / 100000` (root, statement text of parts/t3tail/Row3CostFinal.lean; no hypotheses).
-Text of Row3CostFinal WITHOUT its copies: the generic sharp tail (odd_series .. sharp_tail_rcF, `Dq`) is `R5TC.*` (R5TailCheck), the table data / `W3` / `mem_divs` /
-`rt3RangeVal_big` are R5T3Frame, `rcF` is R5Rc, and the lemmas that R5Row3Tail already proves, identical text, are used from there (`R5Row3Tail.pass1 pass1_sound pass2
-pass2_sound bridge sumL sumL_eq blocks_sum lrl lre incLo incHi inc_bounds LoQ HiQ log_bounds loh hih log_h_bounds min_max_bound`).  What stays here (namespace
-`R5Row3CostTail`): the band part of the weight (bv_mono .. hz3, bandKeys, dn, Dq_band), Dn / Cn / Tn / Bn / Rn / e1t / e2t over the whole table (differ from the W3s
-versions of R5Row3Tail), the band certificate (D0 .. band_h), the quantities cF mF BF RF, E1_le (<= 3550), E2_le (<= 737000000), the log sum `row3_log_lower`
-(small part by R5Row3Tail-style rational log bounds, band part by summation by parts), `all_h`, `main`.
-The old header said: row3_cost_tail has NO hypotheses; E1_le <= 3550, E2_le <= 737000000, row3_log_lower: log sum >= -0.99975.
-Wall time / peak RSS: about 97-130 s wall (box shared), 5.1 GB peak RSS
+# R5Row3CostTail
 -/
 
 open Finset
@@ -374,7 +367,7 @@ theorem E2_le : (∑ h ∈ Icc (6 : ℕ) 25200, (h : ℚ) ^ 2 * (3 * |cF h| / 8 
   rw [div_add' _ _ _ (by norm_num), div_le_iff₀ (by norm_num)]
   linarith
 
-/-! ### rational bounds for `log h` (8 odd-series terms per step, as in parts/t2costtail/Row2CostTail.lean) -/
+/-! ### rational bounds for `log h` (8 odd-series terms per step) -/
 
 def Smin : ℚ := ∑ h ∈ Icc 6 60, min (cc h * loh h) (cc h * hih h)
 theorem num_up : -(99336 / 100000 : ℚ) ≤ Smin := by

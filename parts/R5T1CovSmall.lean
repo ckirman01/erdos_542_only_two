@@ -1,59 +1,36 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import parts.R5T1Frame
-import parts.R5T1Sharp
+module
 
-/- R5T1CovSmall (pilot t77, package P1), module parts.r5.R5T1CovSmall.  Text of the old file parts/RelaxedCovSmall.lean; declarations shared with other old files moved to the frame modules (imported); helpers live in `namespace R5T1CovSmall`, the exports stand at root after `end R5T1CovSmall` with the old statement text (proof: the namespaced theorem).  -/
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import parts.R5T1Frame
+public import parts.R5T1Sharp
+
+@[expose] public section
+
 
 namespace R5T1CovSmall
 /-!
-# Row 1 coverage scans for d = 2, 3, 4, 5, 6 (and d = 1 up to 40000) (t80)
-
-Self-contained (no imports between parts/): copies from parts/RelaxedScan.lean (table, `Fn`, jump scan,
-`scan_sound`, `rcF_eq_Fn`) and from parts/RelaxedTail.lean (`tail_final`, the data of `tailD_1 .. tailD_6`).
-Nothing unfinished, no native evaluation, no option changes, kernel checks only (`decide +kernel`).
-
-PROVED (exact names; `rcF`, `Wq` as in RelaxedScan.lean, so they are the premises of `row1_a'`):
+# R5T1CovSmall
+# Row 1 coverage scans for d = 2, 3, 4, 5, 6 (and d = 1 up to 40000)
  * `cov_2 : ∀ t, 6 ≤ t → 1 ≤ rcF 6 420 Wq 2 t`   (scan 6 ≤ t < 11451, tail `tailD_2` from 11451: NO upper limit)
  * `cov_3 : ∀ t, 6 ≤ t → 1 ≤ rcF 6 420 Wq 3 t`   (scan t < 12126, tail from 12126: no upper limit)
  * `cov_4 : ∀ t, 6 ≤ t → 1 ≤ rcF 6 420 Wq 4 t`   (scan t < 721, tail from 721: no upper limit)
  * `cov_5 : ∀ t, 6 ≤ t → 1 ≤ rcF 6 420 Wq 5 t`   (scan t < 16017, tail from 16017: no upper limit)
  * `cov_6 : ∀ t, 6 ≤ t → 1 ≤ rcF 6 420 Wq 6 t`   (scan t < 1684, tail from 1684: no upper limit)
- * d = 1: `cov_1a : ∀ t, 6 ≤ t → t < 1800 → 1 ≤ rcF 6 420 Wq 1 t` and
-         `cov_1b : ∀ t, 1800 ≤ t → t ≤ 40000 → 979/1000 ≤ rcF 6 420 Wq 1 t` (premises hF3a, hF3b of `row1_a'`
-   need t ≤ 49090; planner-39 shortened the scan to 40000; t > 40000 is left to parts/RelaxedSharpTail.lean).
-   Also `tailD_1 : ∀ t, 88570 ≤ t → 979/1000 ≤ Fn Wp 1 t` (copied tail, d = 1, t ≥ 88570).
- LEFT: d = 1 for 40000 < t < 88570 (sharper tail by another task).  All other d | 420 are in RelaxedScan.lean
- (d = 420, 210, 140, 105, 84) or still to do (70, 60, 42, 35, 30, 28, 21, 20, 15, 14, 12, 10, 7), same generator.
-
-SPEED-UP (one pass): the scan of RelaxedScan.lean made two passes (`posT`, `negT`) over the 55 divisibility tests.
-Here `stepV2` has ONE pass: `tT = posT + MM - negT` (offset MM = 2^60 so the Nat subtraction is exact, since
-`W ≤ 1048575`), `stepV2_eq : stepV2 = stepV` (pure Nat, `sumR_tT`), so `scan_sound` is unchanged except for the
-extra hypothesis `Wp_le`.  Measured (profiler, loaded machine): 3000 steps of d = 3 took 23 s instead of 34 s
-(about 1.45 times faster).  Skipping t without divisor in the support was NOT done (for d = 1 almost every t has a
-divisor in the support, and the divisibility tests, not the number of t, are the cost).
-A `cond (Nat.beq ..)` version of `tT` was tried: the check died with exit=137 (memory).
-Blocks of at most 1500 steps (one `decide +kernel` theorem each); the end value of a block is the start of the next.
-
-CHECK TIME (loaded 2-core host, whole file alone, exit=0, nothing unfinished): 5 min 26 s.  Parts: base + tail data
-d = 1..6 about 55 s; d = 2..6 scans (41969 steps) about 170 s (file with d = 2..6 only: 3 min 44 s);
-d = 1 scan (39995 steps, t = 6 .. 40000) about 100 s.  By d (steps, approx. seconds at 4 ms/step):
-d = 1 (39995, 100 s), 2 (11445, 45 s), 3 (12120, 48 s), 4 (715, 3 s), 5 (16011, 64 s), 6 (1678, 7 s).
-Repeat checks vary up to 4 times on a shared host (one file took 68 s and 275 s).
 -/
 
 

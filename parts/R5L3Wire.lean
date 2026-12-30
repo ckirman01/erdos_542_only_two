@@ -1,71 +1,71 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Meromorphic.Divisor
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Data.Real.Archimedean
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.NumberTheory.AbelSummation
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.NumberTheory.LSeries.RiemannZeta
-import Mathlib.NumberTheory.PrimeCounting
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Push
-import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
-import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
-import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
-import TauCeti.NumberTheory.Mertens
-import parts.R5Buchstab
-import parts.R5L3Ratio
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Meromorphic.Divisor
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Data.Real.Archimedean
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.NumberTheory.AbelSummation
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.NumberTheory.PrimeCounting
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Push
+public import PaperLib.NumberTheory.ArithmeticFunction.MoebiusSplitIdentity
+public import PaperLib.NumberTheory.ArithmeticFunction.VonMangoldtBounds
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ExplicitPsiBound
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PsiMasterBound
+public import TauCeti.NumberTheory.Mertens
+public import parts.R5Buchstab
+public import parts.R5L3Ratio
+
+@[expose] public section
 
 /-!
-# R5L3Wire (task t97, package P9)   module `parts.r5p9.R5L3Wire`
-namespace JoinP: L3WireDefs, L3T (tables rows 6..40), L3Wire .. L3Wire4, `l3w_main` (L3Final l.2274-3194).
+# R5L3Wire
 -/
 
 namespace JoinP
 section L3WireDefs
-/-- (verbatim, L3Ratio.lean) the block-sum numerators: `∑_{N_{k+6} < p ≤ N_{k+7}} 1/p ≤ qnum k / 10^6`. -/
 def qnum (k : ℕ) : ℕ := [110220, 114818, 111994, 87290, 99858, 81616, 79760, 71366, 67478, 63844, 58851, 57215, 53951, 50920, 48688, 46603, 44164, 42516, 40776, 49561, 46800, 44426, 42358, 40536, 38912, 37452, 36126, 34915, 33799, 32767, 31806, 30908, 30065, 29272].getD k 0
 
-/-- (verbatim, L3Ratio.lean) `R_{k+7} = 1 + rnum_k / 10^6`. -/
 def rnTab : List ℕ := [122773, 125663, 120904, 92320, 105812, 85431, 83269, 74110, 69890, 65978, 60650, 58906, 55449, 52250, 49902, 47713, 45160, 43438, 41623, 50817, 47919, 45433, 43273, 41373, 39683, 38166, 36790, 35534, 34379, 33312, 32319, 31393, 30523, 29706]
 
 def rnum (k : ℕ) : ℕ := rnTab.getD k 0
 
-/-- (verbatim, L3Ratio.lean) -/
 def l3R (i : ℕ) : ℚ := 1 + (rnum (i - 7) : ℚ) / 1000000
 end L3WireDefs
 
@@ -79,8 +79,6 @@ def M6 : ℕ := 10 ^ 6
 /-- field `j` (64 bits) of a packed row. -/
 def fld (x j : ℕ) : ℕ := (x >>> (64 * j)) % 2 ^ 64
 
-/-- upper-bound cell condition of `l3_cell_up` (L3Cell.lean), scaled: with `W = max (Lm i (j-i)) (Lm i (j-i+1))` (= `max 0 (-min L_sub)`),
-`U'` = `Ut (i-1) j`, `U` = `Ut i j`:  `R (U' + W) - W ≤ U`  with `R = (M6 + rn)/M6`. -/
 def UpC (rn uP uQ lQ i j : ℕ) : Prop :=
   (M6 + rn) * fld uP j + rn * max (fld lQ (j - i)) (fld lQ (j - i + 1)) ≤ M6 * fld uQ j
 
@@ -428,7 +426,7 @@ theorem l3w_rows_spec (i : ℕ) (h7 : 7 ≤ i) (h40 : i ≤ 40) :
   · exact L3T.row40_spec
 
 
--- ===== new in t47: the wiring =====
+-- ===== the wiring =====
 section L3Wire
 open Finset
 
@@ -818,12 +816,9 @@ open Finset
 noncomputable section
 open Classical
 
-/-- PREMISE 1 (the statement of `l3_ratio` of parts/sieveL3table/L3Ratio.lean, copied word for word, as a `Prop`). -/
 def L3RatioPremise : Prop :=
   ∀ i : ℕ, 7 ≤ i → i ≤ 40 → s42rho (l3N (i - 1)) ≤ (l3R i : ℝ) * s42rho (l3N i)
 
-/-- PREMISE 2: the block sums `∑_{N_{i-1} < p ≤ N_i} 1/p ≤ qnum (i-7) / 10^6`, `i = 7..40`
-(`primeblock_sum_le k` of L3Ratio.lean, `k = i - 7`, with `Nn k = l3N (k+6)` = `l3r_Nn_eq`). -/
 def L3BlockPremise : Prop :=
   ∀ i : ℕ, 7 ≤ i → i ≤ 40 →
     ∑ p ∈ (Finset.Ioc (l3N (i - 1)) (l3N i)).filter Nat.Prime, (1 : ℝ) / p ≤ (qnum (i - 7) : ℝ) / 1000000

@@ -1,72 +1,28 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Data.Nat.Cast.Order.Basic
-import parts.R5Rc
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Data.Nat.Cast.Order.Basic
+public import parts.R5Rc
+
+@[expose] public section
 
 /-!
-# R5TailCheck (task t87)   module `parts.r5tc.R5TailCheck`   imports: Mathlib + `parts.r5.R5Rc` (for the root `rcF`) and nothing else of R5
-
-ONE parameterized tail checker for the table 2 chain (parts/chaint3/Cov2TA..D) and table 3 (parts/covt3r/Cov3A..E).  Both old files had 75 names in
-common, 50 with equal text; here the shared text stands once, ALL names in `namespace R5TC` (R5T1Frame owns the root names Fn Phi posT scan BIG IDX Wq:
-no clash; a file may import R5T1Frame and R5TailCheck together, see R5TCLeafTest.lean).  `rcF` is the root one of R5Rc (same text as both old files).
-
-SHARED NAMES (R5TC.*), text of Cov2TA l.135-1210 (= Cov3A, same text) with the parameters below:
-  log series / Abel / blocks : odd_series log_ratio_bound abelA eta_bound tele cube_sum harm_half block_A block_B Icc_one_eq_Ioc sharp_sum
-  step weights               : Dstep Dstep_tele W_steps Dstep_sum_zero rcF_steps per_mod per_reduce Dq Dstep_eq Dstep_per sharp_tail_rcF
-  integer loops              : sumTo sumTo_eq mloop cloop Sn Tn Sn_succ Tn_succ mloop_eq cloop_sound  (no parameter)
-  logs, rational             : Lk lgQ Ek log_step log_lg Ek_sum lg_err  (no parameter)
-  parameterized              : chk1 chkRange chkRange_sound chk1_hyps cq mq Bq Rq E1q E2q numOK tail_gen
-STAYS IN THE TABLE'S OWN MODULE (differs between the tables): the data (rt2Table.. / rt3Table.., W2 / W3), `hz2` / `hz3`, `anI` and `Dq_eq`
-(they read rt2W resp. Wq), the lists Cl Ml Bl Rl, the scan blocks (table 3 only).
-
-PARAMETERS (what differs; q = 6, P = 420, Hm = 60 and the five blocks of chkRange are fixed, as in both old files):
-  W : ℕ → ℕ → ℚ            the weight (W2 / W3)                       DEN : ℚ, hDEN : 0 < DEN   the denominator (10000 / 100000)
-  an : ℕ → ℕ → ℕ → ℤ       the integer step `anI d h k` of the table  (read by the kernel loops chk1 / chkRange / numOK)
-  hz   : ∀ k s, 60 ≤ s → W (Nat.gcd (d * k) 420) s = 0            (old: hz2 d hd hd1 / hz3 d hd hd1)
-  hDq  : ∀ h k, Dq 6 420 W d h k = (an d h k : ℚ) / DEN           (old: Dq_eq h k d  /  Dq_eq d hd hd1 h k)
-  The old hypotheses `hd : d ∣ 420`, `hd1 : d ≠ 1` of chk1_hyps / tail_gen are gone: they only served hz and Dq_eq, which are now arguments.
-  The lower bound `hN : 240 ≤ N` (N = start of the tail: 19934 for the table 2 chain, 240 / 248 for table 3) stays an argument.
-
-HOW R5ChainFrame (table 2) AND R5T3Sharp (table 3) MUST INSTANTIATE IT (decision below: general form for both):
-  import parts.R5TailCheck ; keep hz2/hz3, anI, Dq_eq as in the old file but write `R5TC.Dq 6 420 W2 ..` in Dq_eq (the def is in the namespace);
-  per leaf d (Cl Ml Bl Rl as in the old file):
-    theorem chkD_1 : R5TC.chkRange anI D ClD MlD BlD RlD 11 6 = true := by decide +kernel      (also 17 28 39 50)
-    theorem numD   : R5TC.numOK 10000 ClD BlD RlD 19934 := by unfold R5TC.numOK; decide +kernel     (table 3: 100000, N = 240 / 248)
-    theorem cov2t_dD : ∀ t, 19934 ≤ t → 1 ≤ rcF 6 420 W2 D t :=       -- statement text unchanged
-      fun t ht => R5TC.tail_gen W2 10000 (by norm_num) anI D (hz2 D (by decide) (by decide)) (fun h k => Dq_eq h k D)
-        ClD MlD BlD RlD 19934 (by omega) chkD_1 chkD_2 chkD_3 chkD_4 chkD_5 numD t ht
-    table 3: W3 100000 (by norm_num) anI D (hz3 D (by decide) (by decide)) (fun h k => Dq_eq D (by decide) (by decide) h k) ... N (by omega) (by decide +kernel) x5
-             (by unfold R5TC.numOK; decide +kernel) t ht       (see R5TCLeafTest3.lean for a compiled example)
-  The old names may be kept as abbrevs: `abbrev chkRange := R5TC.chkRange anI` is NOT needed; exported statements mention only rcF/W2/W3.
-  `decide +kernel` on `R5TC.chkRange anI ..` unfolds the same terms as the old `chkRange` (an is a variable, instantiated by the kernel): no cost.
-
-COMPILE / BUILD (leanlib_check cannot see `parts.` modules, as in t77): R5Rc and R5TailCheck concatenated into one file (imports merged, import line of R5Rc
-dropped) pass `leanlib_check.sh`: exit=0, no sorry warning, `#print axioms R5TC.tail_gen`: propext, Classical.choice, Quot.sound.  As modules:
-  . env.sh (R5Final header); lean --root=/work/build/tree -o parts/r5/R5Rc.olean parts/r5/R5Rc.lean; same for parts/r5tc/R5TailCheck.lean (11 s, 3.0 GB).
-  R5TCLeafTest.lean also needs R5T1Frame built (2 s, 2.3 GB).
-
-LEAF GUARD (measured in this session, plain `lean --root=/work/build/tree FILE`, 2 vCPU, another worker sharing the host; two runs each, s / peak RSS):
-  OLD form = old source up to tail_gen (shared text + data) + the leaf block;  NEW = import R5TailCheck + data + the same leaf block (R5TCLeafTest*.lean).
-  Table 2 chain, leaf d = 105 (the heaviest list of Cov2TA; 5 chkRange + numOK at N = 19934):
-[line with measured numbers left out]
-  Table 3, leaf d = 84 (tail block only, N = 240; prelude = Cov3A l.1-523 with Wq/BIG/IDX):
-[line with measured numbers left out]
-  far under 5.5 GB.  Each module that holds the shared text saves its 11 s (R5TailCheck is built once, 11 s, 3.0 GB).
-DECISION: use the GENERAL checker for BOTH tables (no table keeps the fixed-number form).
+# R5TailCheck
 -/
 
 namespace R5TC

@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Erdos542",
+  "theorem_names": ["Erdos542.erdos_542.variants.only_two"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

@@ -1,30 +1,29 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import parts.R5Rc
-import parts.R5ScanFrame
-import parts.R5T2Frame
-import parts.R5T2CostFrame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5Rc
+public import parts.R5ScanFrame
+public import parts.R5T2Frame
+public import parts.R5T2CostFrame
+
+@[expose] public section
 
 /-!
-# R5T2Cost0 (task t83, package P2 part 1), module `parts.r5p2a.R5T2Cost0`   imports R5Rc, R5ScanFrame, R5T2Frame, R5T2CostFrame (+ Mathlib)
-
-Cost scan of table 2, blocks 0-2 of the split table (header of R5T2CostFrame).  Text: the blocks of `parts/t2cost/Start.lean` (everything above them was a copy of the frame:
-now `R5T2CostFrame`, namespace `R5T2Cost`).  Helpers (`lens_i blk_i seg_i ch_i ...`) stand in namespace `R5T2Cost0`; the export at root is
-  `theorem cost0_seg_file : R5T2Cost.Seg 540000 99908322211108175 596352 99916257174461484` (`seg_file` of the old file), together with `cost0_start_bound` (old `start_bound`: `1e17 * F_1(540000) <= 99908322211108175`, the start value is
-proved here by the direct sum in 9 chunks) and `cost0_first_file` (old `first_file`).
+# R5T2Cost0
 -/
 
 namespace R5T2Cost0

@@ -1,44 +1,33 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import parts.R5Rc
-import parts.R5BandFrame
-import parts.R5T4bFrame
-import parts.R5TailCheck
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import parts.R5Rc
+public import parts.R5BandFrame
+public import parts.R5T4bFrame
+public import parts.R5TailCheck
+
+@[expose] public section
 
 /-!
-# R5LowTail (task t80, package P5)   module `parts.r5p5.R5LowTail`
-imports Mathlib, parts.r5.R5Rc (`rcF`), parts.r5p5.R5BandFrame (`wRow`), parts.r5p5.R5T4bFrame (`W4b`, table 4b data),
-parts.r5tc.R5TailCheck (the generic sharp tail).
-Source: t4sharp/LowTail.lean (t69), whose copies of `rcF`, of the table 4b data (l.521-733) and of `wRow` are dropped.  All helpers are in
-`namespace R5LowTail` (names that other modules also define stay private);
-the export is at ROOT with the old statement text: `hrow4b` (the premise `hrow` of win4b_p1 .. p4, up to `10 ^ 7` for `10000000`).
-Original header (t69): `hrow4b : ∀ t : ℕ, 1950000 ≤ t → (9927319/10^7 : ℚ) - (3194/10)/t - 600000/(t:ℚ)^2 ≤ rcF 6 420 (wRow W4b) 1 t`, NO premises.
-The rows' log sum is <= -0.9927319455 (10 odd-series terms), E1 <= 319.33.., E2 <= 536063..; the bound holds for every t >= 240.
-DEDUP (task t88).  Removed (text equal to `R5TC.*` of parts/r5tc/R5TailCheck.lean, 22 declarations, 737 lines): odd_series log_ratio_bound
-abelA eta_bound tele cube_sum harm_half block_A block_B Icc_one_eq_Ioc sharp_sum Dstep Dstep_tele W_steps Dstep_sum_zero rcF_steps per_mod
-per_reduce Dq Dstep_eq Dstep_per sharp_tail_rcF.  Taken from R5TC by `open R5TC (..)`: log_ratio_bound, Dq, sharp_tail_rcF.
-Kept here (R5TC has no such lemma): pass1 pass2 bridge sumL and the rest.
-MEASURED (2 vCPU worker sharing its host, so wall time is noisy; old = t80 text, new = this file, same session):
-  quiet run:            old  53.8 s, 4,595,768 KB      new  61.4 s, 4,440,476 KB
-  3 alternating rounds: old  82.3 / 104.3 / 128.5 s     new  79.9 / 95.0 / 73.0 s;   RSS old 4.60 GB, new 4.44 GB.
-(t80 had measured 117.9 s, 4,604,684 KB.)  Not slower by more than 20 %, far under 5.5 GB.
+# R5LowTail
 -/
 open Finset
 open R5TC (odd_series log_ratio_bound Dq sharp_tail_rcF)
 
 namespace R5LowTail
 
-/-! ### integer passes (the logs, Abel summation, blocks and `sharp_tail_rcF` are now `R5TC.*` of parts/r5tc/R5TailCheck) -/
+/-! ### integer passes (the logs, Abel summation, blocks and `sharp_tail_rcF` are now `R5TC.*`) -/
 
 def pass1 (D : ℕ → ℤ) (C : ℤ) (n : ℕ) : ℤ × ℤ :=
   (List.range n).foldl (fun st j => (st.1 + (420 * D (j + 1) - C), st.2 + st.1)) (0, 0)
@@ -284,7 +273,7 @@ theorem E2_le : (∑ h ∈ Icc (6 : ℕ) 60, (h : ℚ) ^ 2 * (3 * |cc h| / 8 + 2
   push_cast at h2 ⊢
   exact div_le_div_of_nonneg_right h2 (by norm_num)
 
-/-! ### rational bounds for `log h` (8 odd-series terms per step, as in parts/t2costtail/Row2CostTail.lean) -/
+/-! ### rational bounds for `log h` (8 odd-series terms per step) -/
 
 def lrl (a b : ℕ) : ℚ := 2 * ∑ i ∈ range 10, (((b : ℚ) - a) / (b + a)) ^ (2 * i + 1) / (2 * i + 1)
 def lre (a b : ℕ) : ℚ := 2 * (((b : ℚ) - a) / (b + a)) ^ 21 / (1 - ((b : ℚ) - a) / (b + a))
@@ -432,7 +421,7 @@ theorem rows_lower (t : ℕ) (ht : 240 ≤ t) :
 
 end R5LowTail
 
-/-- THE PREMISE `hrow` OF `win_test` (parts/t4win/WinTest.lean) FOR TABLE 4b: no hypotheses. -/
+/-- THE PREMISE `hrow` OF `win_test` FOR TABLE 4b: no hypotheses. -/
 theorem hrow4b : ∀ t : ℕ, 1950000 ≤ t →
     (9927319 / 10 ^ 7 : ℚ) - (3194 / 10 : ℚ) / t - (600000 : ℚ) / (t : ℚ) ^ 2 ≤ rcF 6 420 (wRow W4b) 1 t :=
   fun t ht => R5LowTail.rows_lower t (by omega)

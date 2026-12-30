@@ -1,41 +1,31 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import parts.R5T1Frame
-import parts.R5T1Sharp
+module
 
-/- R5T1Cov1Rest (pilot t77, package P1), module parts.r5.R5T1Cov1Rest.  Text of the old file parts/RelaxedCov1Rest.lean; declarations shared with other old files moved to the frame modules (imported); helpers live in `namespace R5T1Cov1Rest`, the exports stand at root after `end R5T1Cov1Rest` with the old statement text (proof: the namespaced theorem).  -/
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import parts.R5T1Frame
+public import parts.R5T1Sharp
+
+@[expose] public section
+
 
 namespace R5T1Cov1Rest
 /-!
-# cov_1c: `979/1000 ≤ rcF 6 420 Wq 1 t` for `40001 ≤ t ≤ 49090` (t91)
-
-Closes the last hole of premise `hF3b` of `row1_a'` (together with `cov_1b` of parts/RelaxedCovSmall.lean).
-Self-contained (no imports between parts/): lines from `tableRanges` to `rcF_eq_Fn` are verbatim copies of
-parts/RelaxedCovSmall.lean (table, `rcF`, `Wq`, packed `BIG`/`IDX`, `Wp`, `Fn`, `Fn_succ`, `stepV2`, `scan`,
-`scan_sound`, `rcF_eq_Fn`); only the table of tail data and the old scan blocks are dropped.
-
-START STATE: instead of repeating the 39995 old steps, the start value is evaluated directly:
-`v0Sum d t = ∑_{j<t/6} ⌊W(gcd((j+1)d,420))(t/(j+1)) * 10^12 / (j+1)⌋` (`v0_le`: `v0Sum ≤ 10^17 * Fn Wp d t`, since
-each floor is below the exact term).  For `d = 1, t = 40000` this is `99673932829040944` (`v0_val`, `decide +kernel`).
-Then 7 blocks of `scan` (6 of 1500 steps, the last of 90) from `N = 40001` to `49090` with the bound
-`97900000000000000 = 0.979 * 10^17` (kernel checks only, no native evaluation, no option changes).
-The least scan value is about 0.9964 * 10^17 (exact minimum of F_1 on the range: 0.99567 at t = 44856).
-
-CHECK TIME: whole file alone (lean_check.sh), exit=0, 31-47 s wall on a loaded host; the only warnings are deprecation hints of `if_pos`/`if_neg` in the verbatim copied lemmas.  Constants used by cov_1c (checked in a scratch copy): propext, Classical.choice, Quot.sound only.
+# R5T1Cov1Rest
+# cov_1c: `979/1000 ≤ rcF 6 420 Wq 1 t` for `40001 ≤ t ≤ 49090`
 -/
 
 

@@ -1,32 +1,31 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import parts.R5Rc
-import parts.R5ScanFrame
-import parts.R5TailCheck
-import parts.R5T3Frame
-import parts.R5T3Sharp
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5Rc
+public import parts.R5ScanFrame
+public import parts.R5TailCheck
+public import parts.R5T3Frame
+public import parts.R5T3Sharp
+
+@[expose] public section
 
 
 /-!
-# R5Cov3Tail2 (task t82, package P3 part 2), module `parts.r5p3b.R5Cov3Tail2`   imports R5Rc, R5ScanFrame, R5TailCheck, R5T3Frame, R5T3Sharp (+ Mathlib)
-
-Table 3, d = 2, tail: `cov3_tail_d2 : ∀ t, 20000 ≤ t → 1 ≤ rcF 6 420 W3 2 t` (root, statement text of the old theorem, parts/covt3p/Tail3D2.lean).
-Only the data (the four integer certificate lists, now in namespace `R5Cov3Tail2`, same numbers as the old file) and the closing call; the generic sharp tail is
-`R5TC.tail_gen` through `R5T3.tail3` (R5T3Sharp), the five `chkRange` checks and `numOK` are `decide +kernel` as before.
-Wall time / peak RSS: 25.5 s wall, 3.54 GB peak RSS
+# R5Cov3Tail2
 -/
 
 namespace R5Cov3Tail2

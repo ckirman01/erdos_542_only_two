@@ -1,29 +1,28 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import parts.R5Rc
-import parts.R5ScanFrame
-import parts.R5T3Frame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5Rc
+public import parts.R5ScanFrame
+public import parts.R5T3Frame
+
+@[expose] public section
 
 /-!
-# R5Cov3Scan3 (task t82, package P3 part 2), module `parts.r5p3b.R5Cov3Scan3`   imports R5Rc, R5ScanFrame, R5T3Frame (+ Mathlib)
-
-Table 3, d = 3, scan part: `cov3_scan_d3 : ∀ t, 6 ≤ t → t ≤ 9999 → 1 ≤ rcF 6 420 W3 3 t` (root, statement text of the old `cov3_scan_d3`, parts/covt3p/Scan3D3.lean).
-Only the blocks and the closing chain of the old file; the data, `Wq`, `Cov`, `cov_start`, `cov_step`, `cov_final` are `R5T3.*` (R5T3Frame), the scan is `R5SF.scan`
-(K = 100000, S = 10^12 as literal arguments) of R5ScanFrame.  Block values (V) are those of the old file (same arithmetic, units 10^-17).
-Wall time / peak RSS: 36.4 s wall, 3.15 GB peak RSS
+# R5Cov3Scan3
 -/
 
 open R5T3

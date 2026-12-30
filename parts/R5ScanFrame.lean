@@ -1,42 +1,26 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import parts.R5Rc
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5Rc
+
+@[expose] public section
 
 /-!
-# R5ScanFrame (task t86), module `parts.r5sf.R5ScanFrame`   imports only `parts.r5.R5Rc` (+ Mathlib)
-
-ONE scan frame for tables 1/3 (K = 100000), 2 (K = 10000), 4b (K = 1000000); scale S with S * K = 10^17 (table 3: S = 10^12, table 2:
-S = 10^13, table 4b: S = 10^11).  EVERY name is in namespace `R5SF` (R5T1Frame has root `Fn Phi posT scan BIG IDX Wq`): a module may import both
-(tested: R5SFBothTest.lean).  Parameters: `K S : ℕ` (explicit, first), weight `W : ℕ → ℕ → ℕ`, list of ends `E`, `lo`.  6 and 420 stay fixed.
-Contents: Fn Fn_ext Phi Fn_succ lsumT posT negT stepV ceil_ge floor_le term_bound lsum_bound stepV_sound scan scan_sound (hK : 0 < K),
-Cov cov_start cov_step loC cov_one, and the shared divisor scan of t72: filtT lsumT_filtT stepH stepH_eq mapStep allLe allLe_spec scanAll
-CovAll mapStep_ok forall2_lo covAll_mem forall2_imp_mem covAll_step covAll_start.  Texts from covt3r/Cov3A.lean and divscan/DivScanPilot.lean.
-INSTRUCTION FOR THE PACKAGE TASKS (tables 2, 3, 4b, Row4b rows): import `parts.r5sf.R5ScanFrame` and keep ONLY the table data (table, BIG, IDX,
-Wq, ends, W) and the few facts (Wq_lo = hlo, Wq_step = hE, ends_nodup, rcF_eq_Fn); put the data names in a namespace or give them the table in the
-name (BIG3, Wq3 ...).  Old statements stay as `abbrev` of the general ones, e.g. `abbrev Cov (d M V : ℕ) : Prop := R5SF.Cov 100000 1000000000000 Wq lo1 d M V`
-and in blocks `R5SF.scan 1000000000000 Wq ends lo1 d n N V` (see R5SFLeafTest.lean, which is parts/covt3p/Scan3D5.lean in this form).
-`cov_step` takes `hK : 0 < K` (by norm_num).
-Check of this module: leanlib_check cannot resolve `import parts.r5.R5Rc`; checked with `lean --root=/work/build/tree -o` (as t77): exit 0, no sorry,
-1.1 s, 2.0 GB.  The same text with R5Rc pasted in front passes leanlib_check (exit=0).
-LEAF GUARD (table 3, d = 5, scan t <= 9999, 7 `decide +kernel` blocks), back to back, same box: OLD Scan3D5 44.1 s / 44.1 s wall, 4.08-4.10 GB;
-NEW general frame (K, S literal arguments of R5SF.scan, no specialization) 38.8-40.3 s wall, 4.07 GB.  NOT slower (-10 %), same RSS.
-DECISION: tables 3, 4b, 2 use the general frame with K and S as literal arguments (no fixed-number copy needed).
-NAT FORM of iRun/eNum (point 6): a draft (nRun with pairs (X,Y) for s = X - Y, max/min by cross-addition, eTermN, eNumN, spec lemma `nRun_spec` PROVED
-and `iRun_le`) was written but the last two equalities (`eTermN_eq`, `eNumN_eq`) hit `maximum recursion depth` and the timing of eNum d <= B (Int vs Nat) was NOT
-measured: not in the frame.  Open for a later task.
+# R5ScanFrame
 -/
 
 namespace R5SF

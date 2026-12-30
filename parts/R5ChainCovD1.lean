@@ -1,29 +1,25 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Data.Nat.Cast.Order.Basic
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import parts.R5Rc
-import parts.R5TailCheck
-import parts.R5T2Frame
-import parts.R5T2CostTail
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Data.Nat.Cast.Order.Basic
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import parts.R5Rc
+public import parts.R5TailCheck
+public import parts.R5T2Frame
+public import parts.R5T2CostTail
+
+@[expose] public section
 
 /-!
-# R5ChainCovD1 (task t98, package P4 part 1a), module `parts.r5p4a.R5ChainCovD1`
-imports R5Rc, R5TailCheck, R5T2Frame, R5T2CostTail (+ Mathlib; not R5ChainFrame: no use of `anI`)
-
-Root `cov2t_d1 : ∀ t, 19934 ≤ t → 99 / 100 ≤ rcF 6 420 W2 1 t` (old statement of parts/chaint3/CovD1.lean, premise-free).
- * t ≥ 122500: namespace `R5ChainD1Tail` = CovD1 l.1467-1589 (the other side of the log bounds, `cov2t_d1_tail`); everything before it (CovD1 l.777-1465, the loops, band facts,
-   E1 / E2 bounds, log nodes) is `R5T2Tail.*` of R5T2CostTail (identical text), the generic sharp tail is `R5TC.*`.
- * 19934 ≤ t ≤ 122500: namespace `R5ChainD1Scan` = chaint3/ScanD1.lean (lower scan, 416 windows) without its copy of table 2 (data, `rt2W`, `W2`, `rcF`, `rangeVal_big`, `bv_mono`, `band_*`,
-   `bv_step`, the packed IDX are R5T2Frame / R5T2Tail names; the table-2 facts `Wx_eq_W Wx_lo Wx_hi rt2_wx` are short aliases) and without the glue of the old CovD1 that identified the copy with the root data.
-Wall time / peak RSS: see R5P4aStatus.lean.
+# R5ChainCovD1
 -/
 
 namespace R5ChainD1Tail
@@ -196,7 +192,6 @@ theorem rcF_eq_Fn (d t : ℕ) : rcF 6 420 W2 d t = Fn rt2Wx d t := by
   push_cast
   rw [div_div]
 
-/-! ## Copies from parts/RelaxedRow1Cost.lean (denominator 100000 -> 10000, step ends up to 6000) -/
 
 theorem Fn_nonneg (W : ℕ → ℕ → ℕ) (d t : ℕ) : 0 ≤ Fn W d t := by
   unfold Fn
@@ -325,7 +320,7 @@ theorem ite_Phi (W : ℕ → ℕ → ℕ) (d N h : ℕ) (hN : 0 < N) :
   · rw [if_pos hdv, if_pos hdv, Phi_eq_Psi W d N h hdv hN]
   · rw [if_neg hdv, if_neg hdv]
 
-/-! ## Window lemma: `F(t0 + L) = F(t0) + ` all jumps at multiples of the step ends in `(t0, t0+L]` -/
+/-! ## Window lemma: `F(t0 + L) = F + ` all jumps at multiples of the step ends in `(t0, t0+L]` -/
 
 theorem Fn_succ' (W : ℕ → ℕ → ℕ) (hlo : ∀ g, g ∣ 420 → ∀ s, s < 6 → W g s = 0)
     (hhi : ∀ g, g ∣ 420 → ∀ s, 6000 ≤ s → W g s = 0) (d t : ℕ) :

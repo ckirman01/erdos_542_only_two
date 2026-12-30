@@ -1,29 +1,28 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Tactic.FieldSimp
-import parts.R5Rc
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Tactic.FieldSimp
+public import parts.R5Rc
+
+@[expose] public section
 
 /-!
-# R5T1Frame (pilot t77, package P1), module `parts.r5.R5T1Frame`
-
-Table 1 frame (root names, statements downstream keep `rcF 6 420 Wq d t`): the declarations that the old files RelaxedRow1Cost,
-RelaxedCovSmall, RelaxedCov1Rest, RelaxedCovRest had in common (text identical, checked by script), in the order of RelaxedRow1Cost, then the
-scan frame of CovSmall = Cov1Rest (`scan`, `scan_sound`, `stepV2`, ...).  `rcF`, `rcw` come from `parts.r5.R5Rc`.
+# R5T1Frame
 -/
 
-/-- DATA: (d, [(t1, t2, v)]) : W_d(t) = v / 100000 for t1 ≤ t ≤ t2 (both ends included); absent t: 0. -/
 def tableRanges : List (Nat × List (Nat × Nat × Nat)) := [
   (1, [(6, 11, 100001), (12, 13, 25802), (14, 17, 50001), (20, 20, 11747), (22, 23, 98), (27, 27, 12218), (50, 50, 4386)]),
   (2, [(6, 6, 148398), (7, 8, 100001), (9, 9, 123689), (10, 10, 100196), (11, 11, 100001), (12, 13, 6530), (14, 14, 30964), (18, 19, 40001), (20, 20, 28572), (21, 21, 1), (30, 32, 14762), (36, 38, 19914), (39, 41, 4529), (45, 45, 1671), (49, 49, 2691), (50, 50, 10095), (54, 54, 1), (56, 56, 2359), (57, 59, 166)]),

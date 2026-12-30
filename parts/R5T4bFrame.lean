@@ -1,36 +1,31 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Data.Nat.Cast.Order.Field
-import parts.R5Rc
-import parts.R5BandFrame
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Data.Nat.Cast.Order.Field
+public import parts.R5Rc
+public import parts.R5BandFrame
+
+@[expose] public section
 
 /-!
-# R5T4bFrame (task t80, package P5)   module `parts.r5p5.R5T4bFrame`   imports Mathlib, parts.r5.R5Rc, parts.r5p5.R5BandFrame
-Table 4b data of the many-file tree (t4winscan/P1.lean l.853-2140, the same 1,260 lines were in 8 old files): `t4bRows`, `t4bBands`, `t4bDivs`,
-`t4bExp`, `t4bRowOf`, `t4bBandVal`, `t4bW`, `t4bDen`, `W4b`, `W4b_nonneg`, `t4bBandEnd`, `t4bBandVal_eq`, `steps4b`, `steps4b_eq`,
-`steps4b_pos`, `W4b_h1`, `W4b_hg`.  Root names.  Imports R5BandFrame (and not only R5Rc, as the plan said) because `steps4b_eq` uses
-`mkSteps` and `W4b_h1` uses `stepQ`, `stepQ_mkSteps`.
-MEASURED: wall 2.1 s, peak RSS 2,121,476 KB.
+# R5T4bFrame
 -/
 
-/-! ## Table 4b (copied from parts/t4b/Table4b.lean: data, `t4bW`, `W4b`) -/
 
-/-! ## DATA (written by a script from the operator's text; nothing retyped by hand) -/
 
-/-- Rows `d ∣ 420`: `(d, [(v, n)])` = the weights for `t = 6, 7, ..., 59` (weight of `[t, t+1)`, unit 1e-6),
-the pair `(v, n)` is `v*n` of the operator: `v` repeated `n` times.  54 weights per row. -/
 def t4bRows : List (Nat × List (Nat × Nat)) := [
   (1, [(1000001, 6), (522001, 2), (22001, 6), (188667, 1), (22001, 15), (238667, 4), (172409, 2), (22001, 6), (0, 2), (27778, 4), (0, 1), (13714, 1), (8136, 4)]),
   (2, [(1000001, 1), (2000001, 2), (1333335, 1), (1000001, 2), (0, 18), (121361, 3), (0, 3), (196874, 3), (43222, 1), (58965, 2), (13015, 3), (45156, 5), (117648, 1), (0, 3), (83334, 1), (70803, 1), (105264, 1), (0, 3)]),
@@ -59,7 +54,7 @@ def t4bRows : List (Nat × List (Nat × Nat)) := [
 ]
 
 /-- Class-1 bands `(w, v)` (`d = 1`, `g = 1`): the first band starts at `t = 210`, each band starts where the
-last one ends; the band has width `w` and weight `v` (unit 1e-6).  Operator's `+w:v` / plain `v` are expanded:
+last one ends; the band has width `w` and weight `v` (unit 1e-6).  The forms `+w:v` / plain `v` are expanded:
 a plain `v` gets the width of the previous band.  1050 bands; the last one ends at `t = 300000`. -/
 def t4bBands : List (Nat × Nat) := [
   (2, 10761), (3, 14826), (1, 9448), (1, 22182), (3, 15813), (2, 17698), (3, 0), (3, 1158),
@@ -223,7 +218,7 @@ def t4bW (g t : Nat) : Nat :=
 /-- denominator of the weights (unit 1e-6) -/
 def t4bDen : Nat := 1000000
 
-/-- The weight function for `rcF 6 420 W4b d t`: `W4b g t = t4bW g t / 1000000` (same type as `W4` of parts/Table4.lean). -/
+/-- The weight function for `rcF 6 420 W4b d t`: `W4b g t = t4bW g t / 1000000` (same type as `W4`). -/
 def W4b (g t : ℕ) : ℚ := (t4bW g t : ℚ) / 1000000
 
 theorem W4b_nonneg (g t : ℕ) : 0 ≤ W4b g t := by

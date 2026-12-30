@@ -1,16 +1,16 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import parts.R5ClaimDefs
-import parts.R5JoinLow
-import parts.R5JoinMid
-import parts.R5JoinTail
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import parts.R5ClaimDefs
+public import parts.R5JoinLow
+public import parts.R5JoinMid
+public import parts.R5JoinTail
+
+@[expose] public section
 
 /-!
-# R5FinalGlue (task t100): the three ranges joined into the statement of `claim`, no hypothesis
-`claim_final` has exactly the statement of `claim` in public/Challenge.lean:
-  n <= 17640000 (`claim_low`, R5JoinLow)  |  17640001 <= n <= 2^96 (`claim_mid`, R5JoinMid)  |  2^96 < n (`claim_tail`, R5JoinTail),
-joined by `claimAt_split 17640000 (2 ^ 96)` and `claim_of_claimAt` of R5ClaimDefs.
-R5Final must `import parts.r5p4b.R5FinalGlue` (and the Mathlib lines of Challenge.lean) and state `theorem claim : <text of claim> := claim_final`.
+# R5FinalGlue
 -/
 
 theorem claim_final : ∀ (n : ℕ) (A : Finset ℕ), (∀ a ∈ A, 1 ≤ a ∧ a ≤ n) →

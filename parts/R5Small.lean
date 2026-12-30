@@ -1,35 +1,26 @@
-/-
-`claim` for all `n ≤ 6017` in one file that compiles alone.
-  `small_valid`  : sum > 1 only for {2,3,5} and {3,4,5,7,11}
-  `small_le_M0`  : sum ≤ M0 n  (31/30 at n = 5, 4699/4620 at n = 11, else 1)
-(both at the end of the file). The block `ValidSet` is copied from parts/Index.lean.
+module
 
-Used from parts/prior/ (only these two; all other files there serve n ≥ 6018 or are not needed):
-  SmallCases.lean (n ≤ 500), namespace removed, its helper names prefixed `sm_`;
-  MidFast.lean (501 ≤ n ≤ 6017), unchanged (its helper names start with `mf_`).
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Nat.Cast.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Data.Nat.ModEq
+public import Mathlib.Data.Nat.Bitwise
+public import Mathlib.Algebra.Ring.GeomSum
+public import parts.R5ClaimDefs
 
-CHECK TIME (`time sh lean_check.sh parts/SmallAll.lean`, 2 vCPU worker, run alone): 66 s.
-Imports: the union of the two files' narrow Mathlib imports, no `import Mathlib`.
-`#print axioms` on both theorems: propext, Classical.choice, Quot.sound.
--/
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Data.Nat.Cast.Field
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Data.Nat.ModEq
-import Mathlib.Data.Nat.Bitwise
-import Mathlib.Algebra.Ring.GeomSum
-import parts.R5ClaimDefs
+@[expose] public section
 
-/- R5Small (pilot t77, package P1), module parts.r5.R5Small.  Text of the old file parts/SmallAll.lean; the `ValidSet` block is replaced by `import parts.R5ClaimDefs` (root `ValidSet`); helpers live in `namespace R5Small`, the exports below stand at root with the old statement text. -/
 namespace R5Small
 
 
-/-! ## Part 1: n ≤ 500 (from parts/prior/SmallCases.lean, helper names `sm_`) -/
+/-!
+# R5Small
+-/
 
 def sm_force {α : Type} (n : ℕ) (k : ℕ → α) : α :=
   Nat.casesOn (motive := fun _ => α) n (k 0) (fun m => k (Nat.succ m))
@@ -510,25 +501,15 @@ theorem sm_check_spec (L m : ℕ) (hm : 1 ≤ m) (hm100 : m ≤ 100) (h : sm_che
   · rw [Finset.mem_insert, Nat.testBit_two_pow, decide_eq_true_eq, eq_comm]
 
 
-/-!
-## Result: `claim` holds for every `n ≤ 500` (N = 500 was reached)
-
+/-! ## Result: `claim` holds for every `n ≤ 500` (N = 500 was reached)
 No counterexample exists up to 500: the only sets with sum > 1 are {2,3,5} and {3,4,5,7,11}.
-
 Method. A set valid for `n` is also valid for `m = max A ≤ n`, so it is enough to treat each
 `m ≤ 500` as the largest member.
-* `m ≠ 5, 11`: an LP dual certificate (idea from task t2). Weights `y j ≥ 0` with total `< 1` such
-  that the multiples of each `a` carry at least `1/a`. The multiples of different members of `A` are
-  disjoint, so the sum is `< 1`. A certificate solved for `n0` also serves `m ∈ [n0, n1]` with
-  `y j = 1/j` on `(n0, n1]`. Weights are integers in units of `1/10^6`, 20 bits each, packed in one
-  number; the weights on `j ≤ n0/2` are zero.
 * `m = 5, 11`: `sm_check`, a verified exhaustive search over bit masks (branch on the smallest
   candidate, prune with a greedy clique cover). It works for `m ≤ 100` but is slow above 90.
-
 The certificates were found with a small simplex program (maximise `∑ x a / a` subject to
 `∑_{a ∣ j} x a ≤ 1` for `j ∈ (n0/2, n0]`, take the dual, round up). Larger `N` only needs more of
-them (578 was reached by the program in under a minute).
--/
+them (578 was reached by the program in under a minute). -/
 
 def sm_bigL : ℕ := 69720375229712477164533808935312303556800
 
@@ -963,7 +944,6 @@ theorem claim_small (n : ℕ) (hn : n ≤ 500) (A : Finset ℕ) (h1 : ∀ a ∈ 
       exact lt_mul_of_one_lt_right hL h3
     exact_mod_cast this
 
-/-! ## Part 2: 501 ≤ n ≤ 6017 (from parts/prior/MidFast.lean, helper names `mf_`) -/
 
 /- evaluate `n` to a literal before passing it on (kernel sharing) -/
 def mf_force {α : Type} (n : ℕ) (k : ℕ → α) : α :=

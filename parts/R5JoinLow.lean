@@ -1,15 +1,15 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.Linarith
-import parts.R5Claim1M
-import parts.R5Row3Full
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Linarith
+public import parts.R5Claim1M
+public import parts.R5Row3Full
+
+@[expose] public section
 
 /-!
-# R5JoinLow (task t103, P4 part 1b): `claim_low`, every n ≤ 17640000.
-
-Text of section 5 of parts/R5Final.lean (= the low range of the old ClaimTo17640000).
-n ≤ 10^6: `claim_to_1000000` (R5Claim1M); 10^6 < n ≤ 17640000: `row3_full_le` (R5Row3Full) gives sum ≤ 1, so 1 < sum is absurd.
-No hypothesis beyond the statement; export: root `claim_low`.
+# R5JoinLow
 -/
 
 theorem claim_low :

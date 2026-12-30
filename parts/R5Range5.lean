@@ -1,43 +1,28 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Data.Nat.Cast.Field
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Data.Nat.ModEq
-import Mathlib.Data.Nat.Bitwise
-import Mathlib.Algebra.Ring.GeomSum
-import parts.R5ClaimDefs
+module
 
-/- R5Range5 (pilot t77, package P1), module parts.r5.R5Range5.  Text of the old file parts/RangeExt5.lean; the `ValidSet` block is replaced by `import parts.R5ClaimDefs` (root `ValidSet`); helpers live in `namespace R5Range5`, the exports below stand at root with the old statement text. -/
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Nat.Cast.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Data.Nat.ModEq
+public import Mathlib.Data.Nat.Bitwise
+public import Mathlib.Algebra.Ring.GeomSum
+public import parts.R5ClaimDefs
+
+@[expose] public section
+
 namespace R5Range5
-/-
-`range_ext5`: for `31402 ≤ n ≤ 50000` every valid set has sum of `1/a` at most 1 (end of file).
-PROVED RANGE: n = 31402 .. 50000 (inclusive), no gap after `range_ext4` of RangeExt4.lean.
-CHECK COST (lean_check.sh, 2 vCPU VM): about 28 s wall, peak resident memory 3.69 GB; 39 certificates.
-
-FAST CHECK.  Weights `y_j = B_j (12 + d_j)`, `j ∈ (h, n0]`, `h = n0 / 2`, `d_j` a 4-bit digit,
-`B_j = 10^8 / j + 1` (one shared table `r5_Bv`), `U = 1.2 * 10^9`; all as 32-bit digits of one number.
-Small `a ≤ C = n0 / 64` are tested by folding modulo `2^(32 a) - 1`.  All `a ∈ (C, n0]` are tested at
-once: `r5_sm` adds the numbers "every `p`-th digit" (`r5_dec`, mask and shift stages) for the primes
-`p ≤ 61`, and `r5_geOK` compares all digits with `12 B_a` by one subtraction.  Only upper bounds on
-the digits of `r5_dec` need a proof; the code building the weights needs none.
-MEASURED: a certificate takes under 1 s near 31500 (RangeExt4 format: 5 to 10 s).  Literals are
-split into 32768-bit pieces (one literal of 264000 hex digits took 20 s to parse).
-LIMIT: memory of one certificate.  At n = 65000 it still fits in 4 GB; at n = 99000 the `r5_geOK`
-part fails (killed), even alone; the folding part alone fits.  A further file can go beyond 50000.
-
-GENERATOR (python3 with numpy and scipy, not committed).  `n0` from 31402, then `n1 + 1`.
-1. LP: `z_j ∈ [1, 1 + 15/12]`, `j ∈ (h, n0]`, minimise `∑ z_j / j` with
+/- 1. LP: `z_j ∈ [1, 1 + 15/12]`, `j ∈ (h, n0]`, minimise `∑ z_j / j` with
    `∑_(a ∣ j) z_j a / j ≥ 1` for `a ∈ [2, h]` (`linprog`, "highs-ipm").
 2. `d_j = clip (ceil (12 (z_j - 1) - 0.3), 0, 15)`.
 3. Need of `a`: `ceil (U / a)` if `a ≤ C`, else `12 B_a`.  Repair: `a` downwards, raise by one the
    digit of the multiple of `a` lying in most violated constraints (tie: larger `j`).
 4. Trim: `j` ascending, lower `d_j` as far as all constraints of the divisors of `j` allow.
-5. `n1` = largest with `∑ y_j + ∑_(n0 < j ≤ n1) (U / j + 1) < U`.  `T = ∑ d_j 16^(j-h-1)`.
--/
+5. `n1` = largest with `∑ y_j + ∑_(n0 < j ≤ n1) (U / j + 1) < U`.  `T = ∑ d_j 16^(j-h-1)`. -/
 
 
 def r5_force {α : Type} (n : ℕ) (k : ℕ → α) : α :=
