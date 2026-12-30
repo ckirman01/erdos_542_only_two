@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    branches: [palomar]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Machine
+        run: |
+          free -g; df -h /; nproc
+          sudo fallocate -l 12G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 >/dev/null && sudo swapon /swap2
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            .lake/build
+            .lake/packages/FormalPapers/.lake/build
+            .lake/packages/TauCeti/.lake/build
+          key: build-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: build-
+      - name: Lean and the Mathlib cache
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: "false"
+          build: "false"
+          use-mathlib-cache: "true"
+          use-github-cache: "false"
+      - name: Build
+        run: |
+          set -o pipefail
+          git diff --stat lake-manifest.json
+          export LEAN_NUM_THREADS=3
+          timeout 325m lake build Challenge Erdos542 2>&1 | tee build.log
+      - name: Axioms
+        run: |
+          printf 'import Erdos542\n#print axioms Erdos542.erdos_542.variants.only_two\n' > /tmp/ax.lean
+          lake env lean /tmp/ax.lean
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: always()
+        with:
+          path: |
+            .lake/build
+            .lake/packages/FormalPapers/.lake/build
+            .lake/packages/TauCeti/.lake/build
+          key: build-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: log
+          path: |
+            build.log
+            lake-manifest.json
