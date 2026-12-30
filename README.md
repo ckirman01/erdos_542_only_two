@@ -105,11 +105,9 @@ lake build
 
 ## Credits and earlier work
 
-This is not the first claim of the result, on paper or in Lean.
+This is not the first claim of the result.
 
-- **Yinghui Yang and Huan He**, [Reciprocal sums under a least common multiple constraint](https://doi.org/10.5281/zenodo.25392123), preprint, December 2026, not peer reviewed. They claim the same result with computer help. Our proof follows their plan, and **the numbers in our tables come from their preprint**. The Lean files prove everything they use about these numbers.
-- **[lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents)** accepted a full Lean proof of the same statement on 26 December 2026, before ours was complete. We did not use it and did not check it.
-- **[rolottr/erdos-542-lcm-reciprocal-sum](https://github.com/rolottr/erdos-542-lcm-reciprocal-sum)** proves the cases `min A ≤ 6` and `n ≤ 200` in Lean. We did not use it.
+- **Yinghui Yang and Huan He**, [Reciprocal sums under a least common multiple constraint](https://doi.org/10.5281/zenodo.25392123), preprint, 18 December 2026, not peer reviewed. They claim the same result, for every `n`, with computer help. By their own description, the part that a computer proof checker checked is conditional and does not cover the whole proof. Our proof started from their plan, and **the numbers in our tables come from their preprint**. The Lean files here prove every step for every `n`, with no open condition. Some steps for large `n` are different from theirs.
 - **Erdős, Schinzel and Szekeres** made the conjecture (Erdős 1998, see [erdosproblems.com/542](https://www.erdosproblems.com/542)).
 - **Y.-G. Chen** (1996) proved the bound 4699/4620 for `n > 172509`.
 - **Libraries:** Mathlib, TauCeti, and PaperLib from [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers), which has the bounds for prime numbers. The PaperLib files in `PaperLib/` are exact copies from there, and we did not write them.
@@ -126,6 +124,8 @@ ots verify SHA256SUMS.ots
 The first complete version is commit `968134e` of 28 December 2026. Its hashes and its time stamp are in `first-version/`. The time stamp is in Bitcoin block 981896.
 
 The version after the kernel checks is commit `7ad7e84` of 30 December 2026. Its hashes and its time stamp are in `second-version/`. The time stamp is in Bitcoin block 982254. The files in `parts/` did not change after it.
+
+The version with only the PaperLib files that the proof uses is commit `e3a7959`. Its hashes and its time stamp are in `third-version/`. The time stamp is in Bitcoin block 982320, of 30 December 2026. After it, only this README and the hash list changed.
 
 ```
 git checkout 968134e
