@@ -884,10 +884,22 @@ theorem peel (f : ℕ → ℕ) (n : ℕ) :
 
 def mk3 (v m X : ℕ) : ℕ × ℕ × ℕ := (v, cond (Nat.ble m v) m v, X)
 
+/- mod and div by `BB = 2^128` as a mask and a shift: the kernel con-ron divides one bit at a time, so a
+   division of the long number `X` in each step is slow there -/
+def modB (x : ℕ) : ℕ := Nat.land x 340282366920938463463374607431768211455
+def divB (x : ℕ) : ℕ := Nat.shiftRight x 128
+
+theorem modB_eq (x : ℕ) : modB x = Nat.mod x BB := Nat.and_two_pow_sub_one_eq_mod x 128
+theorem divB_eq (x : ℕ) : divB x = Nat.div x BB := Nat.shiftRight_eq_div_pow x 128
+
 /-- scan of `w` positions from `s0`, peeling the slots of `X0`; the state is (v, min, rest of X) -/
 noncomputable def loopE (s0 v w X0 : ℕ) : ℕ × ℕ × ℕ :=
-  Nat.rec (v, BIGM, X0) (fun i st => mk3 (stR st.1 (s0 + 1 + i) (Nat.mod (Nat.mod st.2.2 BB) P64)
-    (Nat.div (Nat.mod st.2.2 BB) P64)) st.2.1 (Nat.div st.2.2 BB)) w
+  Nat.rec (v, BIGM, X0) (fun i st => mk3 (stR st.1 (s0 + 1 + i) (Nat.mod (modB st.2.2) P64)
+    (Nat.div (modB st.2.2) P64)) st.2.1 (divB st.2.2)) w
+
+theorem loopE_succ (s0 v i X : ℕ) : loopE s0 v (i + 1) X =
+    mk3 (stR (loopE s0 v i X).1 (s0 + 1 + i) (Nat.mod (modB (loopE s0 v i X).2.2) P64)
+      (Nat.div (modB (loopE s0 v i X).2.2) P64)) (loopE s0 v i X).2.1 (divB (loopE s0 v i X).2.2) := rfl
 
 theorem loopE_eq (s0 v w : ℕ) : ∀ i, i ≤ w →
     loopE s0 v i (∑ p ∈ Finset.range w, slotf (s0 + 1 + p) * BB ^ p) =
@@ -903,7 +915,8 @@ theorem loopE_eq (s0 v w : ℕ) : ∀ i, i ≤ w →
           (Nat.mod (Nat.mod (loopE s0 v i (∑ p ∈ Finset.range w, slotf (s0 + 1 + p) * BB ^ p)).2.2 BB) P64)
           (Nat.div (Nat.mod (loopE s0 v i (∑ p ∈ Finset.range w, slotf (s0 + 1 + p) * BB ^ p)).2.2 BB) P64))
           (loopE s0 v i (∑ p ∈ Finset.range w, slotf (s0 + 1 + p) * BB ^ p)).2.1
-          (Nat.div (loopE s0 v i (∑ p ∈ Finset.range w, slotf (s0 + 1 + p) * BB ^ p)).2.2 BB) := rfl
+          (Nat.div (loopE s0 v i (∑ p ∈ Finset.range w, slotf (s0 + 1 + p) * BB ^ p)).2.2 BB) := by
+      rw [loopE_succ, modB_eq, divB_eq]
     rw [hs, ih']
     simp only
     have hw : w - i = (w - (i + 1)) + 1 := by omega

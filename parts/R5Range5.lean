@@ -194,11 +194,37 @@ theorem r5_digit (f : ℕ → ℕ) (a N L : ℕ) (ha : 0 < a)
 def r5_test (U Z a d : ℕ) : Bool :=
   bif Nat.beq a 1 then Nat.blt (Nat.add d Z) U else Nat.ble U (Nat.mul a d)
 
+/- `v % m`, for `v < 3 m` with two compares and two subtractions: the kernel con-ron divides one bit
+   at a time, so a division of these big numbers takes it minutes.  After the folds of this file `v < 3 m`
+   holds, so the last case, the slow division, is here only to make the theorem true for all `v`. -/
+def r5_red (v m : ℕ) : ℕ :=
+  r5_force m fun m => r5_force v fun v => r5_force (bif Nat.ble m v then Nat.sub v m else v) fun w =>
+    r5_force (bif Nat.ble m w then Nat.sub w m else w) fun x => bif Nat.ble m x then Nat.mod v m else x
+
+theorem r5_red_sub (v m : ℕ) : (bif Nat.ble m v then Nat.sub v m else v) % m = v % m := by
+  cases h : Nat.ble m v
+  · rfl
+  · rw [Bool.cond_true]
+    exact (Nat.mod_eq_sub_mod (Nat.le_of_ble_eq_true h)).symm
+
+theorem r5_red_eq (v m : ℕ) : r5_red v m = v % m := by
+  unfold r5_red
+  rw [r5_force_eq, r5_force_eq, r5_force_eq, r5_force_eq]
+  have h1 := r5_red_sub v m
+  generalize (bif Nat.ble m v then Nat.sub v m else v) = w at h1 ⊢
+  have h2 := r5_red_sub w m
+  generalize (bif Nat.ble m w then Nat.sub w m else w) = x at h2 ⊢
+  cases h : Nat.ble m x
+  · have h3 : x < m := Nat.lt_of_not_le fun h4 => by
+      rw [Nat.ble_eq_true_of_le h4] at h; exact Bool.noConfusion h
+    rw [Bool.cond_false, ← h1, ← h2, Nat.mod_eq_of_lt h3]
+  · rfl
+
 /- `v` is `X` mod `B ^ a - 1`: test `a`, then `a / 2`, `a / 4`, ... with one fold each -/
 noncomputable def r5_go (U Z : ℕ) : ℕ → ℕ → ℕ → Bool :=
   Nat.rec (motive := fun _ => ℕ → ℕ → Bool) (fun _ _ => false)
     (fun _ ih a v =>
-      r5_force (Nat.mod v (Nat.sub (Nat.shiftLeft 1 (Nat.mul 32 a)) 1)) fun w =>
+      r5_force (r5_red v (Nat.sub (Nat.shiftLeft 1 (Nat.mul 32 a)) 1)) fun w =>
         r5_test U Z a (Nat.land w 4294967295) &&
           (bif Nat.beq (Nat.mod a 2) 0 then
             r5_force (Nat.div a 2) fun b => ih b (r5_fold w (Nat.mul 32 b))
@@ -211,12 +237,12 @@ theorem r5_go_spec (U Z X n a v i : ℕ) (hgo : r5_go U Z n a v = true)
   | zero => exact Bool.noConfusion (hgo : false = true)
   | succ n ih =>
     have e : r5_go U Z (n + 1) a v
-        = r5_force (v % (1 <<< (32 * a) - 1)) fun w =>
+        = r5_force (r5_red v (1 <<< (32 * a) - 1)) fun w =>
             r5_test U Z a (w &&& (2 ^ 32 - 1)) &&
               (bif Nat.beq (a % 2) 0 then
                 r5_force (a / 2) fun b => r5_go U Z n b (r5_fold w (32 * b))
               else true) := rfl
-    rw [e, r5_force_eq, Nat.shiftLeft_eq, one_mul, Bool.and_eq_true] at hgo
+    rw [e, r5_force_eq, r5_red_eq, Nat.shiftLeft_eq, one_mul, Bool.and_eq_true] at hgo
     obtain ⟨h1, h2⟩ := hgo
     cases i with
     | zero =>
@@ -254,7 +280,8 @@ noncomputable def r5_allA (U Z W h C : ℕ) : Bool :=
     r5_force (r5_fold x0 (Nat.mul 8 k)) fun x1 =>
     r5_force (r5_fold x1 (Nat.mul 4 k)) fun x2 =>
     r5_force (r5_fold x2 (Nat.mul 2 k)) fun x3 =>
-    r5_go U Z 20 r (r5_fold x3 k))
+    r5_force (r5_fold x3 k) fun x4 =>
+    r5_go U Z 20 r (r5_fold x4 k))
     20 (Nat.succ (Nat.div C 2)) (Nat.sub C (Nat.div C 2))
 
 theorem r5_allA_spec (U Z h C L : ℕ) (f : ℕ → ℕ) (hC : C ≤ 1000000)
@@ -270,16 +297,16 @@ theorem r5_allA_spec (U Z h C L : ℕ) (f : ℕ → ℕ) (hC : C ≤ 1000000)
   generalize hr : a * 2 ^ i = r at h1
   obtain ⟨X, hX⟩ : ∃ X, X = (∑ i ∈ Finset.range L, f (h + 1 + i) * 2 ^ (32 * i))
     <<< (32 * ((h + 1) % r)) := ⟨_, rfl⟩
-  change r5_go U Z 20 r (r5_fold (r5_fold (r5_fold (r5_fold (r5_fold (r5_fold
+  change r5_go U Z 20 r (r5_fold (r5_fold (r5_fold (r5_fold (r5_fold (r5_fold (r5_fold
     ((∑ i ∈ Finset.range L, f (h + 1 + i) * 2 ^ (32 * i)) <<< (32 * ((h + 1) % r)))
     (32 * (32 * r))) (16 * (32 * r))) (8 * (32 * r)))
-    (4 * (32 * r))) (2 * (32 * r))) (32 * r)) = true at h1
+    (4 * (32 * r))) (2 * (32 * r))) (32 * r)) (32 * r)) = true at h1
   rw [← hX] at h1
   have hstep : ∀ (c y : ℕ), Nat.ModEq (2 ^ (32 * r) - 1) y X →
       Nat.ModEq (2 ^ (32 * r) - 1) (r5_fold y (c * (32 * r))) X :=
     fun c y hy => (r5_fold_mod _ _ _ (dvd_mul_left _ _)).trans hy
   have hv := (r5_fold_mod (32 * r) (32 * r) _ dvd_rfl).trans
-    (hstep 2 _ (hstep 4 _ (hstep 8 _ (hstep 16 _ (hstep 32 X (Nat.ModEq.refl _))))))
+    ((r5_fold_mod (32 * r) (32 * r) _ dvd_rfl).trans <| hstep 2 _ (hstep 4 _ (hstep 8 _ (hstep 16 _ (hstep 32 X (Nat.ModEq.refl _))))))
   have h2 := r5_go_spec U Z X 20 r _ i h1 hv (hr ▸ dvd_mul_left _ _)
   have h3 : r / 2 ^ i = a := by rw [← hr, Nat.mul_div_cancel _ (Nat.two_pow_pos i)]
   have h5 : a ∣ r := hr ▸ dvd_mul_right _ _
@@ -752,14 +779,49 @@ noncomputable def r5_spread (m : ℕ) : ℕ → ℕ → ℕ :=
           r5_force (Nat.land x p) fun u =>
             r5_force (Nat.lor (Nat.xor x u) (Nat.shiftLeft u (Nat.mul 28 e))) fun x' => ih x')
 
+/- `(2 ^ (32 m) - 1) / (2 ^ 32 - 1)`, a one in each of `m` digits, made by doubling and then checked by one
+   multiplication: con-ron needs gigabytes of memory for the division of such a long number -/
+noncomputable def r5_uno (m : ℕ) : ℕ :=
+  r5_force (Nat.sub (Nat.shiftLeft 1 (Nat.mul 32 m)) 1) fun full =>
+  r5_force (Nat.land (r5_rep (Nat.succ (Nat.log2 m)) 1 32) full) fun q =>
+    bif Nat.beq (Nat.mul q 4294967295) full then q else Nat.div full 4294967295
+
+theorem r5_uno_eq (m : ℕ) :
+    r5_uno m = Nat.div (Nat.sub (Nat.shiftLeft 1 (Nat.mul 32 m)) 1) 4294967295 := by
+  unfold r5_uno
+  rw [r5_force_eq, r5_force_eq]
+  generalize Nat.sub (Nat.shiftLeft 1 (Nat.mul 32 m)) 1 = full
+  generalize Nat.land (r5_rep (Nat.succ (Nat.log2 m)) 1 32) full = q
+  cases h : Nat.beq (Nat.mul q 4294967295) full
+  · rfl
+  · rw [Bool.cond_true, ← Nat.eq_of_beq_eq_true h]
+    exact (Nat.mul_div_cancel q (by norm_num)).symm
+
+theorem r5_swap (c x : ℕ) : Nat.mul x c = Nat.mul c x := Nat.mul_comm x c
+
+/- `x % (2 ^ 32 - 1)` by folds at `2 ^ (n - 1)`, ..., 2, 1 digits; the last division is a small one -/
+noncomputable def r5_m32 : ℕ → ℕ → ℕ :=
+  Nat.rec (motive := fun _ => ℕ → ℕ) (fun x => Nat.mod x 4294967295)
+    (fun b ih x => r5_force (r5_fold x (Nat.mul 32 (Nat.pow 2 b))) fun y => ih y)
+
+theorem r5_m32_eq (n x : ℕ) : r5_m32 n x = Nat.mod x 4294967295 := by
+  induction n generalizing x with
+  | zero => rfl
+  | succ b ih =>
+    have e : r5_m32 (b + 1) x = r5_force (r5_fold x (32 * 2 ^ b)) fun y => r5_m32 b y := rfl
+    have h := r5_fold_mod 32 (32 * 2 ^ b) x (dvd_mul_right 32 _)
+    rw [show (2 : ℕ) ^ 32 - 1 = 4294967295 by norm_num] at h
+    rw [e, r5_force_eq, ih]
+    exact h
+
 /- the digits `B_j (12 + d_j)` for `j = h+1, ..., h+m` -/
 noncomputable def r5_W (Bv T h m : ℕ) : ℕ :=
   r5_force (Nat.sub (Nat.shiftLeft 1 (Nat.mul 32 m)) 1) fun full =>
-  r5_force (Nat.div full 4294967295) fun ones =>
+  r5_force (r5_uno m) fun ones =>
   r5_force (Nat.land (Nat.shiftRight Bv (Nat.mul 32 (Nat.succ h))) full) fun B =>
   r5_force (r5_spread m 16 T) fun D =>
     Nat.land
-      (Nat.add (Nat.mul 12 B)
+      (Nat.add (Nat.mul B 12)
         (Nat.add
           (Nat.add (Nat.land B (Nat.mul (Nat.land D ones) 4294967295))
             (Nat.shiftLeft (Nat.land B (Nat.mul (Nat.land (Nat.shiftRight D 1) ones) 4294967295)) 1))
@@ -782,9 +844,9 @@ theorem r5_W_lt (Bv T h m : ℕ) : r5_W Bv T h m < 2 ^ (32 * m) := by
 
 /- the total weight plus `Z` is below `U` -/
 noncomputable def r5_totOK (U Z Wr m : ℕ) : Bool :=
-  r5_force (Nat.mul 65535 (Nat.div (Nat.sub (Nat.shiftLeft 1 (Nat.mul 32 m)) 1) 4294967295)) fun l =>
-    Nat.blt (Nat.add (Nat.add (Nat.mod (Nat.land Wr l) 4294967295)
-      (Nat.mul 65536 (Nat.mod (Nat.land (Nat.shiftRight Wr 16) l) 4294967295))) Z) U
+  r5_force (Nat.mul (r5_uno m) 65535) fun l =>
+    Nat.blt (Nat.add (Nat.add (r5_m32 17 (Nat.land Wr l))
+      (Nat.mul 65536 (r5_m32 17 (Nat.land (Nat.shiftRight Wr 16) l)))) Z) U
 
 theorem r5_ones (L : ℕ) : (2 ^ (32 * L) - 1) / 4294967295 = ∑ i ∈ Finset.range L, 2 ^ (32 * i) := by
   have h := Nat.geomSum_eq (m := 2 ^ 32) (by norm_num) L
@@ -799,7 +861,7 @@ theorem r5_dg_block (v L a : ℕ) (hv : v < 2 ^ 32) :
 theorem r5_totOK_spec (U Z Wr m : ℕ) (hW : Wr < 2 ^ (32 * m)) (hm : m ≤ 65536)
     (h : r5_totOK U Z Wr m = true) : ∑ i ∈ Finset.range m, r5_dg Wr i + Z < U := by
   unfold r5_totOK at h
-  rw [r5_force_eq] at h
+  rw [r5_force_eq, r5_uno_eq, r5_m32_eq, r5_m32_eq, r5_swap 65535] at h
   have e : Nat.sub (Nat.shiftLeft 1 (Nat.mul 32 m)) 1 = 2 ^ (32 * m) - 1 := by
     change 1 <<< (32 * m) - 1 = _
     rw [Nat.shiftLeft_eq, one_mul]
@@ -865,16 +927,18 @@ theorem r5_totOK_spec (U Z Wr m : ℕ) (hW : Wr < 2 ^ (32 * m)) (hm : m ≤ 6553
 noncomputable def r5_geOK (S Bv n0 C : ℕ) : Bool :=
   r5_force (Nat.sub (Nat.shiftLeft 1 (Nat.mul 32 (Nat.sub n0 C))) 1) fun full =>
   r5_force (Nat.shiftLeft full (Nat.mul 32 (Nat.succ C))) fun rng =>
-  r5_force (Nat.shiftLeft (Nat.mul 2147483648 (Nat.div full 4294967295))
+  r5_force (Nat.shiftLeft (Nat.mul (r5_uno (Nat.sub n0 C)) 2147483648)
     (Nat.mul 32 (Nat.succ C))) fun H =>
-    Nat.beq (Nat.land (Nat.sub (Nat.add S H) (Nat.mul 12 (Nat.land Bv rng))) H) H
+    Nat.beq (Nat.land (Nat.sub (Nat.add S H) (Nat.mul (Nat.land Bv rng) 12)) H) H
 
 theorem r5_geOK_spec (S Bv n0 C : ℕ) (hS : ∀ i, r5_dg S i < 2147483648)
     (hB : ∀ i, C < i → i ≤ n0 → r5_dg Bv i ≤ 1000000)
     (h : r5_geOK S Bv n0 C = true) (a : ℕ) (ha : C < a) (han : a ≤ n0) :
     12 * r5_dg Bv a ≤ r5_dg S a := by
   unfold r5_geOK at h
+  rw [r5_uno_eq] at h
   simp only [r5_force_eq] at h
+  rw [r5_swap 12, r5_swap 2147483648] at h
   replace h := Nat.eq_of_beq_eq_true h
   have e : Nat.sub (Nat.shiftLeft 1 (Nat.mul 32 (Nat.sub n0 C))) 1
       = 2 ^ (32 * (n0 - C)) - 1 := by

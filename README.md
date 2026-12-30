@@ -1,20 +1,36 @@
-# Erdős problem 542: the only two sets with a sum greater than 1
+# Erdős problem 542: only two sets have a sum greater than 1
 
-A Lean 4 proof of the conjecture of Erdős, Schinzel and Szekeres.
+A Lean 4 proof of the conjecture of Erdős, Schinzel and Szekeres, written by a swarm of AI agents.
 
 ## The theorem
 
-Let `A` be a set of whole numbers from 1 to `n`, such that the least common multiple of any two different members of `A` is greater than `n`.
-If the sum of `1/a` over `A` is greater than 1, then `A = {2, 3, 5}` or `A = {3, 4, 5, 7, 11}`.
+Take a set `A` of whole numbers from 1 to `n`, where any two different members have a least common multiple greater than `n`.
+If the sum of `1/a` over `A` is greater than 1, then `A` is `{2, 3, 5}` or `{3, 4, 5, 7, 11}`.
 
-The Lean statement is `erdos_542_only_two` in `Erdos542.lean`. It holds for every `n`; there is no extra condition.
-In the public list `google-deepmind/formal-conjectures` this is `erdos_542.variants.only_two`, marked open on 2026-12-28 (there the sum is over the real numbers, here over the rational numbers).
-The main questions of problem 542 are older and were answered by Schinzel and Szekeres in 1959. This proof is not about those.
+```lean
+def IsLcmFree (n : ℕ) (A : Finset ℕ) : Prop :=
+  A ⊆ Finset.Icc 1 n ∧ (A : Set ℕ).Pairwise fun a b ↦ n < Nat.lcm a b
 
-## Status on 2026-12-28
+theorem erdos_542.variants.only_two :
+    ∀ (n : ℕ) (A : Finset ℕ), IsLcmFree n A → 1 < ∑ a ∈ A, (1 : ℝ) / a →
+      A = {2, 3, 5} ∨ A = {3, 4, 5, 7, 11}
+```
 
-**Not fully checked yet.** All 205 files are written and no statement is left open. The files were compiled in groups, not yet all together.
-The full check comes next: build all files, then check the result with three independent Lean kernels. The result goes into this file.
+The definition and the statement are those of [formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/542.lean). The theorem holds for every `n`, with no extra condition.
+
+The main questions of problem 542 are older. Schinzel and Szekeres answered them in 1959. This repository is about the conjecture above only.
+
+## Status on 30 December 2026
+
+All 205 files are written, no statement is left open, and all files were built together. Three independent Lean kernels then check the result of that build:
+
+| Kernel | Result |
+|---|---|
+| nanoda | accepted |
+| leanchecker | accepted |
+| con-ron | running |
+
+The proof counts as fully checked only when all three accept it.
 
 ## How the proof goes
 
@@ -24,24 +40,75 @@ The full check comes next: build all files, then check the result with three ind
 | 17,640,001 to 2^96, both included | `claim_mid` | `parts/R5JoinMid.lean` |
 | greater than 2^96 | `claim_tail` | `parts/R5JoinTail.lean` |
 
-`parts/R5FinalGlue.lean` joins the three ranges.
+`parts/R5FinalGlue.lean` joins the three ranges, and `Erdos542.lean` states the theorem.
+
+1. No number up to `n` is a multiple of two members, because their least common multiple is greater than `n`. So the multiples of the members do not overlap, and a weight on each number up to `n` bounds the sum.
+2. The weights depend on the common divisor with 420 = 4 · 3 · 5 · 7. Lean checks the tables of weights.
+3. For large `n`, the hard part is the members without the factors 2, 3, 5 and 7. Above 2^96, bounds for prime numbers and a sieve control them for every `n`.
+
+## How it was made
+
+AI agents wrote all the Lean code. Cem Kırman chose the problem, and started and directed the work.
+
+| | |
+|---|---|
+| First run started | 23 December 2026, 21:33 |
+| Last proof file finished | 28 December 2026, 00:15 |
+| Calendar time | 4 days and 3 hours |
+| Time with agents at work | 75 hours |
+| Finished tasks | 301 |
+| Size | 205 files, about 56,000 lines |
+| Subscription | one $200 Claude subscription |
+
+**Models**
+
+| Role | Model | Effort | Sessions |
+|---|---|---|---|
+| Planner: splits the work into tasks | Claude Opus 5.6 | high | 210 |
+| Worker: writes and tests the Lean code | Claude Sonnet 5.6 | high | 338 |
+| Judge: decides if a run goes on | Claude Sonnet 5.6 | high | 5 |
+| Assistant: prepares and watches the runs, sends hints and tables to the planner | Claude Opus 5.6, at times Opus 5.5 | not recorded | not counted |
+
+**Runs** (Istanbul time)
+
+| Run | Start | End | Proved at the end of the run, in separate files |
+|---|---|---|---|
+| 1 | 23 Dec, 21:33 | 24 Dec, 02:58 | `n` up to 6,017 |
+| 2 | 24 Dec, 05:14 | 24 Dec, 16:58 | `n` up to 50,000 |
+| 3 | 24 Dec, 18:09 | 25 Dec, 19:52 | `n` up to 2^96 |
+| 4 | 26 Dec, 10:34 | 28 Dec, 00:16 | every `n` |
+
+Later runs only checked the proof and are not counted here. For these checks, eight files in `parts/` got steps that need less time and memory. The mathematics did not change.
 
 ## Build
 
-`lake exe cache get`, then `lake build`. Lean 4.36.0; `lakefile.toml` names the exact version of each library.
-The build needs about 4 to 6 hours and 6 GB of memory. (These two commands were not tried yet; the files are built with another script.)
+Lean 4.36.0. `lakefile.toml` names the exact version of each library.
+
+```
+lake exe cache get
+lake build
+```
+
+We built the files with another script and did not try these two commands yet. We expect about 4 to 6 hours and 6 GB of memory.
 
 ## Credits and earlier work
 
-- Erdős, Schinzel and Szekeres: the conjecture. Erdős 1998; see https://www.erdosproblems.com/542.
-- Yinghui Yang and Huan He, "Reciprocal sums under a least common multiple constraint: Two refinements of Erdős Problem 542", Zenodo 25392123, December 2026, not peer reviewed. They claim the same result on paper with computer help. **The numbers in our tables come from this preprint.** The Lean files prove everything they use about these numbers.
-- Y.-G. Chen 1996: the bound 4699/4620 for n > 172509.
-- `rolottr/erdos-542-lcm-reciprocal-sum` (Lean, December 2026) proves the cases `min A ≤ 6` and `n ≤ 200`, and says that the full statement is not proved there. We did not use it.
-- Libraries: Mathlib, TauCeti, and PaperLib from `google-deepmind/formal-papers` (the bounds for prime numbers).
-- The proof was found and written by AI agents (Claude, Anthropic) that Cem Kırman started and directed.
+This is not the first claim of the result, on paper or in Lean.
 
-## Fingerprint
+- **Yinghui Yang and Huan He**, [Reciprocal sums under a least common multiple constraint](https://doi.org/10.5281/zenodo.25392123), preprint, December 2026, not peer reviewed. They claim the same result with computer help. Our proof follows their plan, and **the numbers in our tables come from their preprint**. The Lean files prove everything they use about these numbers.
+- **[lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents)** accepted a full Lean proof of the same statement on 26 December 2026, before ours was complete. We did not use it and did not check it.
+- **[rolottr/erdos-542-lcm-reciprocal-sum](https://github.com/rolottr/erdos-542-lcm-reciprocal-sum)** proves the cases `min A ≤ 6` and `n ≤ 200` in Lean. We did not use it.
+- **Erdős, Schinzel and Szekeres** made the conjecture (Erdős 1998, see [erdosproblems.com/542](https://www.erdosproblems.com/542)).
+- **Y.-G. Chen** (1996) proved the bound 4699/4620 for `n > 172509`.
+- **Libraries:** Mathlib, TauCeti, and PaperLib from [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers), which has the bounds for prime numbers.
 
-`SHA256SUMS` has the SHA-256 hash of each file. The hash of `SHA256SUMS` itself is the fingerprint of the whole proof.
-Check the files with `shasum -a 256 -c SHA256SUMS`.
-A hash with a trusted date shows that these exact files existed on that date. It does not show that the proof is correct: only Lean shows that.
+## Hashes and time stamp
+
+`SHA256SUMS` and its time stamp `SHA256SUMS.ots` belong to the first version, commit `968134e` of 28 December 2026. They do not match the newer files. New ones come after the full check.
+
+```
+git checkout 968134e
+shasum -a 256 -c SHA256SUMS
+```
+
+A time stamp shows that the files existed on that date. It does not show that the proof is correct.

@@ -1,13 +1,27 @@
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Rat.BigOperators
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Tactic.NormNum
 import parts.R5FinalGlue
 
-/-- Erdős problem 542, the conjecture of Erdős, Schinzel and Szekeres: if `A ⊆ {1, …, n}`, any two different members
-of `A` have a least common multiple greater than `n`, and the sum of `1/a` over `A` is greater than 1, then `A` is
-`{2, 3, 5}` or `{3, 4, 5, 7, 11}`. -/
-theorem erdos_542_only_two (n : ℕ) (A : Finset ℕ) (h1 : ∀ a ∈ A, 1 ≤ a ∧ a ≤ n)
-    (h2 : ∀ a ∈ A, ∀ b ∈ A, a ≠ b → n < Nat.lcm a b) (h3 : 1 < ∑ a ∈ A, (1 : ℚ) / a) :
-    A = {2, 3, 5} ∨ A = {3, 4, 5, 7, 11} :=
-  claim_final n A h1 h2 h3
+namespace Erdos542
 
-#print axioms erdos_542_only_two
+/-- A set `A ⊆ {1, …, n}` such that `lcm(a, b) > n` for all distinct `a, b ∈ A`. -/
+def IsLcmFree (n : ℕ) (A : Finset ℕ) : Prop :=
+  A ⊆ Finset.Icc 1 n ∧ (A : Set ℕ).Pairwise fun a b ↦ n < Nat.lcm a b
+
+/-- The statement of `google-deepmind/formal-conjectures`, `FormalConjectures/ErdosProblems/542.lean`. -/
+theorem erdos_542.variants.only_two :
+    ∀ (n : ℕ) (A : Finset ℕ), IsLcmFree n A → 1 < ∑ a ∈ A, (1 : ℝ) / a →
+      A = {2, 3, 5} ∨ A = {3, 4, 5, 7, 11} := by
+  intro n A ⟨hsub, hpair⟩ hsum
+  refine claim_final n A (fun a ha => Finset.mem_Icc.mp (hsub ha))
+    (fun a ha b hb hne => hpair ha hb hne) ?_
+  have h : ((1 : ℚ) : ℝ) < ((∑ a ∈ A, (1 : ℚ) / a : ℚ) : ℝ) := by push_cast; exact hsum
+  exact Rat.cast_lt.mp h
+
+end Erdos542
+
+#print axioms Erdos542.erdos_542.variants.only_two

@@ -20,9 +20,9 @@ open MertensS (S)
 /-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit
 
 SOURCE of `MertensLimit`: the module TauCeti.NumberTheory.Mertens named in the task was not
-found in /xive/disks/agent (grep for tendsto_prod_primesLE_one_sub_inv_mul_log: no hit).  The
+found in the local copy of the libraries (grep for tendsto_prod_primesLE_one_sub_inv_mul_log: no hit).  The
 statement is copied instead from
-  /xive/disks/agent/google-paperlib/PaperLib/NumberTheory/EulerProduct/MertensProduct.lean
+  PaperLib/NumberTheory/EulerProduct/MertensProduct.lean
   line 681, `PaperLib.tendsto_prod_prime_one_sub_one_div_mul_log` (real x, floor, Icc 1 filter Prime)
   (there `theorem ... : Tendsto (fun x : ℝ ↦ (∏ p ∈ (Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 - 1 / (p : ℝ))) *
    Real.log x) atTop (𝓝 (Real.exp (-Real.eulerMascheroniConstant)))`).
@@ -787,13 +787,13 @@ def sbBNodes : List (ℚ × ℚ × ℚ × ℚ × ℕ) :=
   sbBconv sbBRaw11 ++
   sbBconv sbBRaw12
 
+-- `sbBNodes` is `((l0 ++ l1) ++ l2) ...`, the join gives `l0 ++ (l1 ++ ...)`. `List.append_assoc` makes the two texts equal first;
+-- else nanoda finds the equality by computing (more than 9.8 GB, run 7, 2026-12-29).
 theorem sbB_chk_true : highChkSA sbBG sbBNodes sbBA = true := by
-  have h : highChkSA sbBG sbBNodes ((3 : ℚ)) = true := by
-    have e : ((9600 : ℚ) / 3200) = 3 := by norm_num
-    have := highChkSA_join sbBG _ _ _ _ sbBchk0 sbBlast0 (highChkSA_join sbBG _ _ _ _ sbBchk1 sbBlast1 (highChkSA_join sbBG _ _ _ _ sbBchk2 sbBlast2 (highChkSA_join sbBG _ _ _ _ sbBchk3 sbBlast3 (highChkSA_join sbBG _ _ _ _ sbBchk4 sbBlast4 (highChkSA_join sbBG _ _ _ _ sbBchk5 sbBlast5 (highChkSA_join sbBG _ _ _ _ sbBchk6 sbBlast6 (highChkSA_join sbBG _ _ _ _ sbBchk7 sbBlast7 (highChkSA_join sbBG _ _ _ _ sbBchk8 sbBlast8 (highChkSA_join sbBG _ _ _ _ sbBchk9 sbBlast9 (highChkSA_join sbBG _ _ _ _ sbBchk10 sbBlast10 (highChkSA_join sbBG _ _ _ _ sbBchk11 sbBlast11 sbBchk12)))))))))))
-    rw [e] at this
-    exact this
-  exact h
+  have e : ((9600 : ℚ) / 3200) = sbBA := by norm_num [sbBA]
+  have := highChkSA_join sbBG _ _ _ _ sbBchk0 sbBlast0 (highChkSA_join sbBG _ _ _ _ sbBchk1 sbBlast1 (highChkSA_join sbBG _ _ _ _ sbBchk2 sbBlast2 (highChkSA_join sbBG _ _ _ _ sbBchk3 sbBlast3 (highChkSA_join sbBG _ _ _ _ sbBchk4 sbBlast4 (highChkSA_join sbBG _ _ _ _ sbBchk5 sbBlast5 (highChkSA_join sbBG _ _ _ _ sbBchk6 sbBlast6 (highChkSA_join sbBG _ _ _ _ sbBchk7 sbBlast7 (highChkSA_join sbBG _ _ _ _ sbBchk8 sbBlast8 (highChkSA_join sbBG _ _ _ _ sbBchk9 sbBlast9 (highChkSA_join sbBG _ _ _ _ sbBchk10 sbBlast10 (highChkSA_join sbBG _ _ _ _ sbBchk11 sbBlast11 sbBchk12)))))))))))
+  rw [e] at this
+  simpa only [sbBNodes, List.append_assoc] using this
 
 theorem sbB_last : lastHS sbBNodes sbBA = 4 := by
   unfold sbBNodes sbBA

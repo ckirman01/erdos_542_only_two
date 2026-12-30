@@ -56,9 +56,9 @@ open MertensS (S)
 /-! ## Items 2 and 3: the Mertens limit as a named hypothesis, and S_limit
 
 SOURCE of `MertensLimit`: the module TauCeti.NumberTheory.Mertens named in the task was not
-found in /xive/disks/agent (grep for tendsto_prod_primesLE_one_sub_inv_mul_log: no hit).  The
+found in the local copy of the libraries (grep for tendsto_prod_primesLE_one_sub_inv_mul_log: no hit).  The
 statement is copied instead from
-  /xive/disks/agent/google-paperlib/PaperLib/NumberTheory/EulerProduct/MertensProduct.lean
+  PaperLib/NumberTheory/EulerProduct/MertensProduct.lean
   line 681, `PaperLib.tendsto_prod_prime_one_sub_one_div_mul_log` (real x, floor, Icc 1 filter Prime)
   (there `theorem ... : Tendsto (fun x : ℝ ↦ (∏ p ∈ (Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 - 1 / (p : ℝ))) *
    Real.log x) atTop (𝓝 (Real.exp (-Real.eulerMascheroniConstant)))`).

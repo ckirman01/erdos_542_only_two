@@ -299,11 +299,37 @@ theorem r3_digit (f : ℕ → ℕ) (a N L : ℕ) (ha : 0 < a)
 def r3_test (U Z a d : ℕ) : Bool :=
   bif Nat.beq a 1 then Nat.blt (Nat.add d Z) U else Nat.ble U (Nat.mul a d)
 
+/- `v % m`, for `v < 3 m` with two compares and two subtractions: the kernel con-ron divides one bit
+   at a time, so a division of these big numbers takes it minutes.  After the folds of this file `v < 3 m`
+   holds, so the last case, the slow division, is here only to make the theorem true for all `v`. -/
+def r3_red (v m : ℕ) : ℕ :=
+  r3_force m fun m => r3_force v fun v => r3_force (bif Nat.ble m v then Nat.sub v m else v) fun w =>
+    r3_force (bif Nat.ble m w then Nat.sub w m else w) fun x => bif Nat.ble m x then Nat.mod v m else x
+
+theorem r3_red_sub (v m : ℕ) : (bif Nat.ble m v then Nat.sub v m else v) % m = v % m := by
+  cases h : Nat.ble m v
+  · rfl
+  · rw [Bool.cond_true]
+    exact (Nat.mod_eq_sub_mod (Nat.le_of_ble_eq_true h)).symm
+
+theorem r3_red_eq (v m : ℕ) : r3_red v m = v % m := by
+  unfold r3_red
+  rw [r3_force_eq, r3_force_eq, r3_force_eq, r3_force_eq]
+  have h1 := r3_red_sub v m
+  generalize (bif Nat.ble m v then Nat.sub v m else v) = w at h1 ⊢
+  have h2 := r3_red_sub w m
+  generalize (bif Nat.ble m w then Nat.sub w m else w) = x at h2 ⊢
+  cases h : Nat.ble m x
+  · have h3 : x < m := Nat.lt_of_not_le fun h4 => by
+      rw [Nat.ble_eq_true_of_le h4] at h; exact Bool.noConfusion h
+    rw [Bool.cond_false, ← h1, ← h2, Nat.mod_eq_of_lt h3]
+  · rfl
+
 /- `v` is `X` mod `B ^ a - 1`: test `a`, then `a / 2`, `a / 4`, ... with one fold each -/
 noncomputable def r3_go (U Z : ℕ) : ℕ → ℕ → ℕ → Bool :=
   Nat.rec (motive := fun _ => ℕ → ℕ → Bool) (fun _ _ => false)
     (fun _ ih a v =>
-      r3_force (Nat.mod v (Nat.sub (Nat.shiftLeft 1 (Nat.mul 32 a)) 1)) fun w =>
+      r3_force (r3_red v (Nat.sub (Nat.shiftLeft 1 (Nat.mul 32 a)) 1)) fun w =>
         r3_test U Z a (Nat.land w 4294967295) &&
           (bif Nat.beq (Nat.mod a 2) 0 then
             r3_force (Nat.div a 2) fun b => ih b (r3_fold w (Nat.mul 32 b))
@@ -316,12 +342,12 @@ theorem r3_go_spec (U Z X n a v i : ℕ) (hgo : r3_go U Z n a v = true)
   | zero => exact Bool.noConfusion (hgo : false = true)
   | succ n ih =>
     have e : r3_go U Z (n + 1) a v
-        = r3_force (v % (1 <<< (32 * a) - 1)) fun w =>
+        = r3_force (r3_red v (1 <<< (32 * a) - 1)) fun w =>
             r3_test U Z a (w &&& (2 ^ 32 - 1)) &&
               (bif Nat.beq (a % 2) 0 then
                 r3_force (a / 2) fun b => r3_go U Z n b (r3_fold w (32 * b))
               else true) := rfl
-    rw [e, r3_force_eq, Nat.shiftLeft_eq, one_mul, Bool.and_eq_true] at hgo
+    rw [e, r3_force_eq, r3_red_eq, Nat.shiftLeft_eq, one_mul, Bool.and_eq_true] at hgo
     obtain ⟨h1, h2⟩ := hgo
     cases i with
     | zero =>
