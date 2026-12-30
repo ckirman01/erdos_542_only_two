@@ -112,3 +112,7 @@ shasum -a 256 -c SHA256SUMS
 ```
 
 A time stamp shows that the files existed on that date. It does not show that the proof is correct.
+
+## License
+
+[Apache License 2.0](LICENSE).
