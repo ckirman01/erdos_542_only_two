@@ -71,6 +71,7 @@ AI agents wrote all the Lean code. Cem Kırman chose the problem, and started an
 | Finished tasks | 301 |
 | Size | 205 files, about 56,000 lines |
 | Subscription | one $200 Claude subscription |
+| Model use at public API prices | about $407, not a bill (see below) |
 
 **Models**
 
@@ -89,6 +90,24 @@ AI agents wrote all the Lean code. Cem Kırman chose the problem, and started an
 | 2 | 24 Dec, 05:14 | 24 Dec, 16:58 | `n` up to 50,000 |
 | 3 | 24 Dec, 18:09 | 25 Dec, 19:52 | `n` up to 2^96 |
 | 4 | 26 Dec, 10:34 | 28 Dec, 00:16 | every `n` |
+
+**Model use**
+
+The work ran on the subscription, so nobody paid these amounts. They show what the same use costs at the public API prices of 31 December 2026.
+
+| Run | Finished tasks | Planner and judge | Workers | Total | Total per finished task |
+|---|---|---|---|---|---|
+| 1 | 36 | $13 | $18 | $31 | $0.86 |
+| 2 | 74 | $29 | $36 | $65 | $0.88 |
+| 3 | 89 | $32 | $80 | $112 | $1.26 |
+| 4 | 102 | $59 | $139 | $198 | $1.95 |
+| **All** | **301** | **$133** | **$274** | **$407** | **$1.35** |
+
+- Half of the finished tasks used less than $0.59 of worker time. The largest one used $5.76.
+- The runs used about 699 million tokens. 92 % of them were text that the models read again from the cache, at a low price.
+- The amounts are rounded, and they include about $6 for tasks that did not finish.
+- For runs 1 and 2 and a part of run 3, the logs do not show the type of cache. We used the price of the one-hour cache, which all later sessions used.
+- The assistant is not counted.
 
 Later runs only checked the proof and are not counted here. For these checks, eight files in `parts/` got steps that need less time and memory. The mathematics did not change.
 
@@ -126,6 +145,8 @@ The first complete version is commit `968134e` of 28 December 2026. Its hashes a
 The version after the kernel checks is commit `7ad7e84` of 30 December 2026. Its hashes and its time stamp are in `second-version/`. The time stamp is in Bitcoin block 982254. The files in `parts/` did not change after it.
 
 The version with only the PaperLib files that the proof uses is commit `e3a7959`. Its hashes and its time stamp are in `third-version/`. The time stamp is in Bitcoin block 982320, of 30 December 2026. After it, only this README and the hash list changed.
+
+The version before the table of model use is commit `3d6be83`. Its hashes and its time stamp are in `fourth-version/`. The time stamp is in Bitcoin block 982362. After it, only this README and the hash list changed.
 
 ```
 git checkout 968134e
